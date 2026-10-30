@@ -1,0 +1,177 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`parsePathData > keeps the normalized output stable (snapshot) > curvy 1`] = `
+{
+  "contours": [
+    {
+      "closed": true,
+      "degenerate": false,
+      "segments": [
+        {
+          "to": [
+            10,
+            10,
+          ],
+          "type": "M",
+        },
+        {
+          "c1": [
+            20,
+            0,
+          ],
+          "c2": [
+            40,
+            0,
+          ],
+          "to": [
+            50,
+            10,
+          ],
+          "type": "C",
+        },
+        {
+          "c1": [
+            60,
+            20,
+          ],
+          "c2": [
+            80,
+            20,
+          ],
+          "to": [
+            90,
+            10,
+          ],
+          "type": "C",
+        },
+        {
+          "c1": [
+            96.66666666666667,
+            3.333333333333334,
+          ],
+          "c2": [
+            103.33333333333333,
+            3.333333333333334,
+          ],
+          "to": [
+            110,
+            10,
+          ],
+          "type": "C",
+        },
+        {
+          "c1": [
+            116.66666666666667,
+            16.666666666666664,
+          ],
+          "c2": [
+            123.33333333333333,
+            16.666666666666664,
+          ],
+          "to": [
+            130,
+            10,
+          ],
+          "type": "C",
+        },
+        {
+          "type": "Z",
+        },
+      ],
+    },
+  ],
+}
+`;
+
+exports[`parsePathData > keeps the normalized output stable (snapshot) > degenerate 1`] = `
+{
+  "contours": [
+    {
+      "closed": false,
+      "degenerate": true,
+      "segments": [],
+    },
+  ],
+}
+`;
+
+exports[`parsePathData > keeps the normalized output stable (snapshot) > donut 1`] = `
+{
+  "contours": [
+    {
+      "closed": true,
+      "degenerate": false,
+      "segments": [
+        {
+          "to": [
+            0,
+            0,
+          ],
+          "type": "M",
+        },
+        {
+          "to": [
+            20,
+            0,
+          ],
+          "type": "L",
+        },
+        {
+          "to": [
+            20,
+            20,
+          ],
+          "type": "L",
+        },
+        {
+          "to": [
+            0,
+            20,
+          ],
+          "type": "L",
+        },
+        {
+          "type": "Z",
+        },
+      ],
+    },
+    {
+      "closed": true,
+      "degenerate": false,
+      "segments": [
+        {
+          "to": [
+            5,
+            5,
+          ],
+          "type": "M",
+        },
+        {
+          "to": [
+            5,
+            15,
+          ],
+          "type": "L",
+        },
+        {
+          "to": [
+            15,
+            15,
+          ],
+          "type": "L",
+        },
+        {
+          "to": [
+            15,
+            5,
+          ],
+          "type": "L",
+        },
+        {
+          "type": "Z",
+        },
+      ],
+    },
+  ],
+}
+`;

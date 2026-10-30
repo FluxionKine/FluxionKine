@@ -2,32 +2,34 @@
  * @fluxionkine/geometry — pure path math.
  *
  * No DOM, no time, no framework, no dependency on other FluxionKine packages
- * (ADR-004). Implementations land in milestone M2.
+ * (ADR-004). Every export is a pure function over numbers and plain objects, so
+ * the package runs unchanged in Node, Bun, workers and browsers.
+ *
+ * The pipeline is: path data / primitives -> `Shape` -> measure -> sample.
+ * Document-level concerns (finding a `<path>` inside a `<g>`, applying
+ * transforms) belong to the caller, not here.
  */
 
-export type Point = readonly [x: number, y: number];
+// ── Types ───────────────────────────────────────────────────────────────────
+export type { Contour, Point, SampledContour, Segment, Shape } from "./types";
 
-/** Absolute, normalized path segment (arcs and quadratics become cubics). */
-export type Segment =
-  | { readonly type: "M"; readonly to: Point }
-  | { readonly type: "L"; readonly to: Point }
-  | { readonly type: "C"; readonly c1: Point; readonly c2: Point; readonly to: Point }
-  | { readonly type: "Z" };
+// ── Errors ──────────────────────────────────────────────────────────────────
+export { PathSyntaxError, UnsupportedPathCommandError } from "./errors";
 
-/** One closed sub-path. Winding sign distinguishes outer contours from holes. */
-export interface Contour {
-  readonly segments: readonly Segment[];
-  readonly closed: boolean;
-}
+// ── Path data ───────────────────────────────────────────────────────────────
+export { PATH_COMMAND_ARITY, tokenizePathData } from "./path/lexer";
+export type { PathCommandLetter, PathCommandToken, PathNumberToken, PathToken } from "./path/lexer";
+export { normalizePathData, normalizeTokens } from "./path/normalize";
+export { parsePathData, shapeFromContours } from "./shape";
 
-export interface Shape {
-  readonly contours: readonly Contour[];
-}
+// ── Primitives ──────────────────────────────────────────────────────────────
+export { KAPPA, circle, ellipse, line, polygon, polyline, rect } from "./primitives";
 
-/** Fixed-count polygonal approximation of a contour, used by morph planning. */
-export interface SampledContour {
-  /** Interleaved x, y coordinates: [x0, y0, x1, y1, ...]. */
-  readonly points: Float64Array;
-  /** Positive = clockwise in SVG's y-down space. */
-  readonly signedArea: number;
-}
+// ── Measure ─────────────────────────────────────────────────────────────────
+export { signedArea, signedAreaOfPoints } from "./measure/area";
+export { classifyContours, pointInPolygon } from "./measure/nesting";
+export type { ContourNesting, NestingOptions } from "./measure/nesting";
+
+// ── Sample ──────────────────────────────────────────────────────────────────
+export { ARC_LENGTH_TOLERANCE, DEFAULT_SAMPLES, resampleContour, resampleShape } from "./sample/resample";
+export type { ResampleOptions } from "./sample/resample";
