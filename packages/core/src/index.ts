@@ -1,87 +1,47 @@
 /**
- * @fluxionkine/core — public contracts.
+ * @fluxionkine/core — public API.
  *
  * Time and values only. No DOM, no framework. See ARCHITECTURE.md and
- * docs/adr/001..004. Implementations land in milestone M1.
- */
-
-// ── MotionValue ─────────────────────────────────────────────────────────────
-
-/**
- * A value that can change over time and notify subscribers.
+ * docs/adr/001..008.
  *
- * - Notification is synchronous.
- * - Setting a value that is `Object.is`-equal to the current one does not notify.
- * - User-initiated `set()` stops the value's active driver (ADR-003).
+ * The type contracts live in `./types` rather than in this file: implementation
+ * modules must import them, and importing them from here would create
+ * `index -> module -> index` cycles, which `no-circular` in
+ * `.dependency-cruiser.cjs` rejects (ADR-004). They are all re-exported below,
+ * so the published surface is unchanged.
  */
-export interface MotionValue<T> {
-  get(): T;
-  set(value: T): void;
-  subscribe(listener: (value: T) => void): () => void;
-}
 
-// ── Plans ───────────────────────────────────────────────────────────────────
+// ── Types ───────────────────────────────────────────────────────────────────
 
-/**
- * Maps progress to an output state. Owns no time, scheduler or renderer.
- *
- * `sample` MUST accept any finite `t`, including values outside [0, 1]
- * produced by spring overshoot (ADR-002).
- */
-export interface MotionPlan<T> {
-  sample(t: number): T;
-}
+export type {
+  DriverOptions,
+  EasingFunction,
+  FrameInfo,
+  FramePhase,
+  FrameTask,
+  MotionDriver,
+  MotionPlan,
+  MotionValue,
+  NamedEasing,
+  Scheduler,
+  SpringOptions,
+  TweenOptions,
+} from "./types";
 
-// ── Scheduler ───────────────────────────────────────────────────────────────
+// ── Values ──────────────────────────────────────────────────────────────────
 
-/** Frame phases, executed in order every frame. */
-export type FramePhase = "update" | "render";
-
-export interface FrameInfo {
-  /** Timestamp of the current frame in milliseconds. */
-  readonly time: number;
-  /** Clamped time since the previous frame in milliseconds. */
-  readonly delta: number;
-}
-
-/** Return `false` to unschedule the task after this frame. */
-export type FrameTask = (frame: FrameInfo) => boolean | void;
-
-/** Single frame loop shared by every driver and binding. */
-export interface Scheduler {
-  schedule(task: FrameTask, phase?: FramePhase): void;
-  cancel(task: FrameTask): void;
-}
-
-// ── Drivers ─────────────────────────────────────────────────────────────────
-
-/** Moves a `MotionValue<number>` over time. Never animates non-numbers (ADR-001). */
-export interface MotionDriver {
-  start(): void;
-  stop(): void;
-  isRunning(): boolean;
-}
-
-export interface DriverOptions {
-  /** Defaults to the global browser scheduler. Inject a manual one in tests. */
-  scheduler?: Scheduler;
-}
-
-export interface SpringOptions extends DriverOptions {
-  stiffness?: number;
-  damping?: number;
-  mass?: number;
-  /** Settles when |velocity| falls below this (units / s). */
-  restSpeed?: number;
-  /** Settles when |target - value| falls below this. */
-  restDelta?: number;
-}
-
-export type NamedEasing = "linear" | "ease" | "ease-in" | "ease-out" | "ease-in-out";
-export type EasingFunction = (t: number) => number;
-
-export interface TweenOptions extends DriverOptions {
-  /** Milliseconds. */
-  duration?: number;
-  easing?: NamedEasing | EasingFunction;
-}
+/** One-way transform subscription; no cached value, no derived MotionValue. */
+export { bind } from "./bind";
+/** Analytic spring driver (ADR-007). */
+export { spring } from "./drivers/spring";
+/** Duration + easing driver (ADR-008). */
+export { tween } from "./drivers/tween";
+/** Linear `progress -> number` plan that accepts any finite progress (ADR-002). */
+export { createNumberPlan } from "./plans/number";
+/** The shared `requestAnimationFrame` scheduler. */
+export { BrowserScheduler } from "./scheduler/browser";
+export { getDefaultScheduler } from "./scheduler/default";
+/** Deterministic scheduler for tests: `advance(ms)` drives the frames. */
+export { ManualScheduler } from "./scheduler/manual";
+/** A value with synchronous `Object.is`-deduped notification. */
+export { motionValue } from "./value/motion-value";
