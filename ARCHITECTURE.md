@@ -43,7 +43,11 @@ transform subscription, not a derived value.
 - **Spring** uses the analytic damped-harmonic-oscillator solution (frame-rate
   independent, deterministic), with explicit rest thresholds for velocity and
   displacement.
-- **Tween** uses duration + easing; named easings resolve to cubic-bézier.
+- **Tween** uses duration + easing; named easings resolve to cubic-bézier
+  (`ease-out` is the default curve, matching the near-critical default spring).
+- Both accept `onComplete`, which fires **once** when a driver settles naturally —
+  not on `stop()`, not when another driver interrupts it. A restarted driver can
+  complete again and fire again.
 - Ownership & interruption: [ADR-003](docs/adr/003-driver-ownership-and-interruption.md).
 
 ### Plans
@@ -52,6 +56,34 @@ transform subscription, not a derived value.
 ([ADR-002](docs/adr/002-out-of-range-progress.md)). Expensive work happens at
 plan creation; `sample` stays cheap. Number paths aim for zero allocation per
 frame; object-producing plans may add `sampleInto(t, out)` later.
+
+### Public API (v0.1, after M1)
+
+```ts
+motionValue<T>(initial: T): MotionValue<T>
+spring(value: MotionValue<number>, target: number, options?: SpringOptions): MotionDriver
+tween(value: MotionValue<number>, target: number, options?: TweenOptions): MotionDriver
+getDefaultScheduler(): Scheduler
+class ManualScheduler implements Scheduler    // tests: advance(ms)
+class BrowserScheduler implements Scheduler   // RAF, lazy singleton
+createNumberPlan(from: number, to: number): MotionPlan<number>
+bind<T>(source: MotionValue<number>, plan: MotionPlan<T>, sink: (v: T) => void): () => void
+```
+
+Velocity stays internal: drivers carry it for the handoff but the returned object
+is typed `MotionDriver`. Type contracts (`MotionValue`, `Scheduler`, `MotionPlan`,
+`MotionDriver`, the option bags) live in a leaf `types.ts` per package and are
+re-exported from `index.ts`. Implementations import the leaf module, never
+`index.ts`: a type back-edge from `index.ts` is an `index → module → index` cycle,
+which dependency-cruiser rejects (ADR-004). The published surface is unchanged.
+
+### Geometry model (M2)
+
+`Shape` is a list of `Contour`s of absolute `M / L / C / Z` segments.
+`Contour.degenerate` marks an empty sub-path (a lone moveto) so callers never have
+to special-case it; `SampledContour` carries `points`, `signedArea`, `arcLength`
+and `degenerate`. Winding: positive `signedArea` is clockwise in SVG's y-down
+space, so an outer contour is positive and a hole negative.
 
 ## Packages
 
@@ -65,6 +97,11 @@ frame; object-producing plans may add `sampleInto(t, out)` later.
 `*` revisited once the parser exists; correctness beats the number.
 Boundaries: [ADR-004](docs/adr/004-package-boundaries.md).
 
+Measured after M1/M2 (minified + gzip, `npm run size`): core **3.08 kB**,
+geometry **4.2 kB**. The budgets stay budgets rather than ratchets — M3 adds
+`ColorPlan` and `TransformPlan` to core, so pinning the limit to today's measured
+value would only force a bump one milestone later.
+
 ## Decisions
 
 | ADR | Title |
@@ -74,6 +111,9 @@ Boundaries: [ADR-004](docs/adr/004-package-boundaries.md).
 | [003](docs/adr/003-driver-ownership-and-interruption.md) | One driver per value, velocity handoff |
 | [004](docs/adr/004-package-boundaries.md) | Package boundaries & dependency direction |
 | [005](docs/adr/005-morph-scope-v0.1.md) | v0.1 morph = closed filled contours |
+| [006](docs/adr/006-scheduler.md) | One frame loop: phases, deferral, delta clamp, idle |
+| [007](docs/adr/007-spring.md) | Spring: analytic solution, explicit rest thresholds, defaults |
+| [008](docs/adr/008-easing.md) | Easing: CSS cubic-bezier, Newton + bisection, numerical velocity |
 | [010](docs/adr/010-number-serialization.md) | Number serialization: one formatter, two precision tiers |
 
 ## Open questions (decide after prototype)
