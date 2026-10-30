@@ -57,18 +57,31 @@ transform subscription, not a derived value.
 plan creation; `sample` stays cheap. Number paths aim for zero allocation per
 frame; object-producing plans may add `sampleInto(t, out)` later.
 
-### Public API (v0.1, after M1)
+### Public API (v0.1)
 
 ```ts
+// @fluxionkine/core — time and values
 motionValue<T>(initial: T): MotionValue<T>
 spring(value: MotionValue<number>, target: number, options?: SpringOptions): MotionDriver
 tween(value: MotionValue<number>, target: number, options?: TweenOptions): MotionDriver
 getDefaultScheduler(): Scheduler
 class ManualScheduler implements Scheduler    // tests: advance(ms)
 class BrowserScheduler implements Scheduler   // RAF, lazy singleton
-createNumberPlan(from: number, to: number): MotionPlan<number>
 bind<T>(source: MotionValue<number>, plan: MotionPlan<T>, sink: (v: T) => void): () => void
+
+createNumberPlan(from: number, to: number): MotionPlan<number>
+createColorPlan(from: string, to: string): MotionPlan<string>          // rgba(…) output
+createTransformPlan(from: Transform2D, to: Transform2D): MotionPlan<Transform2D>
+toCssTransform(t: Transform2D): string
+
+// @fluxionkine/morph — shape morphing
+createMorphPlan(from: MorphInput, to: MorphInput, options?: MorphOptions): MorphPlan
+clearMorphPlanCache(): void
 ```
+
+`MorphPlan` is `MotionPlan<string>`: the output is SVG path data shaped like
+`M x y L x y … Z` per contour (ADR-009). `MorphOptions` carries `samples`
+(default 64) and `precision` (default 3, per ADR-010).
 
 Velocity stays internal: drivers carry it for the handoff but the returned object
 is typed `MotionDriver`. Type contracts (`MotionValue`, `Scheduler`, `MotionPlan`,
