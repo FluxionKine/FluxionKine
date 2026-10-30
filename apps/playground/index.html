@@ -6,9 +6,9 @@
     <meta name="color-scheme" content="dark" />
     <meta
       name="description"
-      content="FluxionKine Demo A: a spring-driven value, bound to a CSS property, interruptible mid-flight."
+      content="FluxionKine playground: four demos on one engine — spring handoff, colour plans, transform plans and path morphing."
     />
-    <title>FluxionKine — Demo A · Spring handoff</title>
+    <title>FluxionKine — Playground</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2016%2016'%3E%3Crect%20width='16'%20height='16'%20fill='%230b0b0c'/%3E%3Ccircle%20cx='8'%20cy='8'%20r='3.5'%20fill='%23e8b04b'/%3E%3C/svg%3E"
@@ -23,23 +23,39 @@
     <div class="shell">
       <header class="masthead">
         <span class="wordmark">FluxionKine</span>
-        <span class="edition">M1 · Demo A</span>
+        <span class="edition">v0.1 · Playground</span>
       </header>
 
       <main class="page">
         <section class="intro">
-          <h1>Interrupt the spring.</h1>
+          <h1>Four demos, one engine.</h1>
           <p class="lede">
-            Click the track to send the dot to the far end. Click again mid-flight: the new spring
-            inherits the velocity it was interrupted with, so the motion bends instead of
-            restarting.
+            Every panel is the same three-part chain: a driver moves a number, a plan turns that
+            number into something renderable, and a binding writes it to the DOM. No panel knows
+            about the others.
           </p>
         </section>
 
-        <section class="stage" aria-labelledby="stage-title">
+        <nav class="nav" aria-label="Demos">
+          <a class="nav-tab" href="#a" data-demo-tab="a" aria-label="Demo A: spring handoff"
+            >A <span>Spring</span></a
+          >
+          <a class="nav-tab" href="#b" data-demo-tab="b" aria-label="Demo B: colour plan"
+            >B <span>Colour</span></a
+          >
+          <a class="nav-tab" href="#c" data-demo-tab="c" aria-label="Demo C: transform plan"
+            >C <span>Transform</span></a
+          >
+          <a class="nav-tab" href="#d" data-demo-tab="d" aria-label="Demo D: path morph"
+            >D <span>Morph</span></a
+          >
+        </nav>
+
+        <!-- ── Demo A: spring handoff ───────────────────────────────────── -->
+        <section class="stage" id="panel-a" data-demo-panel="a" aria-labelledby="stage-a-title">
           <div class="stage-head">
-            <h2 class="stage-title" id="stage-title">
-              Stage 01 <span class="sep">/</span> spring → value → style
+            <h2 class="stage-title" id="stage-a-title">
+              A <span class="sep">/</span> spring → style
             </h2>
             <span class="stage-hint">Click to retarget</span>
           </div>
@@ -82,14 +98,157 @@
             <p class="note">Keyboard: focus the track, then Enter or Space.</p>
           </div>
         </section>
+
+        <!-- ── Demo B: colour plan ─────────────────────────────────────── -->
+        <section
+          class="stage"
+          id="panel-b"
+          data-demo-panel="b"
+          aria-labelledby="stage-b-title"
+          hidden
+        >
+          <div class="stage-head">
+            <h2 class="stage-title" id="stage-b-title">
+              B <span class="sep">/</span> tween → colour
+            </h2>
+            <span class="stage-hint">Click the swatch</span>
+          </div>
+
+          <button
+            class="swatch-stage"
+            id="color-trigger"
+            type="button"
+            aria-label="Toggle the swatch between the two colours"
+          >
+            <span class="swatch" id="color-swatch" aria-hidden="true"></span>
+            <span class="swatch-caption" id="color-caption" aria-hidden="true">AMBER</span>
+          </button>
+
+          <div class="readout" role="group" aria-label="Live colour readout">
+            <div class="cell">
+              <span class="label">Progress</span>
+              <span class="value"><span id="color-progress">0.000</span></span>
+            </div>
+            <div class="cell">
+              <span class="label">Colour</span>
+              <span class="value value--code" id="color-value">rgba(232, 176, 75, 1)</span>
+            </div>
+            <div class="cell">
+              <span class="label">Driver</span>
+              <span class="value value--driver is-idle" id="color-driver">IDLE</span>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button class="ghost" id="color-reset" type="button">Back to amber</button>
+            <p class="note">tween → createColorPlan → bind → bindStyle(backgroundColor)</p>
+          </div>
+        </section>
+
+        <!-- ── Demo C: transform plan ──────────────────────────────────── -->
+        <section
+          class="stage"
+          id="panel-c"
+          data-demo-panel="c"
+          aria-labelledby="stage-c-title"
+          hidden
+        >
+          <div class="stage-head">
+            <h2 class="stage-title" id="stage-c-title">
+              C <span class="sep">/</span> spring → transform
+            </h2>
+            <span class="stage-hint">Click the field</span>
+          </div>
+
+          <button
+            class="field"
+            id="transform-trigger"
+            type="button"
+            aria-label="Move, rotate and scale the square"
+          >
+            <span class="chip" id="transform-chip" aria-hidden="true"></span>
+          </button>
+
+          <div class="readout" role="group" aria-label="Live transform readout">
+            <div class="cell">
+              <span class="label">Translate</span>
+              <span class="value"
+                ><span id="transform-position">0, 0</span><span class="unit">px</span></span
+              >
+            </div>
+            <div class="cell">
+              <span class="label">Rotate</span>
+              <span class="value"
+                ><span id="transform-rotate">0</span><span class="unit">deg</span></span
+              >
+            </div>
+            <div class="cell">
+              <span class="label">Scale</span>
+              <span class="value"><span id="transform-scale">1.000</span></span>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button class="ghost" id="transform-reset" type="button">Reset</button>
+            <p class="note">spring → createTransformPlan → toCssTransform → bindTransform</p>
+          </div>
+        </section>
+
+        <!-- ── Demo D: morph ───────────────────────────────────────────── -->
+        <section
+          class="stage"
+          id="panel-d"
+          data-demo-panel="d"
+          aria-labelledby="stage-d-title"
+          hidden
+        >
+          <div class="stage-head">
+            <h2 class="stage-title" id="stage-d-title">
+              D <span class="sep">/</span> spring → morph
+            </h2>
+            <span class="stage-hint">Click the mark</span>
+          </div>
+
+          <button
+            class="mark-stage"
+            id="morph-trigger"
+            type="button"
+            aria-label="Morph the menu mark into a close mark"
+          >
+            <svg class="mark" viewBox="0 0 24 24" role="img" aria-hidden="true" focusable="false">
+              <path id="morph-path" fill="currentColor" d="" />
+            </svg>
+          </button>
+
+          <div class="readout" role="group" aria-label="Live morph readout">
+            <div class="cell">
+              <span class="label">Progress</span>
+              <span class="value"><span id="morph-progress">0.000</span></span>
+            </div>
+            <div class="cell">
+              <span class="label">Contours</span>
+              <span class="value"><span id="morph-contours">3</span></span>
+            </div>
+            <div class="cell">
+              <span class="label">Driver</span>
+              <span class="value value--driver is-idle" id="morph-driver">IDLE</span>
+            </div>
+          </div>
+
+          <div class="controls">
+            <button class="ghost" id="morph-reset" type="button">Back to menu</button>
+            <p class="note">spring → createMorphPlan → bind → bindAttribute(path, "d")</p>
+          </div>
+        </section>
       </main>
 
       <footer class="colophon">
         <span>Stiffness 170</span>
         <span>Damping 26</span>
         <span>Mass 1</span>
-        <span>Rest 0.01 / 0.01</span>
-        <span class="colophon-end">@fluxionkine/core · @fluxionkine/dom</span>
+        <span>Ease-out 300ms</span>
+        <span>64 samples</span>
+        <span class="colophon-end">@fluxionkine/core · geometry · morph · dom</span>
       </footer>
 
       <p class="sr-only" id="status" role="status"></p>

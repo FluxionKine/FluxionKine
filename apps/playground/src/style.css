@@ -48,6 +48,12 @@
   box-sizing: border-box;
 }
 
+/* Panels are toggled with the `hidden` attribute; `.stage` sets `display: flex`,
+   which would otherwise beat the user-agent `[hidden] { display: none }`. */
+[hidden] {
+  display: none !important;
+}
+
 html {
   -webkit-text-size-adjust: 100%;
 }
@@ -124,6 +130,7 @@ h1 {
   font-size: clamp(32px, 5.4vw, 56px);
   line-height: 1.02;
   letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 
 .lede {
@@ -164,6 +171,7 @@ h1 {
   font: inherit;
   letter-spacing: inherit;
   color: var(--text-dim);
+  text-wrap: balance;
 }
 
 .stage-title .sep {
@@ -366,6 +374,7 @@ h1 {
   font-size: 11px;
   letter-spacing: 0.01em;
   color: var(--text-dim);
+  text-wrap: pretty;
 }
 
 /* ── Colophon ──────────────────────────────────────────────────────────── */
@@ -386,6 +395,181 @@ h1 {
 
 .colophon-end {
   margin-left: auto;
+}
+
+/* ── Nav ───────────────────────────────────────────────────────────────── */
+
+.nav {
+  display: flex;
+  border-bottom: 1px solid var(--hairline);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-tab {
+  position: relative;
+  flex: 0 0 auto;
+  padding: 12px 20px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.nav-tab span {
+  padding-left: 4px;
+  letter-spacing: 0.1em;
+  color: var(--text-faint);
+}
+
+.nav-tab:hover {
+  color: var(--text);
+}
+
+.nav-tab.is-active {
+  color: var(--text);
+}
+
+.nav-tab.is-active span {
+  color: var(--text-dim);
+}
+
+.nav-tab.is-active::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  background: var(--text);
+}
+
+.nav-tab:focus-visible {
+  outline: 2px solid var(--text-dim);
+  outline-offset: -4px;
+}
+
+/* ── Demo B: swatch ────────────────────────────────────────────────────── */
+
+.swatch-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  min-height: clamp(180px, 26vw, 240px);
+  padding: var(--s4);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.swatch-stage:focus-visible {
+  outline: 2px solid var(--text-dim);
+  outline-offset: 4px;
+}
+
+.swatch {
+  width: clamp(88px, 14vw, 120px);
+  aspect-ratio: 1;
+  border: 1px solid rgba(0, 0, 0, 0.28);
+  border-radius: var(--radius);
+  background: var(--accent);
+  will-change: background-color;
+}
+
+.swatch-caption {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.value--code {
+  font-size: clamp(12px, 1.5vw, 15px);
+  letter-spacing: -0.01em;
+}
+
+/* ── Demo C: transform field ───────────────────────────────────────────── */
+
+.field {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: clamp(160px, 22vw, 220px);
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.field:focus-visible {
+  outline: 2px solid var(--text-dim);
+  outline-offset: 4px;
+}
+
+.chip {
+  position: absolute;
+  top: 50%;
+  left: 24px;
+  width: 56px;
+  height: 56px;
+  margin-top: -28px;
+  border: 1px solid rgba(0, 0, 0, 0.28);
+  border-radius: var(--radius);
+  background: var(--accent);
+  transform-origin: center;
+  will-change: transform;
+}
+
+/* ── Demo D: morph mark ────────────────────────────────────────────────── */
+
+.mark-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: clamp(160px, 22vw, 220px);
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--accent);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mark-stage:focus-visible {
+  outline: 2px solid var(--text-dim);
+  outline-offset: 4px;
+}
+
+.mark {
+  display: block;
+  width: clamp(72px, 11vw, 104px);
+  height: auto;
 }
 
 /* ── Utilities ─────────────────────────────────────────────────────────── */
@@ -420,6 +604,33 @@ h1 {
 
   .colophon-end {
     margin-left: 0;
+  }
+
+  /* Three columns of numbers stop fitting once a readout carries a colour
+     string, so narrow screens stack the cells. */
+  .readout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s2);
+    padding: var(--s2) 0;
+  }
+
+  .cell {
+    padding: 0;
+    border-left: 0;
+  }
+
+  .value--code {
+    font-size: 13px;
+  }
+
+  /* Four tabs do not fit beside the gutter at 390px; the letter alone is
+     enough, and each link keeps its aria-label. */
+  .nav-tab {
+    padding: 12px 16px;
+  }
+
+  .nav-tab span {
+    display: none;
   }
 }
 

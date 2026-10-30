@@ -10,7 +10,8 @@
   },
   "dependencies": {
     "@fluxionkine/core": "*",
-    "@fluxionkine/dom": "*"
+    "@fluxionkine/dom": "*",
+    "@fluxionkine/morph": "*"
   },
   "devDependencies": {
     "typescript": "~5.9.3",
