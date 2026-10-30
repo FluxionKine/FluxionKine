@@ -1,0 +1,433 @@
+/*
+ * FluxionKine playground — Demo A.
+ *
+ * One canvas, one raised surface, hairlines, one accent (the moving dot and the
+ * active target tick). Numerals are monospace; prose is the system grotesque.
+ * No gradients, glows, shadows, images or external fonts.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* surfaces */
+  --canvas: #0b0b0c;
+  --surface: #131316;
+
+  /* hairlines */
+  --hairline: rgba(255, 255, 255, 0.09);
+  --hairline-strong: rgba(255, 255, 255, 0.18);
+
+  /* ink */
+  --text: #ececee;
+  --text-dim: #9a9aa2;
+  --text-faint: #83838b;
+
+  /* the only hue in the interface */
+  --accent: #e8b04b;
+
+  /* type */
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+
+  /* 8px rhythm */
+  --s1: 8px;
+  --s2: 16px;
+  --s3: 24px;
+  --s4: 32px;
+  --s5: 48px;
+  --s6: 64px;
+  --gutter: clamp(20px, 5vw, 64px);
+  --page: 1080px;
+
+  /* geometry */
+  --dot: 18px;
+  --radius: 2px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--canvas);
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 15px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ── Masthead ──────────────────────────────────────────────────────────── */
+
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  padding: 18px var(--gutter);
+  border-bottom: 1px solid var(--hairline);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.wordmark {
+  color: var(--text);
+  letter-spacing: 0.28em;
+}
+
+.edition {
+  white-space: nowrap;
+}
+
+/* ── Page ──────────────────────────────────────────────────────────────── */
+
+.page {
+  flex: 1;
+  width: 100%;
+  max-width: var(--page);
+  margin: 0 auto;
+  padding: clamp(40px, 8vh, 96px) var(--gutter) clamp(48px, 8vh, 88px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(40px, 6vh, 64px);
+}
+
+/* ── Intro ─────────────────────────────────────────────────────────────── */
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+h1 {
+  margin: 0;
+  max-width: 22ch;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: clamp(32px, 5.4vw, 56px);
+  line-height: 1.02;
+  letter-spacing: -0.035em;
+}
+
+.lede {
+  margin: 0;
+  max-width: 56ch;
+  color: var(--text-dim);
+  font-size: clamp(14px, 1.1vw, 16px);
+  line-height: 1.65;
+}
+
+/* ── Stage: the single raised surface ──────────────────────────────────── */
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  padding: clamp(18px, 2.6vw, 28px);
+  background: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius);
+}
+
+.stage-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px var(--s2);
+  padding-bottom: 18px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.stage-title {
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--text-dim);
+}
+
+.stage-title .sep {
+  padding: 0 2px;
+  color: var(--text-faint);
+}
+
+.stage-hint {
+  white-space: nowrap;
+}
+
+/* ── Track ─────────────────────────────────────────────────────────────── */
+
+.track {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: clamp(88px, 10vw, 112px);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.track:focus-visible {
+  outline: 2px solid var(--text-dim);
+  outline-offset: 8px;
+}
+
+.track-line {
+  position: absolute;
+  top: 50%;
+  left: calc(var(--dot) / 2);
+  right: calc(var(--dot) / 2);
+  height: 1px;
+  background: var(--hairline-strong);
+  transform: translateY(-50%);
+}
+
+.tick {
+  position: absolute;
+  top: 50%;
+  width: 2px;
+  height: 14px;
+  background: var(--hairline-strong);
+  transform: translate(-50%, -50%);
+  transition: background-color 160ms ease;
+}
+
+.tick--a {
+  left: calc(var(--dot) / 2);
+}
+
+.tick--b {
+  left: calc(100% - var(--dot) / 2);
+}
+
+.tick.is-target {
+  background: var(--accent);
+}
+
+.end-label {
+  position: absolute;
+  bottom: 0;
+  transform: translateX(-50%);
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--text-dim);
+}
+
+.end-label--a {
+  left: calc(var(--dot) / 2);
+}
+
+.end-label--b {
+  left: calc(100% - var(--dot) / 2);
+}
+
+.dot {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: var(--dot);
+  height: var(--dot);
+  border: 1px solid rgba(0, 0, 0, 0.28);
+  border-radius: 50%;
+  background: var(--accent);
+  transform: translateY(-50%);
+  will-change: left;
+}
+
+/* ── Readout ───────────────────────────────────────────────────────────── */
+
+.readout {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding: var(--s3) 0;
+  border-top: 1px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 0 var(--s3);
+  border-left: 1px solid var(--hairline);
+}
+
+.cell:first-child {
+  padding-left: 0;
+  border-left: 0;
+}
+
+.cell:last-child {
+  padding-right: 0;
+}
+
+.label {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.value {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--mono);
+  font-size: clamp(18px, 3.4vw, 32px);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.unit {
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+}
+
+.value--driver {
+  font-size: clamp(16px, 2.6vw, 22px);
+  letter-spacing: 0.16em;
+}
+
+.value--driver.is-idle {
+  color: var(--text-dim);
+}
+
+/* ── Controls ──────────────────────────────────────────────────────────── */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2);
+  padding-top: var(--s3);
+}
+
+.ghost {
+  padding: 10px var(--s2);
+  border: 1px solid var(--hairline-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: border-color 140ms ease;
+}
+
+.ghost:hover {
+  border-color: var(--text-dim);
+}
+
+.ghost:focus-visible {
+  outline: 2px solid var(--text-dim);
+  outline-offset: 3px;
+}
+
+.note {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.01em;
+  color: var(--text-dim);
+}
+
+/* ── Colophon ──────────────────────────────────────────────────────────── */
+
+.colophon {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px var(--s3);
+  padding: 18px var(--gutter) 20px;
+  border-top: 1px solid var(--hairline);
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.colophon-end {
+  margin-left: auto;
+}
+
+/* ── Utilities ─────────────────────────────────────────────────────────── */
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ── Responsive ────────────────────────────────────────────────────────── */
+
+@media (max-width: 600px) {
+  .cell {
+    padding: 0 12px;
+  }
+
+  .value--driver {
+    letter-spacing: 0.12em;
+  }
+
+  .controls {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .colophon-end {
+    margin-left: 0;
+  }
+}
+
+/* ── Reduced motion ────────────────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .tick,
+  .ghost {
+    transition: none;
+  }
+}
