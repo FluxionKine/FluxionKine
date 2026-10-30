@@ -1,0 +1,30 @@
+{
+  "name": "@fluxionkine/morph",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Shape morphing: plans expensive work once, samples cheaply per frame.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@fluxionkine/core": "*",
+    "@fluxionkine/geometry": "*"
+  }
+}

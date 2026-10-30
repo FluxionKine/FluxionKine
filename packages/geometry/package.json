@@ -1,0 +1,26 @@
+{
+  "name": "@fluxionkine/geometry",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Pure path geometry: parse, normalize, sample, match, align, measure.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}

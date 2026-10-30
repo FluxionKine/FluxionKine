@@ -1,0 +1,30 @@
+{
+  "name": "fluxionkine-monorepo",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "bench": "vitest bench --run",
+    "depcheck": "depcruise packages --config .dependency-cruiser.cjs",
+    "size": "npm run build && size-limit",
+    "check": "npm run typecheck && npm test && npm run depcheck"
+  },
+  "devDependencies": {
+    "@size-limit/preset-small-lib": "^14.3.0",
+    "@types/node": "^24.0.0",
+    "dependency-cruiser": "^18.7.0",
+    "size-limit": "^14.3.0",
+    "tsdown": "^0.23.4",
+    "typescript": "~5.9.3",
+    "vitest": "^5.0.5"
+  }
+}

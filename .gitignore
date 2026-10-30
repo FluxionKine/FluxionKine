@@ -1,0 +1,19 @@
+# Local-only commercial reference material (see references/README.md)
+references/icon300/
+
+# Local cache: scratch scripts, throwaway artifacts, local backups.
+# Never committed, never packaged, never referenced by packages/.
+.tmp/
+
+# Dependencies / build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

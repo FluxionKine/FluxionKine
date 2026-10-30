@@ -1,0 +1,33 @@
+[
+  {
+    "name": "@fluxionkine/core",
+    "path": "packages/core/dist/index.js",
+    "limit": "5 KB",
+    "gzip": true
+  },
+  {
+    "name": "@fluxionkine/geometry",
+    "path": "packages/geometry/dist/index.js",
+    "limit": "8 KB",
+    "gzip": true
+  },
+  {
+    "name": "@fluxionkine/morph (excl. core, geometry)",
+    "path": "packages/morph/dist/index.js",
+    "ignore": [
+      "@fluxionkine/core",
+      "@fluxionkine/geometry"
+    ],
+    "limit": "10 KB",
+    "gzip": true
+  },
+  {
+    "name": "@fluxionkine/dom (excl. core)",
+    "path": "packages/dom/dist/index.js",
+    "ignore": [
+      "@fluxionkine/core"
+    ],
+    "limit": "4 KB",
+    "gzip": true
+  }
+]

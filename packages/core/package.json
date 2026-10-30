@@ -1,0 +1,26 @@
+{
+  "name": "@fluxionkine/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "MotionValue, Scheduler, drivers and plans. Time and values; no DOM, no framework.",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "import": "./dist/index.js"
+      }
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc -p tsconfig.json"
+  }
+}
