@@ -1,0 +1,33 @@
+{
+  "icons": [
+    {
+      "id": "menu",
+      "family": "navigation",
+      "concept": "Three equal horizontal bars, fully rounded ends, centred vertically.",
+      "author": "FluxionKine tooling (tooling/icons/generate-demo-icons.mjs)",
+      "date": "2026-10-30",
+      "status": "draft",
+      "contours": 3
+    },
+    {
+      "id": "close",
+      "family": "navigation",
+      "concept": "Two bars crossing at the centre at plus and minus 45 degrees, fully rounded ends.",
+      "author": "FluxionKine tooling (tooling/icons/generate-demo-icons.mjs)",
+      "date": "2026-10-30",
+      "status": "draft",
+      "contours": 2
+    }
+  ],
+  "morphPairs": [
+    {
+      "from": "menu",
+      "to": "close",
+      "contourMap": [
+        { "from": 0, "to": 0 },
+        { "from": 1, "to": null },
+        { "from": 2, "to": 1 }
+      ]
+    }
+  ]
+}
