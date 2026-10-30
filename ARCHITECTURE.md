@@ -128,11 +128,18 @@ space, so an outer contour is positive and a hole negative.
 `*` revisited once the parser exists; correctness beats the number.
 Boundaries: [ADR-004](docs/adr/004-package-boundaries.md).
 
-Measured after M1/M2 (minified + gzip, `npm run size`): core **3.08 kB**,
+Measured after M3 (minified + gzip, `npm run size`): core **3.62 kB**,
 geometry **6.98 kB**. `.size-limit.json` carries the current *limit* — ratcheted
-to the measured value plus headroom after each gate (3.5 KB / 7.5 KB today) —
+to the measured value plus headroom after each gate (3.8 KB / 7.5 KB today) —
 while the table above stays the architectural ceiling. Raising a limit needs a
 reason in the PR (CONTRIBUTING rule 6); the table is only renegotiated by an ADR.
+
+Core's limit moved from 3.5 to 3.8 KB in M3: the 3.5 figure was ratcheted from
+the M1 slice (scheduler, drivers, one plan), and M3 added two whole plan families
+— `ColorPlan` with a CSS colour parser and `TransformPlan` with a CSS
+serializer — for **+0.54 kB**. Trimming diagnostics recovered 77 B, which would
+have degraded error messages for a rounding error of headroom. The 5 KB
+architectural ceiling is untouched.
 
 ## Decisions
 

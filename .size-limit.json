@@ -2,7 +2,7 @@
   {
     "name": "@fluxionkine/core",
     "path": "packages/core/dist/index.js",
-    "limit": "3.5 KB",
+    "limit": "3.8 KB",
     "gzip": true
   },
   {
