@@ -98,9 +98,10 @@ space, so an outer contour is positive and a hole negative.
 Boundaries: [ADR-004](docs/adr/004-package-boundaries.md).
 
 Measured after M1/M2 (minified + gzip, `npm run size`): core **3.08 kB**,
-geometry **4.2 kB**. The budgets stay budgets rather than ratchets — M3 adds
-`ColorPlan` and `TransformPlan` to core, so pinning the limit to today's measured
-value would only force a bump one milestone later.
+geometry **6.98 kB**. `.size-limit.json` carries the current *limit* — ratcheted
+to the measured value plus headroom after each gate (3.5 KB / 7.5 KB today) —
+while the table above stays the architectural ceiling. Raising a limit needs a
+reason in the PR (CONTRIBUTING rule 6); the table is only renegotiated by an ADR.
 
 ## Decisions
 
