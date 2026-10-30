@@ -27,8 +27,22 @@ export { KAPPA, circle, ellipse, line, polygon, polyline, rect } from "./primiti
 
 // ── Measure ─────────────────────────────────────────────────────────────────
 export { signedArea, signedAreaOfPoints } from "./measure/area";
+export { boundingBox, shapeBoundingBox } from "./measure/bounds";
+export type { BoundingBox } from "./measure/bounds";
+export { centroid } from "./measure/centroid";
 export { classifyContours, pointInPolygon } from "./measure/nesting";
 export type { ContourNesting, NestingOptions } from "./measure/nesting";
+export { perimeter } from "./measure/perimeter";
+
+// ── Align ───────────────────────────────────────────────────────────────────
+export { alignContours } from "./align/align";
+export type { AlignmentResult } from "./align/align";
+export { collapseSurplus, collapseToPoint } from "./align/fallback";
+export type { CollapseOptions } from "./align/fallback";
+
+// ── Match ───────────────────────────────────────────────────────────────────
+export { matchContours } from "./match/match";
+export type { ContourMatch, MatchOptions, MatchResult, MatchSolver, MatchStrategy } from "./match/match";
 
 // ── Sample ──────────────────────────────────────────────────────────────────
 export { ARC_LENGTH_TOLERANCE, DEFAULT_SAMPLES, resampleContour, resampleShape } from "./sample/resample";
