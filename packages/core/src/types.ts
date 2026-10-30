@@ -36,6 +36,16 @@ export interface MotionPlan<T> {
   sample(t: number): T;
 }
 
+// ── Transform plans ─────────────────────────────────────────────────────────
+
+/** 2D transform parameters. `rotate` is in degrees; `scale` is unitless. */
+export interface Transform2D {
+  x: number;
+  y: number;
+  rotate: number;
+  scale: number;
+}
+
 // ── Scheduler ───────────────────────────────────────────────────────────────
 
 /** Frame phases, executed in order every frame. */

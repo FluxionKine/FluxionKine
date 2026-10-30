@@ -25,6 +25,7 @@ export type {
   NamedEasing,
   Scheduler,
   SpringOptions,
+  Transform2D,
   TweenOptions,
 } from "./types";
 
@@ -36,8 +37,12 @@ export { bind } from "./bind";
 export { spring } from "./drivers/spring";
 /** Duration + easing driver (ADR-008). */
 export { tween } from "./drivers/tween";
+/** Gamma-encoded sRGB color plan (ADR-002, M3-05). */
+export { createColorPlan } from "./plans/color";
 /** Linear `progress -> number` plan that accepts any finite progress (ADR-002). */
 export { createNumberPlan } from "./plans/number";
+/** Per-component 2D transform plan and CSS serializer (ADR-002, M3-06). */
+export { createTransformPlan, toCssTransform } from "./plans/transform";
 /** The shared `requestAnimationFrame` scheduler. */
 export { BrowserScheduler } from "./scheduler/browser";
 export { getDefaultScheduler } from "./scheduler/default";
