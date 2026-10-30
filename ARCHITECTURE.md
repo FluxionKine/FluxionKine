@@ -77,6 +77,37 @@ re-exported from `index.ts`. Implementations import the leaf module, never
 `index.ts`: a type back-edge from `index.ts` is an `index → module → index` cycle,
 which dependency-cruiser rejects (ADR-004). The published surface is unchanged.
 
+### Bindings (v0.1)
+
+```ts
+bindStyle(element, property, value: MotionValue<number | string>, { unit?, scheduler? }): Unbind
+bindAttribute(element, name, value: MotionValue<number | string>, { scheduler? }): Unbind
+bindTransform(element, value: MotionValue<string>, { scheduler? }): Unbind
+```
+
+All three share one implementation (`dom/src/internal/binding.ts`): write the
+bind-time value synchronously, coalesce later changes into the scheduler's
+`render` phase, skip a write whose serialized text is unchanged, and release both
+the subscription and any pending write from an idempotent unbind. The flush task
+holds its render slot until a quiet frame — a per-change one-shot task would only
+write every other frame, because the scheduler defers in-frame registrations.
+
+### Composition, not computed values
+
+A plan's output reaches the DOM through a `MotionValue` the caller owns. There is
+no derived value and no `bind` overload that writes the DOM directly:
+
+```ts
+const d = motionValue(menuPath);
+const plan = createMorphPlan(menuPath, closePath);   // expensive work, once
+bind(progress, plan, (path) => d.set(path));          // one-way transform
+bindAttribute(pathElement, "d", d);                   // render-phase write
+```
+
+The same shape works for colour (`bindStyle(el, "backgroundColor", colorValue)`)
+and transforms (`bindTransform(el, transformValue)` fed by `toCssTransform`),
+which is why `dom` needs no knowledge of `morph` (ADR-004).
+
 ### Geometry model (M2)
 
 `Shape` is a list of `Contour`s of absolute `M / L / C / Z` segments.

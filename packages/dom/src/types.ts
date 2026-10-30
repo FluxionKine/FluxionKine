@@ -24,6 +24,18 @@ export interface BindStyleOptions {
   scheduler?: Scheduler;
 }
 
+/** Same options as `bindStyle`, minus the unit (attributes carry no unit). */
+export interface BindAttributeOptions {
+  /**
+   * Frame source for the batched write. Defaults to core's
+   * `getDefaultScheduler()`; tests inject a `ManualScheduler`.
+   */
+  scheduler?: Scheduler;
+}
+
+/** `bindTransform` writes a CSS transform string, so there is no unit either. */
+export type BindTransformOptions = BindAttributeOptions;
+
 /**
  * Write a motion value into one CSS property.
  *
@@ -37,8 +49,22 @@ export type BindStyle = (
   options?: BindStyleOptions,
 ) => Unbind;
 
+/** Write a motion value into an attribute (`d`, `cx`, `aria-valuenow`, …). */
 export type BindAttribute = (
   element: Element,
   name: string,
   value: MotionValue<number | string>,
+  options?: BindAttributeOptions,
+) => Unbind;
+
+/**
+ * Write a CSS transform string into `style.transform`.
+ *
+ * Compose plans into it rather than deriving a value: see the composition note
+ * in ARCHITECTURE.md ("Composition, not computed values").
+ */
+export type BindTransform = (
+  element: HTMLElement | SVGElement,
+  value: MotionValue<string>,
+  options?: BindTransformOptions,
 ) => Unbind;
