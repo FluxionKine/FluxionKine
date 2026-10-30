@@ -3,22 +3,9 @@
  *
  * Binds any MotionValue to a style, attribute or transform. Depends on core
  * only; it does not know about morph (ADR-004). Writes are batched into the
- * scheduler's render phase. Implementations land in milestones M1 / M4.
+ * scheduler's render phase.
  */
 
-import type { MotionValue } from "@fluxionkine/core";
+export type { BindAttribute, BindStyle, BindStyleOptions, Unbind } from "./types";
 
-/** Stops the binding. */
-export type Unbind = () => void;
-
-export type BindStyle = (
-  element: HTMLElement | SVGElement,
-  property: string,
-  value: MotionValue<number | string>,
-) => Unbind;
-
-export type BindAttribute = (
-  element: Element,
-  name: string,
-  value: MotionValue<number | string>,
-) => Unbind;
+export { bindStyle } from "./style";
