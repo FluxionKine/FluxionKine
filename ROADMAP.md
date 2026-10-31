@@ -36,19 +36,25 @@ Goal: prove the engine architecture. Pass = four demos on one shared core.
 React, Vue, Svelte, React Native, gesture, drag, scroll, layout animation,
 presence, timeline editor, UI components, themes, CSS framework, CLI, icon library.
 
-## Open for v0.2 (decided at the M4 gate, not yet designed)
+## v0.2 — open items, all delivered 2026-10-31
 
-1. **`sampleInto(t, out)`** for object-producing plans — the open question in
-   ARCHITECTURE.md. Zero-allocation per frame is unproven for object outputs.
-2. **Adaptive sampling** — fixed 64 points is the v0.1 answer; curvature-aware
-   sampling may beat it for long, thin shapes.
-3. **`MotionValue.getVelocity()`** as public API — deferred in v0.1 (ADR-003).
-4. **Morph input convenience** — `MorphInput` accepts a path string or a `Shape`;
-   accepting an `SVGPathElement` (and therefore a live DOM node) is deliberately
-   out of scope for a package that must not touch the DOM (ADR-004).
-5. **Curve output for morph** — ADR-009 leaves the door open for an
-   `output: "polyline" | "bezier"` option; needs its own ADR.
-6. **Colour names / `hsl()` / `oklch()`** — B-08 kept them out of v0.1.
+The six questions left open at the v0.1 gate are implemented, tested and
+documented. Each has an ADR and at least one browser or corpus verification.
+
+| # | Item | Result |
+|---|---|---|
+| 1 | `MotionPlan.sampleInto` | Optional member + `sampleInto(plan, t, out)` helper; `TransformPlan` reuses a caller-owned record (ADR-011). Measured honestly: it is **not faster**, the win is caller-owned lifetime. |
+| 2 | Adaptive sampling | `adaptiveSampleCount` (curvature via sagitta), `sampling: "fixed" \| "adaptive"`; pairs keep equal counts. Corpus median 85 points/contour, 0 failures (ADR-013). |
+| 3 | Public `getVelocity()` | Units/second, 0 after `set()` or for strings; tween now measures every frame so the getter is never stale (ADR-011). |
+| 4 | Morph input convenience | `readPathData(element)` in `@fluxionkine/dom`, so `morph` stays DOM-free (ADR-004, ADR-011). |
+| 5 | Curve output | `output: "bezier"` via deterministic Catmull-Rom, closed-seam continuous. Measured: **2.7× longer `d`** than polyline at equal samples — the win is smoothness at low counts (ADR-013, correcting ADR-009). |
+| 6 | Colour names / `hsl()` / `oklch()` | All 148 CSS names, hsl/hsla with four hue units, oklch/oklab with out-of-gamut clamp. Colour moved to `@fluxionkine/core/color` (ADR-012). |
+
+Verified at the end of v0.2: 462 tests passing (6 opt-in skips), typecheck and
+dependency rules clean, every size within its limit, the four morph modes
+invariant-clean over 63 corpus pairs each, and the two demo panels that changed
+(B colour, D morph) checked in a browser at 390 / 768 / 1440 with zero overflow
+and zero console messages.
 
 ## Later
 

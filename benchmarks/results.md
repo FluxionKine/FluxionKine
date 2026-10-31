@@ -1,6 +1,7 @@
-# Benchmark results (M3-07)
+# Benchmark results (M3-07 + v0.2 additions)
 
-Measured 2026-10-30 for milestone M3 (`createMorphPlan`).
+Measured 2026-10-30 for milestone M3 (`createMorphPlan`), extended 2026-10-31 with the v0.2
+additions (`sampleInto`, `getVelocity`).
 
 ## Environment
 
@@ -94,6 +95,39 @@ Real icons plan ~35× slower than the line-edge benchmark fixture, which confirm
 cost is a function of path-segment count rather than contour count. The per-frame cost stays
 under 0.4 ms at p95 even for the heaviest corpus pairs, so the fixed-count sampling keeps the
 frame path cheap regardless of input complexity.
+
+## Results — v0.2 additions (measured 2026-10-31)
+
+`benchmarks/sample-into.bench.ts` measures the two `MotionPlan` output paths and the new
+velocity getter. **The headline is a negative result, and it is reported as such.**
+
+| Benchmark | median | mean | p99 | samples |
+|---|---:|---:|---:|---:|
+| `TransformPlan.sample` (fresh record per call) | 0.0001 ms | 0.0000628 ms | 0.0002 ms | 15 934 471 |
+| `TransformPlan.sampleInto` (caller-owned buffer) | 0.0001 ms | **0.0001459 ms** | 0.0003 ms | 6 853 209 |
+| `TransformPlan.sample`, result escapes into a 256-slot ring | 0.0001 ms | 0.0000942 ms | 0.0003 ms | 10 621 257 |
+| `TransformPlan.sampleInto` into ring slots | 0.0001 ms | **0.0001515 ms** | 0.0003 ms | 6 601 244 |
+| `MotionValue.getVelocity()` | 0.0001 ms | 0.0000653 ms | 0.0002 ms | 15 310 315 |
+
+Reading this honestly:
+
+- **`sampleInto` is *slower* than `sample` in both shapes of the experiment** — about 2.3× in a
+  tight loop (63 ns vs 146 ns) and about 1.6× when the record escapes into a ring (94 ns vs
+  152 ns). The medians are all at the timer floor; the means are the usable comparison.
+- The reason is V8, not this design: a 4-field record that dies immediately is bump-allocated
+  and usually scalar-replaced, which is cheaper than the extra call, the `sampleInto !== undefined`
+  branch, and the write barrier of storing into an already-live object.
+- **So the benefit of `sampleInto` is not throughput.** It is (a) the caller owning the object's
+  lifetime and identity — no per-frame garbage, no retention surprises, deterministic reuse in a
+  pool; and (b) not paying for allocation at all in a long animation. Neither shows up in a
+  microbenchmark, because V8's young generation makes short-lived garbage nearly free; they show
+  up as GC *pauses* under sustained load, which this harness does not measure.
+- **`getVelocity()` costs 65 ns mean** — a field read plus a call, at the timer floor. The real
+  cost of ADR-011 sits in the tween, which now evaluates the easing twice per frame to keep the
+  value fresh; that is inside the per-frame morph/spring numbers, not in this row.
+- Architecture note: the v0.1 caveat "zero allocation per frame is not verified" now has a
+  partial answer. `sampleInto` makes zero allocation *possible and demonstrable by identity*
+  (the same object is returned), and it is not faster. Do not sell it as a speed feature.
 
 ## Caveats and what is not verified
 

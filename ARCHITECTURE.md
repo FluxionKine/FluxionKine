@@ -121,6 +121,17 @@ The same shape works for colour (`bindStyle(el, "backgroundColor", colorValue)`)
 and transforms (`bindTransform(el, transformValue)` fed by `toCssTransform`),
 which is why `dom` needs no knowledge of `morph` (ADR-004).
 
+Morph input can come from a live document without `morph` ever touching the DOM:
+
+```ts
+import { readPathData } from "@fluxionkine/dom";
+const plan = createMorphPlan(readPathData(menuPath), readPathData(closePath));
+```
+
+`readPathData` is a two-line getter, but it is the only place where "a `<path>`
+in the page" and "geometry" meet, and putting it in `dom` keeps `morph`
+DOM-free.
+
 ### Geometry model (M2)
 
 `Shape` is a list of `Contour`s of absolute `M / L / C / Z` segments.
@@ -134,6 +145,7 @@ space, so an outer contour is positive and a hole negative.
 | Package | Purpose | Depends on | Budget (gzip) |
 |---|---|---|---:|
 | `@fluxionkine/core` | value, scheduler, drivers, plans, interpolation | — | 5 KB |
+| `@fluxionkine/core/color` | colour parsing and interpolation (subpath, ADR-012) | — | 2.4 KB |
 | `@fluxionkine/geometry` | pure path math: parse, normalize, sample, match, align, measure | — | 8 KB |
 | `@fluxionkine/morph` | MorphPlanner → MorphPlan | geometry, core | 10 KB* |
 | `@fluxionkine/dom` | style / attribute / transform bindings | core | 4 KB |
@@ -141,18 +153,20 @@ space, so an outer contour is positive and a hole negative.
 `*` revisited once the parser exists; correctness beats the number.
 Boundaries: [ADR-004](docs/adr/004-package-boundaries.md).
 
-Measured after M3 (minified + gzip, `npm run size`): core **3.62 kB**,
-geometry **6.98 kB**. `.size-limit.json` carries the current *limit* — ratcheted
-to the measured value plus headroom after each gate (3.8 KB / 7.5 KB today) —
-while the table above stays the architectural ceiling. Raising a limit needs a
-reason in the PR (CONTRIBUTING rule 6); the table is only renegotiated by an ADR.
+Measured after v0.2 (minified + gzip, `npm run size`): base core **3.29 kB**,
+colour subpath **2.62 kB**, geometry **7.35 kB**, morph **2.06 kB**, dom **541 B**.
+`.size-limit.json` carries the current *limit* — ratcheted to the measured value
+plus headroom after each gate (3.8 / 2.7 / 7.8 / 10 / 4 KB today) — while the
+table above stays the architectural ceiling. Raising a limit needs a reason in
+the PR (CONTRIBUTING rule 6); the table is only renegotiated by an ADR.
 
-Core's limit moved from 3.5 to 3.8 KB in M3: the 3.5 figure was ratcheted from
-the M1 slice (scheduler, drivers, one plan), and M3 added two whole plan families
-— `ColorPlan` with a CSS colour parser and `TransformPlan` with a CSS
-serializer — for **+0.54 kB**. Trimming diagnostics recovered 77 B, which would
-have degraded error messages for a rounding error of headroom. The 5 KB
-architectural ceiling is untouched.
+Two limit changes are on record. Core went 3.5 → 3.8 KB in M3 (two whole plan
+families after the 3.5 figure had been ratcheted from the M1 slice). In v0.2 the
+colour subsystem moved to its own entry ([ADR-012](docs/adr/012-color-subpath.md)),
+which took **0.42 kB out of the base** (3.71 → 3.29) and put colour on a 2.7 KB
+budget of its own — 1.19 kB of which is the 148-name table. Geometry's limit went
+7.5 → 7.8 KB for curvature-aware sampling (+0.37 kB), still under the 8 KB
+ceiling.
 
 ## Decisions
 
@@ -167,10 +181,22 @@ architectural ceiling is untouched.
 | [007](docs/adr/007-spring.md) | Spring: analytic solution, explicit rest thresholds, defaults |
 | [008](docs/adr/008-easing.md) | Easing: CSS cubic-bezier, Newton + bisection, numerical velocity |
 | [010](docs/adr/010-number-serialization.md) | Number serialization: one formatter, two precision tiers |
+| [011](docs/adr/011-velocity-and-sample-into.md) | Public getVelocity(), allocation-free sampleInto() |
+| [012](docs/adr/012-color-subpath.md) | Colour ships as `@fluxionkine/core/color` |
+| [013](docs/adr/013-sampling-and-output.md) | Morph sampling and output are both optional |
 
-## Open questions (decide after prototype)
+## Resolved questions (v0.1 → v0.2)
 
-1. Is `MotionPlan<T>` a public first-class abstraction? Validate with Number /
-   Color / Transform / Morph.
-2. Public `MotionValue.getVelocity()`? Internal only in v0.1.
-3. Sampling strategy: fixed vs adaptive vs curvature-aware.
+1. Is `MotionPlan<T>` a public first-class abstraction? **Yes** — it is the
+   contract four unrelated output types share (number, colour, transform, path).
+2. Public `MotionValue.getVelocity()`? **Yes in v0.2** — [ADR-011](docs/adr/011-velocity-and-sample-into.md).
+3. Sampling strategy? **Both**: fixed (default) and curvature-aware adaptive,
+   per [ADR-013](docs/adr/013-sampling-and-output.md).
+
+## Open questions (next)
+
+1. Zero allocation per frame is only proven for object outputs via `sampleInto`;
+   string outputs still allocate. Is a shared buffer + `writeInto` worth it?
+2. Adaptive sampling picks a count per contour pair; a global shape budget might
+   cap planning cost more predictably.
+3. Should `sampleInto` become required for object plans (breaking) or stay opt-in?
