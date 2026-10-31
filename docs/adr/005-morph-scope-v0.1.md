@@ -32,3 +32,14 @@ Demo D (☰ → ×) is drawn as closed shapes (three rounded bars → two rotate
 Algorithmic ideas from public prior art (e.g. Morphicons, flubber) are studied,
 re-designed and re-implemented. No source code is copied. Sources of ideas are
 listed in `NOTICE.md`.
+
+## Revision log
+
+- 2026-10-31 ([ADR-015](015-explicit-contour-correspondence.md)): pairing is no
+  longer always automatic. A caller may hand `createMorphPlan` an explicit
+  correspondence table (pair / disappear / appear), in which case
+  `matchContours` is skipped entirely. The "equal or close counts, mismatches
+  handled by a deterministic fallback" rule above still describes the automatic
+  path, and the same `collapseToPoint` primitive now also serves explicitly
+  declared disappearances and appearances. The scope — closed filled contours
+  including holes — is unchanged.

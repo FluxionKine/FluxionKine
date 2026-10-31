@@ -15,7 +15,14 @@
  * is fixed by default and curvature-aware with `sampling: "adaptive"`.
  */
 
-export type { MorphInput, MorphOptions, MorphOutput, MorphPlan, MorphSampling } from "./types";
+export type {
+  ContourLink,
+  MorphInput,
+  MorphOptions,
+  MorphOutput,
+  MorphPlan,
+  MorphSampling,
+} from "./types";
 export { createMorphPlan, clearMorphPlanCache, morphPlanCacheSize } from "./plan";
 export { DEFAULT_PRECISION, MAX_PRECISION, formatNumber } from "./format";
 export { DEFAULT_OUTPUT, DEFAULT_SAMPLING } from "./options";

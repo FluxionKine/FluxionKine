@@ -22,12 +22,15 @@
 import {
   adaptiveSampleCount,
   alignContours,
+  centroid,
   collapseSurplus,
+  collapseToPoint,
   matchContours,
   resampleContour,
 } from "@fluxionkine/geometry";
 import type { Contour, Shape } from "@fluxionkine/geometry";
 
+import type { CorrespondenceEntry } from "./correspondence";
 import type { MorphSampling } from "./types";
 
 /** One aligned contour pair; both arrays hold the same number of points. */
@@ -44,6 +47,11 @@ export interface PreparedMorph {
 export interface PrepareOptions {
   readonly samples: number;
   readonly sampling: MorphSampling;
+  /**
+   * Explicit correspondence entries (ADR-015), already validated against both
+   * shapes. When present, automatic matching is skipped entirely.
+   */
+  readonly correspondence?: readonly CorrespondenceEntry[];
 }
 
 /**
@@ -61,12 +69,26 @@ function pickTargets(all: readonly Contour[], sameKind: readonly Contour[]): Con
 /**
  * Builds the interpolation data for one morph.
  *
- * Deterministic: contour order is matched pairs (ascending `from` index), then
- * surplus `from` contours, then surplus `to` contours (both ascending).
+ * Two planning strategies, chosen by the options:
+ *
+ * - **explicit** (ADR-015): one output contour per entry of the caller's
+ *   correspondence table, in the table's order. Nothing is matched or
+ *   classified; a disappearing or appearing contour collapses onto its own
+ *   centroid through `collapseToPoint`.
+ * - **automatic** (the default): `matchContours` pairs same-kind contours and
+ *   the surplus fades towards the nearest matched target.
+ *
+ * Deterministic either way: contour order is the table order in explicit mode,
+ * and matched pairs (ascending `from` index), then surplus `from` contours, then
+ * surplus `to` contours (both ascending) in automatic mode.
  */
 export function prepareMorph(from: Shape, to: Shape, options: PrepareOptions): PreparedMorph {
-  const { samples, sampling } = options;
+  const { samples, sampling, correspondence } = options;
   const adaptive = sampling === "adaptive";
+
+  if (correspondence !== undefined) {
+    return { pairs: prepareExplicit(from, to, correspondence, { samples, sampling }) };
+  }
 
   // Classification samples are independent of the morph sample count: the
   // matcher only needs a coarse polygon to decide outer versus hole.
@@ -149,3 +171,71 @@ export function prepareMorph(from: Shape, to: Shape, options: PrepareOptions): P
 
   return { pairs };
 }
+
+/**
+ * Explicit-correspondence planning (ADR-015 §2, §3, §5).
+ *
+ * One prepared pair per table entry, in table order. Paired contours are
+ * resampled to one shared count and aligned on `from`, exactly like the
+ * automatic path. A disappearing contour fades into its own centroid and an
+ * appearing one grows out of its own centroid, both as a degenerate point ring —
+ * the same fallback primitive the automatic path uses for a count mismatch.
+ *
+ * No `matchContours`, no `classifyContours`: the table already says everything
+ * the planner would otherwise have to guess.
+ */
+function prepareExplicit(
+  from: Shape,
+  to: Shape,
+  entries: readonly CorrespondenceEntry[],
+  options: { readonly samples: number; readonly sampling: MorphSampling },
+): PreparedPair[] {
+  const { samples, sampling } = options;
+  const adaptive = sampling === "adaptive";
+  const countFor = (contour: Contour): number => (adaptive ? adaptiveSampleCount(contour) : samples);
+  const pairs: PreparedPair[] = [];
+
+  for (const entry of entries) {
+    if (entry.kind === "pair") {
+      const fromContour = from.contours[entry.from];
+      const toContour = to.contours[entry.to];
+      if (fromContour === undefined || toContour === undefined) {
+        continue;
+      }
+      const count = adaptive
+        ? Math.max(adaptiveSampleCount(fromContour), adaptiveSampleCount(toContour))
+        : samples;
+      const fromSample = resampleContour(fromContour, { samples: count });
+      const toSample = resampleContour(toContour, { samples: count });
+      const aligned = alignContours(fromSample, toSample);
+      pairs.push({ from: fromSample.points, to: aligned.points });
+      continue;
+    }
+
+    if (entry.kind === "vanish") {
+      const contour = from.contours[entry.from];
+      if (contour === undefined) {
+        continue;
+      }
+      const count = countFor(contour);
+      pairs.push({
+        from: resampleContour(contour, { samples: count }).points,
+        to: collapseToPoint(centroid(contour), count).points,
+      });
+      continue;
+    }
+
+    const contour = to.contours[entry.to];
+    if (contour === undefined) {
+      continue;
+    }
+    const count = countFor(contour);
+    pairs.push({
+      from: collapseToPoint(centroid(contour), count).points,
+      to: resampleContour(contour, { samples: count }).points,
+    });
+  }
+
+  return pairs;
+}
+

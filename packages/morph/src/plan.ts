@@ -6,15 +6,18 @@
  * arrays and formats the path string; that is the whole per-frame cost.
  *
  * Plans built from path-data strings are cached in a 64-entry LRU keyed by both
- * strings plus the resolved options, so re-planning the same pair returns the
- * *same object*. `Shape` inputs are never cached: they are mutable by reference
- * and a caller may reuse and mutate one, so a cache hit could silently serve
- * stale geometry.
+ * strings plus the resolved options — including the explicit correspondence
+ * table when one is given (ADR-015 §7), so two different tables can never share
+ * an entry — so re-planning the same pair returns the *same object*. `Shape`
+ * inputs are never cached: they are mutable by reference and a caller may reuse
+ * and mutate one, so a cache hit could silently serve stale geometry.
  */
 
 import { parsePathData } from "@fluxionkine/geometry";
 
 import { LruCache } from "./cache";
+import { normalizeCorrespondence, resolveCorrespondence } from "./correspondence";
+import type { CorrespondenceTable } from "./correspondence";
 import { resolveOutput, resolvePrecision, resolveSamples, resolveSampling } from "./options";
 import { prepareMorph } from "./planner";
 import { serializeMorph, serializeMorphBezier } from "./serialize";
@@ -42,13 +45,20 @@ interface ResolvedOptions {
   readonly output: MorphOutput;
 }
 
-function cacheKey(from: string, to: string, options: ResolvedOptions): string {
+function cacheKey(
+  from: string,
+  to: string,
+  options: ResolvedOptions,
+  correspondence: string | undefined,
+): string {
   // \u0000 cannot appear in path data, so the key is unambiguous.
   return [
     options.samples,
     options.precision,
     options.sampling,
     options.output,
+    // `-` marks "no table"; a table's own key is a `from>to` list (ADR-015 §7).
+    correspondence ?? "-",
     from,
     to,
   ].join("\u0000");
@@ -61,10 +71,17 @@ function cacheKey(from: string, to: string, options: ResolvedOptions): string {
  * time) or an already parsed shape. Defaults: 64 points per contour, 3 decimals
  * (ADR-010's runtime tier), fixed sampling, polyline output.
  *
+ * Pass `correspondence` to state the pairing, the disappearing and the appearing
+ * contours yourself (ADR-015). The table is validated before anything is
+ * planned, and its normalized form joins the cache key; omitting it keeps the
+ * automatic matcher and reproduces the pre-ADR-015 output byte for byte.
+ *
  * @throws {import("@fluxionkine/geometry").UnsupportedPathCommandError} for arcs.
  * @throws {import("@fluxionkine/geometry").PathSyntaxError} for malformed path
  *   data.
- * @throws {RangeError} for invalid `samples` / `precision` / `sampling` / `output`.
+ * @throws {RangeError} for invalid `samples` / `precision` / `sampling` / `output`,
+ *   and for an incomplete, duplicated or out-of-range `correspondence` table
+ *   (a `RangeError` named `"MorphCorrespondenceError"`; see ADR-015 §4).
  */
 export function createMorphPlan(
   from: MorphInput,
@@ -78,8 +95,13 @@ export function createMorphPlan(
     output: resolveOutput(options?.output),
   };
 
+  // Structural validation does not need geometry, so a malformed table is
+  // rejected before path parsing and can never reach the cache.
+  const table: CorrespondenceTable | undefined =
+    options?.correspondence === undefined ? undefined : normalizeCorrespondence(options.correspondence);
+
   const cacheable = typeof from === "string" && typeof to === "string";
-  const key = cacheable ? cacheKey(from, to, resolved) : "";
+  const key = cacheable ? cacheKey(from, to, resolved, table?.key) : "";
   if (cacheable) {
     const cached = planCache.get(key);
     if (cached !== undefined) {
@@ -89,9 +111,12 @@ export function createMorphPlan(
 
   const fromShape = typeof from === "string" ? parsePathData(from) : from;
   const toShape = typeof to === "string" ? parsePathData(to) : to;
+  const entries = table === undefined ? undefined : resolveCorrespondence(table, fromShape, toShape);
   const prepared = prepareMorph(fromShape, toShape, {
     samples: resolved.samples,
     sampling: resolved.sampling,
+    // `exactOptionalPropertyTypes`: omit the key rather than pass `undefined`.
+    ...(entries === undefined ? {} : { correspondence: entries }),
   });
 
   const bezier = resolved.output === "bezier";

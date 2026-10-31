@@ -32,6 +32,25 @@ export type MorphSampling = "fixed" | "adaptive";
  */
 export type MorphOutput = "polyline" | "bezier";
 
+/**
+ * One link of an explicit contour correspondence table (ADR-015).
+ *
+ * Every link is exactly one of three states:
+ *
+ * - `{ from, to }`: the two contours morph into each other;
+ * - `{ from, to: null }`: the source contour disappears, collapsing to its own
+ *   centroid;
+ * - `{ from: null, to }`: the target contour appears, growing from its own
+ *   centroid.
+ *
+ * A table must cover both sides: every `from` index once, every `to` index once.
+ * Providing one turns automatic matching off entirely.
+ */
+export type ContourLink =
+  | { readonly from: number; readonly to: number }
+  | { readonly from: number; readonly to: null }
+  | { readonly from: null; readonly to: number };
+
 export interface MorphOptions {
   /** Points per contour in `"fixed"` sampling. Default 64. Ignored when adaptive. */
   readonly samples?: number;
@@ -44,6 +63,12 @@ export interface MorphOptions {
   readonly sampling?: MorphSampling;
   /** Output segment type. Default `"polyline"`. */
   readonly output?: MorphOutput;
+  /**
+   * Explicit contour correspondence (ADR-015). When present, `matchContours` is
+   * not called: the table decides every pairing, disappearance and appearance.
+   * Output order is the table's order. Omit it to keep the automatic matcher.
+   */
+  readonly correspondence?: readonly ContourLink[];
 }
 
 /** Output is SVG path data, ready for an attribute binding. */
