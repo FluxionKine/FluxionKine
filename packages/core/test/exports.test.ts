@@ -38,11 +38,14 @@ function typeSurface(): void {
   const transform: Transform2D = { x: 0, y: 0, rotate: 0, scale: 1 };
   const transformPlan: MotionPlan<Transform2D> = core.createTransformPlan(transform, transform);
   const css: string = core.toCssTransform(transformPlan.sample(0.5));
-  const color: MotionPlan<string> = core.createColorPlan("#000", "#fff");
+  const out: Transform2D = { x: 0, y: 0, rotate: 0, scale: 0 };
+  const sampled: Transform2D = core.sampleInto(transformPlan, 0.5, out);
+  const velocity: number = value.getVelocity();
   void plan.sample(0.5);
   void easing(0.5);
   void css;
-  void color.sample(0.5);
+  void sampled;
+  void velocity;
 }
 
 describe("public API surface (M1-09)", () => {
@@ -51,11 +54,11 @@ describe("public API surface (M1-09)", () => {
       "BrowserScheduler",
       "ManualScheduler",
       "bind",
-      "createColorPlan",
       "createNumberPlan",
       "createTransformPlan",
       "getDefaultScheduler",
       "motionValue",
+      "sampleInto",
       "spring",
       "toCssTransform",
       "tween",
@@ -67,9 +70,9 @@ describe("public API surface (M1-09)", () => {
     expect(typeof core.spring).toBe("function");
     expect(typeof core.tween).toBe("function");
     expect(typeof core.createNumberPlan).toBe("function");
-    expect(typeof core.createColorPlan).toBe("function");
     expect(typeof core.createTransformPlan).toBe("function");
     expect(typeof core.toCssTransform).toBe("function");
+    expect(typeof core.sampleInto).toBe("function");
     expect(typeof core.bind).toBe("function");
     expect(typeof core.getDefaultScheduler).toBe("function");
     expect(new core.ManualScheduler().time).toBe(0);

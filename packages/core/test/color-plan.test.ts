@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { MotionParameterError } from "../src/internal/errors";
-import { createColorPlan } from "../src/plans/color";
+import { createColorPlan, parseColor } from "../src/plans/color";
 
 function readSample(output: string): { r: number; g: number; b: number; a: number } {
   const match = /^rgba\((\d+), (\d+), (\d+), ([\d.]+)\)$/.exec(output);
@@ -127,10 +127,12 @@ describe("createColorPlan", () => {
 
   it("rejects unsupported or malformed colors with a typed error", () => {
     const rejected = [
-      "red",
       "transparent",
-      "hsl(0, 100%, 50%)",
-      "oklch(0.5 0.1 200)",
+      "notacolor",
+      "rebeccapurplee",
+      "hwb(0 0% 0%)",
+      "lab(50% 0 0)",
+      "color(display-p3 1 0 0)",
       "",
       "#ff",
       "#fffff",
@@ -143,10 +145,154 @@ describe("createColorPlan", () => {
       "rgb(1, 2, 3%)",
       "rgb(1, 2, NaN)",
       "rgb(1, 2, 3,)",
+      "hsl(0 100 50)",
+      "hsl(0 100% 50% 0.5px)",
+      "oklch(0.7 0.1)",
+      "oklab(0.7 0.1 turn)",
     ];
     for (const input of rejected) {
       expect(() => createColorPlan(input, "#000"), input).toThrow(MotionParameterError);
       expect(() => createColorPlan("#000", input), input).toThrow(MotionParameterError);
     }
+  });
+});
+
+/** All 148 CSS named colours, for the completeness test. */
+const NAMED_COLOURS = [
+  "aliceblue", "antiquewhite", "aqua", "aquamarine", "azure", "beige", "bisque", "black",
+  "blanchedalmond", "blue", "blueviolet", "brown", "burlywood", "cadetblue", "chartreuse",
+  "chocolate", "coral", "cornflowerblue", "cornsilk", "crimson", "cyan", "darkblue", "darkcyan",
+  "darkgoldenrod", "darkgray", "darkgreen", "darkgrey", "darkkhaki", "darkmagenta",
+  "darkolivegreen", "darkorange", "darkorchid", "darkred", "darksalmon", "darkseagreen",
+  "darkslateblue", "darkslategray", "darkslategrey", "darkturquoise", "darkviolet", "deeppink",
+  "deepskyblue", "dimgray", "dimgrey", "dodgerblue", "firebrick", "floralwhite", "forestgreen",
+  "fuchsia", "gainsboro", "ghostwhite", "gold", "goldenrod", "gray", "green", "greenyellow",
+  "grey", "honeydew", "hotpink", "indianred", "indigo", "ivory", "khaki", "lavender",
+  "lavenderblush", "lawngreen", "lemonchiffon", "lightblue", "lightcoral", "lightcyan",
+  "lightgoldenrodyellow", "lightgray", "lightgreen", "lightgrey", "lightpink", "lightsalmon",
+  "lightseagreen", "lightskyblue", "lightslategray", "lightslategrey", "lightsteelblue",
+  "lightyellow", "lime", "limegreen", "linen", "magenta", "maroon", "mediumaquamarine",
+  "mediumblue", "mediumorchid", "mediumpurple", "mediumseagreen", "mediumslateblue",
+  "mediumspringgreen", "mediumturquoise", "mediumvioletred", "midnightblue", "mintcream",
+  "mistyrose", "moccasin", "navajowhite", "navy", "oldlace", "olive", "olivedrab", "orange",
+  "orangered", "orchid", "palegoldenrod", "palegreen", "paleturquoise", "palevioletred",
+  "papayawhip", "peachpuff", "peru", "pink", "plum", "powderblue", "purple", "rebeccapurple",
+  "red", "rosybrown", "royalblue", "saddlebrown", "salmon", "sandybrown", "seagreen", "seashell",
+  "sienna", "silver", "skyblue", "slateblue", "slategray", "slategrey", "snow", "springgreen",
+  "steelblue", "tan", "teal", "thistle", "tomato", "turquoise", "violet", "wheat", "white",
+  "whitesmoke", "yellow", "yellowgreen",
+];
+
+describe("named colours", () => {
+  it("parses all 148 CSS named colours", () => {
+    expect(NAMED_COLOURS).toHaveLength(148);
+    for (const name of NAMED_COLOURS) {
+      expect(() => parseColor(name), name).not.toThrow();
+    }
+  });
+
+  it("resolves known names to their CSS values", () => {
+    const cases: ReadonlyArray<readonly [string, string]> = [
+      ["aliceblue", "rgba(240, 248, 255, 1)"],
+      ["rebeccapurple", "rgba(102, 51, 153, 1)"],
+      ["tomato", "rgba(255, 99, 71, 1)"],
+      ["darkslategray", "rgba(47, 79, 79, 1)"],
+      ["black", "rgba(0, 0, 0, 1)"],
+      ["white", "rgba(255, 255, 255, 1)"],
+    ];
+    for (const [name, canonical] of cases) {
+      expect(createColorPlan(name, name).sample(0), name).toBe(canonical);
+    }
+  });
+
+  it("is case-insensitive", () => {
+    expect(createColorPlan("RebeccaPurple", "REBECCAPURPLE").sample(0.5)).toBe(
+      "rgba(102, 51, 153, 1)",
+    );
+  });
+
+  it("interpolates named and hex colours together", () => {
+    expect(createColorPlan("red", "#0000ff").sample(0.5)).toBe("rgba(128, 0, 128, 1)");
+    expect(createColorPlan("white", "black").sample(0.25)).toBe("rgba(191, 191, 191, 1)");
+  });
+});
+
+describe("hsl()", () => {
+  it("converts the primaries and greys", () => {
+    const cases: ReadonlyArray<readonly [string, string]> = [
+      ["hsl(0, 100%, 50%)", "rgba(255, 0, 0, 1)"],
+      ["hsl(120 100% 50%)", "rgba(0, 255, 0, 1)"],
+      ["hsl(240, 100%, 50%)", "rgba(0, 0, 255, 1)"],
+      ["hsl(60, 100%, 50%)", "rgba(255, 255, 0, 1)"],
+      ["hsl(0, 0%, 50%)", "rgba(128, 128, 128, 1)"],
+      ["hsl(0, 0%, 100%)", "rgba(255, 255, 255, 1)"],
+    ];
+    for (const [input, canonical] of cases) {
+      expect(createColorPlan(input, input).sample(0), input).toBe(canonical);
+    }
+  });
+
+  it("accepts deg, rad, grad and turn hues", () => {
+    const inputs = [
+      "hsl(180, 100%, 50%)",
+      "hsl(180deg 100% 50%)",
+      "hsl(0.5turn 100% 50%)",
+      "hsl(200grad 100% 50%)",
+      "hsl(3.141592653589793rad 100% 50%)",
+    ];
+    for (const input of inputs) {
+      expect(createColorPlan(input, input).sample(0), input).toBe("rgba(0, 255, 255, 1)");
+    }
+  });
+
+  it("parses alpha as a number or a percentage", () => {
+    expect(createColorPlan("hsl(0 100% 50% / 0.5)", "hsl(0 100% 50%)").sample(0)).toBe(
+      "rgba(255, 0, 0, 0.5)",
+    );
+    expect(createColorPlan("hsla(0, 100%, 50%, 50%)", "red").sample(0)).toBe(
+      "rgba(255, 0, 0, 0.5)",
+    );
+  });
+});
+
+describe("oklch() and oklab()", () => {
+  it("converts oklch(0.7 0.1 150) to the CSS Color 4 reference", () => {
+    const value = readSample(createColorPlan("oklch(0.7 0.1 150)", "oklch(0.7 0.1 150)").sample(0));
+    // Reference: standard OKLab -> linear sRGB -> gamma sRGB = (111, 176, 125).
+    expect(Math.abs(value.r - 111)).toBeLessThanOrEqual(1);
+    expect(Math.abs(value.g - 176)).toBeLessThanOrEqual(1);
+    expect(Math.abs(value.b - 125)).toBeLessThanOrEqual(1);
+    expect(value.a).toBe(1);
+  });
+
+  it("treats oklab() with the equivalent a/b as the same colour", () => {
+    const polar = readSample(createColorPlan("oklch(0.7 0.1 150)", "red").sample(0));
+    const cartesian = readSample(
+      createColorPlan("oklab(0.7 -0.08660254037844387 0.05)", "red").sample(0),
+    );
+    expect(Math.abs(cartesian.r - polar.r)).toBeLessThanOrEqual(1);
+    expect(Math.abs(cartesian.g - polar.g)).toBeLessThanOrEqual(1);
+    expect(Math.abs(cartesian.b - polar.b)).toBeLessThanOrEqual(1);
+  });
+
+  it("accepts percentages and alpha", () => {
+    const value = readSample(createColorPlan("oklch(70% 0.1 150 / 50%)", "red").sample(0));
+    expect(Math.abs(value.r - 111)).toBeLessThanOrEqual(1);
+    expect(value.a).toBe(0.5);
+  });
+
+  it("clamps out-of-gamut results instead of throwing", () => {
+    const value = readSample(createColorPlan("oklch(0.7 0.35 20)", "red").sample(0));
+    expect(value.r).toBe(255);
+    expect(value.g).toBe(0);
+    expect(value.b).toBeGreaterThanOrEqual(0);
+    expect(value.b).toBeLessThanOrEqual(255);
+  });
+
+  it("interpolates colour spaces in gamma-encoded sRGB", () => {
+    const plan = createColorPlan("oklch(0.7 0.1 150)", "#000");
+    const start = readSample(plan.sample(0));
+    expect(Math.abs(start.r - 111)).toBeLessThanOrEqual(1);
+    expect(plan.sample(1)).toBe("rgba(0, 0, 0, 1)");
   });
 });

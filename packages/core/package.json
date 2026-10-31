@@ -6,13 +6,18 @@
   "type": "module",
   "sideEffects": false,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./color": "./src/plans/color.ts"
   },
   "publishConfig": {
     "exports": {
       ".": {
         "types": "./dist/index.d.ts",
         "import": "./dist/index.js"
+      },
+      "./color": {
+        "types": "./dist/color.d.ts",
+        "import": "./dist/color.js"
       }
     }
   },
