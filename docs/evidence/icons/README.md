@@ -41,3 +41,20 @@ ADR-005 requires of a morphable icon:
 - **Slash over pupil.** `eye-off` has no boolean subtraction, so the diagonal is
   drawn over the pupil. That also makes `matchContours` classify the pupil as a
   hole-group member, which is why the pupil fades instead of morphing.
+
+## Decisions already taken
+
+The seven questions the pilot raised were decided by the implementer under the
+owner's delegation and are recorded in
+[ADR-014 §试点收尾](../../adr/014-icon-set.md#试点收尾时由实现方定下的问题).
+Three of them show up in this packet:
+
+- `menu → close` keeps the *intended* correspondence (middle bar collapses) and
+  reports a `morph.match-agreement` warning, because the matcher pairs both arms
+  with the middle bar. What the strips show is the truth; the table is intent.
+- `eye` / `eye-off` keep a pupil at radius 2.2 and therefore carry the two
+  clearance warnings each: no pupil fits a 6-unit opening with a 2-unit stroke
+  and 2 units of clearance.
+- Capsule and arc constructs keep their own start points, which is the source of
+  the 16 start-point warnings. Moving them to the cap apex would split a quarter
+  arc and change the committed `menu` / `close` bytes.
