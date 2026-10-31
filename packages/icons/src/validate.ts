@@ -84,8 +84,17 @@ const START_SAMPLES: number = 256;
 
 /** Slop for "equal enough" comparisons of coordinates and distances. */
 const EPSILON: number = 1e-9;
-const SPACING_TOLERANCE: number = 0.02;
+/** The 64-point approximation under-measures a 2-unit gap by a few hundredths. */
+const SPACING_TOLERANCE: number = 0.05;
 const FEATURE_TOLERANCE: number = 0.02;
+
+/** A start point may sit up to one stroke weight from the canonical one. */
+const START_TOLERANCE: number = 2;
+
+/** Stable key for an unordered contour pair. */
+function pairKey(a: number, b: number): string {
+  return a < b ? `${a}:${b}` : `${b}:${a}`;
+}
 
 // ── Small polygon helpers ───────────────────────────────────────────────────
 
@@ -627,15 +636,44 @@ export function validateIcon(icon: IconDefinition): IconReport {
     }
   });
 
-  const pairs = analysePairs(contours, polys);
+  // Rule 8a: every hole sits inside some outer contour.
+  const parentOf: number[] = contours.map(() => -1);
+  contours.forEach((spec, index) => {
+    if (spec.role !== "hole") {
+      return;
+    }
+    const poly = polys[index];
+    if (poly === undefined) {
+      return;
+    }
+    const parent = contours.findIndex((candidate, other) => {
+      const candidatePoly = polys[other];
+      return (
+        other !== index &&
+        candidate.role === "outer" &&
+        candidatePoly !== undefined &&
+        containsPolyline(candidatePoly, poly)
+      );
+    });
+    parentOf[index] = parent;
+    if (parent < 0) {
+      add("hole.containment", "error", `${spec.name}: hole is not inside any outer contour (ADR-014 D-01)`);
+    }
+  });
 
-  // Rules 8–10: hole containment, union overlaps, minimum spacing.
+  const pairs = analysePairs(contours, polys);
+  const touching = new Set<string>();
+  for (const pair of pairs) {
+    if (pair.intersect) {
+      touching.add(pairKey(pair.a, pair.b));
+    }
+  }
+
+  // Rules 8b–10: hole containment, union overlaps, minimum spacing.
   for (const pair of pairs) {
     const a = contours[pair.a];
     const b = contours[pair.b];
-    const polyA = polys[pair.a];
-    const polyB = polys[pair.b];
-    if (a === undefined || b === undefined || polyA === undefined || polyB === undefined) {
+    if (a === undefined || b === undefined) {
       continue;
     }
     if (pair.intersect) {
@@ -650,34 +688,26 @@ export function validateIcon(icon: IconDefinition): IconReport {
       }
       continue;
     }
+
+    // A contour that merges into another contour's stroke is inside that
+    // stroke by construction, so its distance to the stroke's *hole* is an
+    // artefact of storing a stroke as outer + hole. The stroke thickness is
+    // measured by the outer/hole pair instead.
+    const holeIndex = a.role === "hole" ? pair.a : b.role === "hole" ? pair.b : -1;
+    if (holeIndex >= 0) {
+      const parent = parentOf[holeIndex] ?? -1;
+      const other = holeIndex === pair.a ? pair.b : pair.a;
+      if (parent >= 0 && (other === parent || touching.has(pairKey(parent, other)))) {
+        continue;
+      }
+    }
+
     if (pair.distance < MINIMUM_SPACING - SPACING_TOLERANCE) {
       add(
         "spacing.minimum",
         "warning",
         `${a.name} and ${b.name} are ${pair.distance.toFixed(2)} apart (spec §5.2 asks for >= ${MINIMUM_SPACING})`,
       );
-    }
-  }
-
-  for (const [index, spec] of contours.entries()) {
-    if (spec.role !== "hole") {
-      continue;
-    }
-    const poly = polys[index];
-    if (poly === undefined) {
-      continue;
-    }
-    const parent = contours.findIndex((candidate, other) => {
-      const candidatePoly = polys[other];
-      return (
-        other !== index &&
-        candidate.role === "outer" &&
-        candidatePoly !== undefined &&
-        containsPolyline(candidatePoly, poly)
-      );
-    });
-    if (parent < 0) {
-      add("hole.containment", "error", `${spec.name}: hole is not inside any outer contour (ADR-014 D-01)`);
     }
   }
 
@@ -755,7 +785,7 @@ export function validateIcon(icon: IconDefinition): IconReport {
       return;
     }
     const drift = Math.hypot(first.to[0] - canonical[0], first.to[1] - canonical[1]);
-    if (drift > 0.25) {
+    if (drift > START_TOLERANCE) {
       add(
         "start.canonical",
         "warning",

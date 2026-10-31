@@ -1,0 +1,42 @@
+/**
+ * star — a five-point outline with a matching counter-clockwise hole.
+ *
+ * Both contours share the same construction (tips on a 9.5 / 6.4 radius, valleys
+ * on 4.6 / 2.8), so the stroke stays even around the arms instead of thinning at
+ * the points. Tips are filleted; the valleys are reflex and stay sharp.
+ *
+ * The hole's tips carry a larger fillet than the outer's on purpose: a pointed
+ * outer tip is a deliberate silhouette, while a pointed hole tip would hold the
+ * inner width below the 2-unit minimum.
+ */
+
+import { polygon, starPoints } from "../construct/index";
+import type { Point } from "@fluxionkine/geometry";
+import type { IconDefinition } from "../construct/types";
+
+const CENTRE: Point = [12, 12];
+
+/** Fillets alternate tip / valley; valleys are reflex, so 0 means "as drawn". */
+const OUTER_FILLETS: readonly number[] = [0.7, 0, 0.7, 0, 0.7, 0, 0.7, 0, 0.7, 0];
+const HOLE_FILLETS: readonly number[] = [1.3, 0, 1.3, 0, 1.3, 0, 1.3, 0, 1.3, 0];
+
+export const star: IconDefinition = {
+  id: "star",
+  family: "social",
+  concept: "A five-point star outline with a smaller star punched out of it.",
+  contours: [
+    polygon({
+      name: "star outer",
+      points: starPoints({ centre: CENTRE, outerRadius: 9.5, innerRadius: 4.6 }),
+      radius: OUTER_FILLETS,
+      anchors: [CENTRE],
+    }),
+    polygon({
+      name: "star hole",
+      points: starPoints({ centre: CENTRE, outerRadius: 6.4, innerRadius: 2.8 }),
+      radius: HOLE_FILLETS,
+      clockwise: false,
+      anchors: [CENTRE],
+    }),
+  ],
+};

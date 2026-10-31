@@ -17,6 +17,204 @@
       "date": "2026-10-31",
       "status": "draft",
       "contours": 2
+    },
+    {
+      "id": "plus",
+      "family": "action",
+      "concept": "A horizontal and a vertical bar of equal length crossing at the centre.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 2
+    },
+    {
+      "id": "minus",
+      "family": "action",
+      "concept": "One horizontal bar, fully rounded ends, centred vertically.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 1
+    },
+    {
+      "id": "check",
+      "family": "action",
+      "concept": "A short stroke descending to the right and a longer one rising from it.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 2
+    },
+    {
+      "id": "chevron-down",
+      "family": "navigation",
+      "concept": "A downward V made of two rounded arms meeting at the bottom point.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 2
+    },
+    {
+      "id": "chevron-right",
+      "family": "navigation",
+      "concept": "A rightward chevron: the downward V rotated a quarter turn about the centre.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 2
+    },
+    {
+      "id": "arrow-right",
+      "family": "navigation",
+      "concept": "A horizontal shaft ending in a V-shaped arrow head.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 3
+    },
+    {
+      "id": "search",
+      "family": "navigation",
+      "concept": "A circular lens with a short diagonal handle running down to the right.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 3
+    },
+    {
+      "id": "home",
+      "family": "navigation",
+      "concept": "A rounded house: an inverted V roof over a hollow rectangular body.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 4
+    },
+    {
+      "id": "settings",
+      "family": "action",
+      "concept": "A cog: a six-lobed gear outline around a round hub.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 2
+    },
+    {
+      "id": "user",
+      "family": "social",
+      "concept": "A circular head above a half-ring of shoulders.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 3
+    },
+    {
+      "id": "bell",
+      "family": "social",
+      "concept": "A bell: a rounded dome over a wide lip bar with a small clapper below.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 3
+    },
+    {
+      "id": "heart",
+      "family": "social",
+      "concept": "A heart outline: two rounded lobes above a point, with a hollow centre.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 2
+    },
+    {
+      "id": "star",
+      "family": "social",
+      "concept": "A five-point star outline with a smaller star punched out of it.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 2
+    },
+    {
+      "id": "play",
+      "family": "media",
+      "concept": "A solid triangle pointing right with all three corners rounded.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 1
+    },
+    {
+      "id": "pause",
+      "family": "media",
+      "concept": "Two vertical bars of equal height with fully rounded ends.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 2
+    },
+    {
+      "id": "eye",
+      "family": "action",
+      "concept": "An almond-shaped lid outline around a round pupil.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 3
+    },
+    {
+      "id": "eye-off",
+      "family": "action",
+      "concept": "The eye outline with a diagonal stroke drawn across it.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 4
+    },
+    {
+      "id": "lock",
+      "family": "action",
+      "concept": "A padlock: a rounded body with a closed semicircular shackle above it.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 3
+    },
+    {
+      "id": "unlock",
+      "family": "action",
+      "concept": "A padlock whose shackle is open: one end lifted clear of the body.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 3
+    },
+    {
+      "id": "trash",
+      "family": "action",
+      "concept": "A bin: a handle above a wide lid bar, over a hollow rectangular body.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 4
+    },
+    {
+      "id": "download",
+      "family": "action",
+      "concept": "A downward arrow with a shallow V head above a base tray.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 4
+    },
+    {
+      "id": "info",
+      "family": "status",
+      "concept": "A circle enclosing a small dot above a vertical stem.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 4
     }
   ],
   "morphPairs": [
@@ -27,6 +225,47 @@
         { "from": 0, "to": 0 },
         { "from": 1, "to": null },
         { "from": 2, "to": 1 }
+      ]
+    },
+    {
+      "from": "plus",
+      "to": "minus",
+      "contourMap": [
+        { "from": 0, "to": 0 },
+        { "from": 1, "to": null }
+      ]
+    },
+    {
+      "from": "plus",
+      "to": "close",
+      "contourMap": [
+        { "from": 0, "to": 1 },
+        { "from": 1, "to": 0 }
+      ]
+    },
+    {
+      "from": "play",
+      "to": "pause",
+      "contourMap": [
+        { "from": 0, "to": 0 }
+      ]
+    },
+    {
+      "from": "eye",
+      "to": "eye-off",
+      "contourMap": [
+        { "from": 0, "to": 0 },
+        { "from": 1, "to": 1 },
+        { "from": 2, "to": 2 }
+      ]
+    },
+    {
+      "from": "lock",
+      "to": "unlock",
+      "contourMap": [
+        { "from": 0, "to": 0 },
+        { "from": 1, "to": 1 },
+        { "from": 2, "to": 2 }
       ]
     }
   ]

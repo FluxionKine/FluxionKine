@@ -1,5 +1,6 @@
 /**
- * Ring: outer circle plus a reversed inner circle (a hole).
+ * Ring: outer circle plus a reversed inner circle (a hole), and its degenerate
+ * sibling `disc` — a filled circle with no hole.
  *
  * Both circles come from geometry's primitives, so the `κ` construction and the
  * start point (top of the circle, clockwise) are shared with the rest of the
@@ -11,11 +12,11 @@
  */
 
 import { circle } from "@fluxionkine/geometry";
+import type { Point } from "@fluxionkine/geometry";
 
 import { reverseContour } from "./contour";
 import { DEFAULT_WEIGHT } from "./points";
 import type { ContourSpec } from "./types";
-import type { Point } from "@fluxionkine/geometry";
 
 export interface RingOptions {
   readonly centre: Point;
@@ -58,4 +59,37 @@ export function ring(options: RingOptions): readonly ContourSpec[] {
       anchors: [centre],
     },
   ];
+}
+
+export interface DiscOptions {
+  readonly centre: Point;
+  readonly radius: number;
+  /** Name used in validation reports. Default `"disc"`. */
+  readonly name?: string;
+  /** `"hole"` reverses the circle so it punches out of an enclosing contour. */
+  readonly role?: "outer" | "hole";
+}
+
+/**
+ * A filled circle: the bullet of `info`, the clapper of `bell`, the hub of
+ * `settings` (as a hole).
+ *
+ * Below roughly `weight` radius a hole would be thinner than the minimum
+ * feature (spec §2.2), so a dot is a disc and not a ring.
+ *
+ * @throws {RangeError} when the radius is not positive and finite.
+ */
+export function disc(options: DiscOptions): ContourSpec {
+  const { centre, radius } = options;
+  if (!Number.isFinite(radius) || !(radius > 0)) {
+    throw new RangeError(`disc radius must be finite and > 0, received ${radius}`);
+  }
+  const role = options.role ?? "outer";
+  const outline = circle(centre[0], centre[1], radius);
+  return {
+    role,
+    name: options.name ?? "disc",
+    contour: role === "hole" ? reverseContour(outline) : outline,
+    anchors: [centre],
+  };
 }

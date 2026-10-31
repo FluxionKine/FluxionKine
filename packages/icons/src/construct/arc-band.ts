@@ -90,3 +90,62 @@ export function arcBand(options: ArcBandOptions): ContourSpec {
     anchors: [centre, startCentre, endCentre],
   };
 }
+
+export interface ArcBandThroughOptions {
+  readonly centre: Point;
+  /** Centreline radius; both endpoints must lie on it. */
+  readonly radius: number;
+  /** Centreline start point, on the circle. */
+  readonly from: Point;
+  /** Centreline end point, on the circle. Swept clockwise from `from`. */
+  readonly to: Point;
+  /** Full stroke weight in user units. Default 2. */
+  readonly weight?: number;
+  /** Name used in validation reports. Default `"arc band"`. */
+  readonly name?: string;
+}
+
+/** Degrees of a point on a circle, relative to its centre. */
+function angleOf(centre: Point, point: Point): number {
+  return (Math.atan2(point[1] - centre[1], point[0] - centre[0]) * 180) / Math.PI;
+}
+
+/**
+ * An arc band described by its two centreline endpoints instead of its angles.
+ *
+ * Icons think in endpoints ("the shackle rises from (8, 10.5)"), and deriving the
+ * angle from the point keeps the endpoint exactly where the author put it — a
+ * rounded literal like `216.87` would land the cap a fraction off the grid.
+ * The sweep is the clockwise one (increasing angle) from `from` to `to`.
+ *
+ * @throws {RangeError} when either endpoint is not on the circle, or when the
+ *   endpoints coincide.
+ */
+export function arcBandThrough(options: ArcBandThroughOptions): ContourSpec {
+  const tolerance = 1e-6;
+  for (const [label, point] of [
+    ["from", options.from],
+    ["to", options.to],
+  ] as const) {
+    const distance = Math.hypot(point[0] - options.centre[0], point[1] - options.centre[1]);
+    if (Math.abs(distance - options.radius) > tolerance) {
+      throw new RangeError(
+        `arc band ${label} (${point[0]}, ${point[1]}) is ${distance} from the centre, expected ${options.radius}`,
+      );
+    }
+  }
+  const start = angleOf(options.centre, options.from);
+  const rawSweep = (((angleOf(options.centre, options.to) - start) % 360) + 360) % 360;
+  if (rawSweep === 0) {
+    throw new RangeError("arc band endpoints coincide");
+  }
+  const band: ArcBandOptions = {
+    centre: options.centre,
+    radius: options.radius,
+    startAngle: start,
+    endAngle: start + rawSweep,
+    ...(options.weight === undefined ? {} : { weight: options.weight }),
+    ...(options.name === undefined ? {} : { name: options.name }),
+  };
+  return arcBand(band);
+}

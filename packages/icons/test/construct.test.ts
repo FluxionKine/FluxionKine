@@ -14,6 +14,7 @@ import { describe, expect, it } from "vitest";
 import {
   arcBand,
   arcSegments,
+  disc,
   frame,
   mergeShapes,
   mirrorShape,
@@ -176,7 +177,8 @@ describe("ring", () => {
 
 describe("frame", () => {
   it("returns a rounded outer box and a reversed inner box", () => {
-    const specs = frame({ x: 3, y: 3, width: 18, height: 18, radius: 2 });
+    // The box is the centreline box: the weight extends half either side.
+    const specs = frame({ x: 4, y: 4, width: 16, height: 16, radius: 2 });
     const [outer, hole] = specs;
     expect(specs).toHaveLength(2);
     if (outer === undefined || hole === undefined) {
@@ -187,13 +189,31 @@ describe("frame", () => {
     const outerBox = boxOf(outer);
     expect(outerBox.minX).toBeCloseTo(3, 6);
     expect(outerBox.maxX).toBeCloseTo(21, 6);
+    // Stroke = weight: the hole is inset by the full 2 units, not half of it.
     const holeBox = boxOf(hole);
-    expect(holeBox.minX).toBeCloseTo(4, 6);
-    expect(holeBox.maxX).toBeCloseTo(20, 6);
+    expect(holeBox.minX).toBeCloseTo(5, 6);
+    expect(holeBox.maxX).toBeCloseTo(19, 6);
+    expect(holeBox.minY).toBeCloseTo(5, 6);
+    expect(holeBox.maxY).toBeCloseTo(19, 6);
   });
 
   it("rejects a box that is not larger than the weight", () => {
     expect(() => frame({ x: 3, y: 3, width: 2, height: 18 })).toThrow(RangeError);
+  });
+});
+
+describe("disc", () => {
+  it("is a filled clockwise circle on the grid", () => {
+    const spec = disc({ centre: [12, 8], radius: 2 });
+    expect(spec.role).toBe("outer");
+    expect(areaOf(spec)).toBeCloseTo(Math.PI * 4, 1);
+    const box = boxOf(spec);
+    expect(box.minY).toBeCloseTo(6, 6);
+    expect(box.maxY).toBeCloseTo(10, 6);
+  });
+
+  it("rejects a non-positive radius", () => {
+    expect(() => disc({ centre: [12, 8], radius: 0 })).toThrow(RangeError);
   });
 });
 

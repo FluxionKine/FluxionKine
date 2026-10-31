@@ -1,14 +1,19 @@
 /**
  * Rounded frame: an outer rounded rectangle plus a reversed inner one (a hole).
  *
- * `radius` is the outer corner radius; the hole's corners are inset by the same
- * amount so the stroke keeps a constant thickness around the corner. When the
- * inset radius would go negative the hole falls back to square corners — the
- * only case where the stroke is not perfectly even, and it only happens for
- * radii at or below half the weight.
+ * The box is the **centreline** box, exactly like `ring`'s radius: the weight
+ * extends `weight / 2` either side, so the stroke is exactly `weight` thick on
+ * every edge. (An "outer box" reading would make the stroke half the weight —
+ * the two conventions cannot both hold, and the centreline is the one that
+ * matches the other primitives.)
  *
- * The outer box is the anchor set: those are the four design keys the 0.5-grid
- * rule (ADR-014 D-03) checks.
+ * `radius` is the centreline corner radius; the outer corners are `radius + hw`
+ * and the hole's are `radius - hw`, which is the same "constant stroke width
+ * around the corner" rule the ring uses. When the inset radius would go
+ * negative the hole falls back to square corners.
+ *
+ * The box's four corners are the anchor set: those are the design keys the
+ * 0.5-grid rule (ADR-014 D-03) checks.
  */
 
 import { rect } from "@fluxionkine/geometry";
@@ -19,13 +24,15 @@ import { DEFAULT_WEIGHT } from "./points";
 import type { ContourSpec } from "./types";
 
 export interface FrameOptions {
-  /** Outer box, left edge. */
+  /** Centreline box, left edge. */
   readonly x: number;
-  /** Outer box, top edge. */
+  /** Centreline box, top edge. */
   readonly y: number;
+  /** Centreline box width; the outer width is `width + weight`. */
   readonly width: number;
+  /** Centreline box height; the outer height is `height + weight`. */
   readonly height: number;
-  /** Outer corner radius. Default 2 (spec §4.4: corner radii come from {1, 2}). */
+  /** Centreline corner radius. Default 2 (spec §4.4: radii come from {1, 2}). */
   readonly radius?: number;
   /** Full stroke weight in user units. Default 2. */
   readonly weight?: number;
@@ -53,10 +60,11 @@ export function frame(options: FrameOptions): readonly ContourSpec[] {
   }
   if (!Number.isFinite(width) || !Number.isFinite(height) || !(width > weight) || !(height > weight)) {
     throw new RangeError(
-      `frame box ${width}x${height} must be larger than the ${weight}-unit weight on both axes`,
+      `frame centreline box ${width}x${height} must exceed the ${weight}-unit weight on both axes`,
     );
   }
 
+  const outerRadius = radius + half;
   const innerRadius = Math.max(0, radius - half);
   const name = options.name ?? "frame";
   const corners: readonly Point[] = [
@@ -70,7 +78,7 @@ export function frame(options: FrameOptions): readonly ContourSpec[] {
     {
       role: "outer",
       name: `${name} outer`,
-      contour: rect(x, y, width, height, radius),
+      contour: rect(x - half, y - half, width + weight, height + weight, outerRadius),
       anchors: corners,
     },
     {

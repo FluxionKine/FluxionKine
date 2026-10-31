@@ -45,14 +45,25 @@ function mapSpec(spec: ContourSpec, transform: (p: Point) => Point): ContourSpec
   };
 }
 
-/** Concatenates contour lists (or shapes) in order. */
-export function mergeShapes(...shapes: readonly (ComposedShape | readonly ContourSpec[])[]): ComposedShape {
+/** Anything `mergeShapes` can flatten: a shape, a contour list, or one contour. */
+export type ShapeInput = ComposedShape | readonly ContourSpec[] | ContourSpec;
+
+/**
+ * Concatenates icons, contour lists and single contours, in order.
+ *
+ * Accepting a bare `ContourSpec` is what lets an icon read as
+ * `mergeShapes(pill(...), arcBand(...))` instead of wrapping every primitive in
+ * an array.
+ */
+export function mergeShapes(...shapes: readonly ShapeInput[]): ComposedShape {
   const contours: ContourSpec[] = [];
   for (const shape of shapes) {
     if (Array.isArray(shape)) {
       contours.push(...(shape as readonly ContourSpec[]));
-    } else {
+    } else if ("contours" in shape) {
       contours.push(...(shape as ComposedShape).contours);
+    } else {
+      contours.push(shape as ContourSpec);
     }
   }
   return { contours };

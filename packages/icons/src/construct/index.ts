@@ -1,16 +1,15 @@
-/**
- * The construct library (ADR-014 §6).
+﻿/**
+ * The construct library (ADR-014 搂6).
  *
  * Every primitive is a pure function of its parameters: no `fs`, no DOM, no
  * `Math.random`, no clock. The same arguments produce byte-identical SVG, which
  * is the property the drift test in `test/generate.test.ts` relies on.
  *
- * Four primitives cover the pilot set — `pill`, `arcBand`, `ring`, `frame` —
- * plus `polygon` for solid marks. `compose` moves them around.
+ * Four primitives cover the pilot set 鈥?`pill`, `arcBand`, `ring`, `frame` 鈥? * plus `polygon` for solid marks. `compose` moves them around.
  */
 
-export { arcBand } from "./arc-band";
-export type { ArcBandOptions } from "./arc-band";
+export { arcBand, arcBandThrough } from "./arc-band";
+export type { ArcBandOptions, ArcBandThroughOptions } from "./arc-band";
 export { closedContour, reverseContour } from "./contour";
 export { mergeShapes, mirrorShape, reverseSpec, rotateShape, translateShape } from "./compose";
 export { frame } from "./frame";
@@ -39,6 +38,6 @@ export {
 } from "./points";
 export { polygon, starPoints } from "./polygon";
 export type { PolygonOptions, StarPointOptions } from "./polygon";
-export { ring } from "./ring";
-export type { RingOptions } from "./ring";
+export { disc, ring } from "./ring";
+export type { DiscOptions, RingOptions } from "./ring";
 export type { ComposedShape, ContourRole, ContourSpec, IconDefinition } from "./types";
