@@ -9,9 +9,13 @@ here is generated from `packages/icons`; nothing is drawn twice.
 | File | Produced by |
 |---|---|
 | `morph-<from>-to-<to>.html` | `npm run evidence -w @fluxionkine/icons` — **two strips** per pair: the top row is automatic matching (what the engine did before ADR-015), the bottom row is the declared correspondence table now passed to `createMorphPlan`. Five frames each, at t = 0 / 0.25 / 0.5 / 0.75 / 1, fixed sampling, polyline output |
-| `morph-<from>-to-<to>.png` | the HTML sheet above, screenshotted at 1440 × 900 |
-| `quality.md` | `packages/icons/src/quality.ts` measurements: ink ratio, self-intersections, winding flips and point travel for 6 pairs × 4 modes |
+| `overview.html` | the same command — the 24 px and 16 px overview on a light and a dark ground, one labelled row per size, no script and no external asset (open it directly) |
 | `review-checklist.md` | the STOP-1 packet: 24 px overview on both grounds, before/after frame strips, the quality table and the five questions for the owner |
+| `quality.md` | `packages/icons/src/quality.ts` measurements: ink ratio, self-intersections, winding flips and point travel for 6 pairs × 4 modes × 7 t values (opt-in write, see the file's own header) |
+| `overview-24-light.png`, `overview-24-dark.png` | `overview.html` cropped to the 24 px row, one per ground |
+| `overview-16-light.png`, `overview-16-dark.png` | `overview.html` cropped to the 16 px row, one per ground |
+| `morph-<from>-to-<to>.png` | the HTML sheet above, screenshotted at 1440 × 900 |
+| `demo-d-menu-close-frames.png` | Demo D in the built playground (`/`), mid-spring: the middle bar shrinking at centroid y = 12.0 while the outer bars turn into the cross |
 | `preview-390.png`, `preview-768.png`, `preview-1440.png` | `apps/playground/icons.html` at three widths, full page |
 | `grid-specimen-1440.png` | the first row of the specimen grid, cropped from `preview-1440.png`: 16 / 20 / 24 / 32 px on light and dark grounds side by side |
 | `grid-refined-1440.png`, `grid-bell-trash-1440.png` | the rows containing the four icons the 96 px refinement pass rebuilt (`settings`, `bell`, `trash`, `eye`) |
