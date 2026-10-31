@@ -13,6 +13,7 @@ here is generated from `packages/icons`; nothing is drawn twice.
 | `review-checklist.md` | the STOP-1 packet: 24 px overview on both grounds, before/after frame strips, the quality table and the five questions for the owner |
 | `wave1-review.md` | the STOP-2 packet (A 线): 62 outline + 6 solid variants, the `settings` before/after, the link / alert-triangle STOP-2 before/afters, 15 frame strips with the per-pair worst values, the 53 waived findings, browser evidence, the seven owner decisions (§9) and their validation numbers |
 | `quality.md` | `packages/icons/src/quality.ts` measurements: ink ratio, self-intersections, winding flips and point travel for 15 pairs × 4 modes × 7 t values (opt-in write, see the file's own header) |
+| `icon-atlas.html` | `node tooling/icons/build-icon-atlas.mjs` — the pure-display atlas: cover, 66-mark contact sheet, six family plates, true-size rows and colophon. One self-contained file, no script and no external asset |
 | `wave1-overview-*.png` | `overview.html` grids, one per variant / size / ground (62 outline, 4 solid files) |
 | `wave1-settings-compare.png` | `overview.html` `#settings-compare`: `settings` at 16 px and 64 px, before (de7a3d6, solid gear) and after (stroke gear) |
 | `wave1-link-compare.png` | `overview.html` `#link-compare`: `link` at 16 px (1×) and 64 px (4×), before (closed stadium) and after (two open arc bands) |
@@ -32,6 +33,16 @@ here is generated from `packages/icons`; nothing is drawn twice.
 Regenerate the strips with the command above; regenerate the screenshots from the
 preview page (it needs no build step in dev, and `npm run build -w
 @fluxionkine/playground` builds it for static hosting).
+
+## The icon atlas
+
+`icon-atlas.html` is the display-only counterpart to this review packet: all 66
+marks as artwork, with no overlays, findings, controls or script. It opens
+directly from disk. Rebuild it after changing the package:
+
+```powershell
+node tooling/icons/build-icon-atlas.mjs
+```
 
 ## What to look at
 

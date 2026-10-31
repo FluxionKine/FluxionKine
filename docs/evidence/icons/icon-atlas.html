@@ -1,0 +1,1379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FluxionKine — Icon Atlas</title>
+<meta name="description" content="A complete display of the FluxionKine icon set: 66 marks on a 24-unit grid.">
+<meta name="color-scheme" content="light">
+<style>
+  :root {
+    --paper: #e9eae2;
+    --paper-deep: #dee0d4;
+    --ink: #121a15;
+    --ink-soft: #4c554c;
+    --rule: rgba(18, 26, 21, .16);
+    --rule-soft: rgba(18, 26, 21, .09);
+    --accent: #a83f23;
+    --night: #101713;
+    --night-ink: #e8e9df;
+    --night-soft: #9da59a;
+    --night-rule: rgba(232, 233, 223, .13);
+    --accent-night: #d9704a;
+    --serif: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+    --mono: "Cascadia Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+    --cjk: "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", serif;
+    --gutter: clamp(18px, 4vw, 56px);
+    --max: 1360px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--serif);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  p { text-wrap: pretty; }
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    opacity: .035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: multiply;
+  }
+  ::selection { background: var(--accent); color: var(--paper); }
+  a { color: inherit; }
+  svg { fill: currentColor; display: block; }
+  .wrap { width: min(calc(100% - var(--gutter) * 2), var(--max)); margin-inline: auto; }
+  .skip {
+    position: absolute; left: -9999px; top: 0; z-index: 200;
+    background: var(--ink); color: var(--paper); padding: 10px 14px;
+    font: 11px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase;
+  }
+  .skip:focus { left: 12px; top: 12px; }
+
+  .masthead { border-bottom: 1px solid var(--rule); }
+  .masthead .wrap {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 20px; padding: 18px 0;
+  }
+  .wordmark {
+    display: flex; align-items: center; gap: 10px;
+    font: 11px/1 var(--mono); letter-spacing: .24em; text-transform: uppercase;
+  }
+  .wordmark::before {
+    content: ""; width: 8px; height: 8px; background: var(--accent);
+  }
+  .masthead-meta {
+    font: 11px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase;
+    color: var(--ink-soft); text-align: right;
+  }
+
+  .cover { padding: clamp(54px, 7.5vw, 108px) 0 clamp(50px, 6vw, 92px); }
+  .cover-grid {
+    display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, .8fr);
+    gap: clamp(36px, 6vw, 92px); align-items: end;
+  }
+  h1 {
+    margin: 0 0 clamp(26px, 3vw, 38px);
+    font-size: clamp(74px, 12.4vw, 190px);
+    font-weight: 400; line-height: .8; letter-spacing: -.055em;
+  }
+  h1 em { font-style: normal; color: var(--accent); }
+  h1 .dot { color: var(--ink); font-style: normal; }
+  .lede {
+    max-width: 47ch; margin: 0;
+    font-size: clamp(15px, 1.25vw, 18px); line-height: 1.55;
+    color: var(--ink-soft);
+  }
+  .lede .cn {
+    display: block; margin-bottom: 12px;
+    font-family: var(--cjk); font-size: clamp(14px, 1.08vw, 16px);
+    line-height: 1.75; color: var(--ink); letter-spacing: .01em;
+  }
+  .stats {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin: clamp(30px, 4vw, 48px) 0 0; padding: 18px 0 0;
+    border-top: 1px solid var(--rule);
+  }
+  .stat { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+  .stat + .stat { border-left: 1px solid var(--rule); padding-left: clamp(10px, 1.4vw, 18px); }
+  .stat b {
+    font-size: clamp(23px, 2.3vw, 33px); font-weight: 400;
+    line-height: .95; letter-spacing: -.03em; white-space: nowrap;
+  }
+  .stat b .plus {
+    color: var(--accent); font-size: .62em;
+    vertical-align: .16em; padding: 0 .04em;
+  }
+  .stat span {
+    font: 11px/1.35 var(--mono); letter-spacing: .1em;
+    text-transform: uppercase; color: var(--ink-soft);
+  }
+  .cover-note {
+    margin: 22px 0 0; font: 11px/1.4 var(--mono);
+    letter-spacing: .1em; text-transform: uppercase; color: var(--ink-soft);
+  }
+  .cover-note::before { content: "— "; color: var(--accent); }
+
+  .cover-plate {
+    background: var(--night); color: var(--night-ink);
+    padding: clamp(16px, 1.8vw, 24px);
+    align-self: end;
+  }
+  .plate-head, .plate-foot {
+    display: flex; justify-content: space-between; gap: 12px;
+    font: 11px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase;
+    color: var(--night-soft);
+  }
+  .plate-head { margin-bottom: 16px; }
+  .plate-foot { margin-top: 16px; }
+  .plate-foot span:last-child { color: var(--accent-night); }
+  .plate-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px; background: var(--night-rule); border: 1px solid var(--night-rule);
+  }
+  .family-cell {
+    background: var(--night); min-height: clamp(82px, 8vw, 108px);
+    padding: 12px 6px 10px; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 9px;
+  }
+  .family-glyph { width: clamp(38px, 3.6vw, 52px); height: auto; color: var(--night-ink); }
+  .family-cell span {
+    font: 11px/1.2 var(--mono); letter-spacing: .08em;
+    text-transform: uppercase; color: var(--night-soft);
+  }
+
+  .contact {
+    background: var(--night); color: var(--night-ink);
+    padding: clamp(58px, 7vw, 100px) 0;
+  }
+  .section-head {
+    display: grid; grid-template-columns: 108px minmax(0, 1fr) auto;
+    gap: clamp(16px, 3vw, 38px); align-items: end;
+    margin-bottom: clamp(28px, 4vw, 44px);
+  }
+  .section-number {
+    font: 11px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase;
+    color: var(--accent); padding-bottom: 6px;
+  }
+  .section-head h2 {
+    margin: 0; font-size: clamp(34px, 4.6vw, 66px);
+    font-weight: 400; line-height: .95; letter-spacing: -.035em;
+  }
+  .section-head h2 em {
+    font-style: normal; color: var(--accent);
+  }
+  .contact .section-head h2 em,
+  .colophon .section-head h2 em { color: var(--accent-night); }
+  .section-aside {
+    font: 11px/1.5 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+    color: var(--ink-soft); text-align: right; padding-bottom: 5px;
+  }
+  .contact .section-number { color: var(--accent-night); }
+  .contact .section-aside { color: var(--night-soft); }
+  .contact-intro {
+    max-width: 50ch; margin: -12px 0 32px calc(108px + clamp(16px, 3vw, 38px));
+    font-size: 14px; line-height: 1.55; color: var(--night-soft);
+  }
+  .contact-grid {
+    display: grid; grid-template-columns: repeat(11, minmax(0, 1fr));
+    border-top: 1px solid var(--night-rule);
+  }
+  .contact-cell {
+    display: flex; flex-direction: column; align-items: center; gap: 9px;
+    padding: 20px 5px 17px; border-bottom: 1px solid var(--night-rule);
+    text-decoration: none; color: inherit; min-width: 0;
+    transition: background-color .2s ease;
+  }
+  .contact-glyph {
+    width: 36px; height: 36px; color: var(--night-ink);
+    transition: transform .25s cubic-bezier(.2, .7, .2, 1), color .25s ease;
+  }
+  .contact-cell span {
+    max-width: 100%;
+    font: 11px/1.25 var(--mono); letter-spacing: .01em;
+    color: var(--night-soft); text-align: center;
+    white-space: normal; overflow-wrap: anywhere;
+    transition: color .2s ease;
+  }
+  .contact-cell:hover, .contact-cell:focus-visible { background: rgba(232, 233, 223, .045); }
+  .contact-cell:hover .contact-glyph, .contact-cell:focus-visible .contact-glyph {
+    color: var(--accent-night); transform: translateY(-2px);
+  }
+  .contact-cell:hover span, .contact-cell:focus-visible span { color: var(--night-ink); }
+  .contact-cell:focus-visible { outline: 1px solid var(--accent-night); outline-offset: -3px; }
+
+  .families { padding-bottom: clamp(30px, 4vw, 50px); }
+  .family {
+    padding: clamp(48px, 6.5vw, 84px) 0 clamp(34px, 4.5vw, 56px);
+    border-top: 1px solid var(--rule);
+    scroll-margin-top: 28px;
+  }
+  .family-head {
+    display: grid; grid-template-columns: 74px minmax(0, 1fr) minmax(150px, 26%);
+    gap: clamp(16px, 3vw, 40px); align-items: start;
+    margin-bottom: clamp(24px, 3.5vw, 40px);
+  }
+  .family-number {
+    font-size: clamp(24px, 2.6vw, 36px);
+    color: var(--accent); line-height: 1;
+  }
+  .family-title h2 {
+    margin: 0; font-size: clamp(34px, 4.2vw, 58px);
+    font-weight: 400; line-height: .95; letter-spacing: -.03em;
+  }
+  .family-title h2 .cn {
+    margin-left: 14px; font-family: var(--cjk); font-size: 14px;
+    font-style: italic; color: var(--ink-soft); letter-spacing: .02em;
+  }
+  .family-desc {
+    margin: 10px 0 0; max-width: 44ch;
+    font-size: 14px; line-height: 1.5; color: var(--ink-soft);
+  }
+  .family-desc .cn {
+    display: block; margin-top: 5px; font-family: var(--cjk);
+    font-size: 11px; color: var(--ink-soft); letter-spacing: .02em;
+  }
+  .family-count {
+    margin: 3px 0 0; justify-self: end; width: 100%;
+    border-top: 1px solid var(--rule); padding-top: 8px;
+    font: 11px/1.45 var(--mono); letter-spacing: .06em;
+    text-transform: uppercase; color: var(--ink-soft); text-align: right;
+  }
+  .family-count span { display: block; font-family: var(--cjk); letter-spacing: .04em; text-transform: none; }
+
+  .plates {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: clamp(18px, 2.2vw, 32px); row-gap: 0;
+  }
+  .plate {
+    min-width: 0; border-top: 1px solid var(--rule);
+    padding: 14px 0 26px; display: flex; flex-direction: column;
+    scroll-margin-top: 24px;
+    transition: border-color .25s ease;
+  }
+  .plate:hover { border-top-color: var(--accent); }
+  .plate-meta {
+    display: flex; justify-content: space-between; gap: 10px;
+    font: 11px/1.3 var(--mono); letter-spacing: .06em;
+    text-transform: uppercase; color: var(--ink-soft);
+  }
+  .badge { display: inline-flex; align-items: center; gap: 5px; }
+  .badge i {
+    width: 5px; height: 5px; border: 1px solid currentColor;
+    display: inline-block; font-style: normal;
+  }
+  .badge--solid i { background: currentColor; }
+  .badge--mark i { background: currentColor; }
+  .badge--solid { color: var(--accent); }
+  .plate-stage {
+    height: clamp(106px, 10vw, 148px);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .plate-glyph {
+    width: clamp(72px, 6.4vw, 104px); height: auto; color: var(--ink);
+    transition: transform .3s cubic-bezier(.2, .7, .2, 1), color .3s ease;
+  }
+  .plate:hover .plate-glyph { transform: translateY(-4px); color: var(--accent); }
+  .plate h3 {
+    margin: 0 0 8px; font: 11px/1.25 var(--mono);
+    letter-spacing: .06em; text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+  .concept {
+    margin: 0 0 16px; min-height: 3.9em;
+    font-size: 13px; line-height: 1.45; color: var(--ink-soft);
+    overflow-wrap: break-word;
+  }
+  .sizes {
+    display: flex; align-items: end; gap: 14px;
+    margin-top: auto; padding-top: 10px; border-top: 1px solid var(--rule-soft);
+  }
+  .size { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .size-glyph { color: var(--ink-soft); }
+  .size em {
+    font: normal 11px/1 var(--mono); letter-spacing: .02em;
+    color: var(--ink-soft);
+  }
+
+  .true-size {
+    background: var(--paper-deep); border-top: 1px solid var(--rule);
+    padding: clamp(56px, 7vw, 92px) 0 clamp(40px, 5vw, 60px);
+  }
+  .true-size .section-head { margin-bottom: 18px; }
+  .true-size .section-number { color: var(--accent); }
+  .true-size-intro {
+    max-width: 52ch; margin: -4px 0 30px calc(108px + clamp(16px, 3vw, 38px));
+    font-size: 14px; line-height: 1.55; color: var(--ink-soft);
+  }
+  .size-band {
+    display: grid; grid-template-columns: 76px minmax(0, 1fr);
+    gap: clamp(14px, 2.4vw, 30px); align-items: start;
+    padding: 18px 0; border-top: 1px solid var(--rule);
+  }
+  .band-label {
+    margin: 0; font: 11px/1.2 var(--mono); letter-spacing: .04em;
+    color: var(--ink-soft);
+  }
+  .band-label span { display: block; margin-top: 4px; font-size: 11px; color: var(--ink-soft); }
+  .band-icons { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 16px; }
+  .size-band[data-size="32"] .band-icons { gap: 22px 20px; }
+  .size-band[data-size="24"] .band-icons { gap: 18px 16px; }
+  .size-band[data-size="16"] .band-icons { gap: 14px 13px; }
+  .band-glyph { color: var(--ink); }
+
+  .colophon {
+    background: var(--night); color: var(--night-ink);
+    padding: clamp(60px, 7vw, 100px) 0 0;
+  }
+  .colophon .section-number { color: var(--accent-night); }
+  .colophon .section-aside { color: var(--night-soft); }
+  .colophon h2 {
+    margin: 0 0 22px; font-size: clamp(36px, 4.8vw, 68px);
+    font-weight: 400; line-height: .95; letter-spacing: -.035em;
+  }
+  .colophon h2 em { font-style: normal; color: var(--accent-night); }
+  .colophon-grid {
+    display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(260px, .7fr);
+    gap: clamp(34px, 6vw, 90px); align-items: start;
+  }
+  .notes {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(18px, 2.5vw, 30px);
+    border-top: 1px solid var(--night-rule); padding-top: 20px;
+  }
+  .note h3 {
+    margin: 0 0 8px; font: 11px/1.3 var(--mono);
+    letter-spacing: .1em; text-transform: uppercase; color: var(--accent-night);
+  }
+  .note p {
+    margin: 0; font-size: 13px; line-height: 1.55; color: var(--night-soft);
+  }
+  .colophon-meta {
+    border-top: 1px solid var(--night-rule); padding-top: 20px;
+    font: 11px/1.8 var(--mono); letter-spacing: .02em; color: var(--night-soft);
+  }
+  .colophon-meta strong { color: var(--night-ink); font-weight: 400; }
+  .colophon-meta .accent { color: var(--accent-night); }
+  .footer-word {
+    margin: clamp(50px, 7vw, 90px) 0 0; padding: 22px 0 18px;
+    border-top: 1px solid var(--night-rule);
+    font-size: clamp(50px, 12.8vw, 178px); font-weight: 400;
+    line-height: .78; letter-spacing: -.05em; color: var(--night-ink);
+    overflow-wrap: anywhere;
+  }
+  .footer-word em { font-style: normal; color: var(--accent-night); }
+  .footer-meta {
+    display: flex; justify-content: space-between; gap: 18px;
+    padding: 12px 0 22px; border-top: 1px solid var(--night-rule);
+    font: 11px/1.5 var(--mono); letter-spacing: .08em;
+    text-transform: uppercase; color: var(--night-soft);
+  }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .contact :focus-visible { outline-color: var(--accent-night); }
+
+  @keyframes enter {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: none; }
+  }
+  .cover-copy > * { animation: enter .8s cubic-bezier(.2, .7, .2, 1) both; }
+  .cover-copy > *:nth-child(1) { animation-delay: .05s; }
+  .cover-copy > *:nth-child(2) { animation-delay: .12s; }
+  .cover-copy > *:nth-child(3) { animation-delay: .2s; }
+  .cover-copy > *:nth-child(4) { animation-delay: .28s; }
+  .cover-copy > *:nth-child(5) { animation-delay: .36s; }
+  .cover-plate { animation: enter 1s cubic-bezier(.2, .7, .2, 1) .24s both; }
+
+  @media (max-width: 1160px) {
+    .plates { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .contact-grid { grid-template-columns: repeat(9, minmax(0, 1fr)); }
+  }
+  @media (max-width: 940px) {
+    .cover-grid { grid-template-columns: 1fr; }
+    .cover-plate { max-width: 620px; }
+    .section-head { grid-template-columns: 60px minmax(0, 1fr); }
+    .section-aside { grid-column: 2; text-align: left; }
+    .contact-intro, .true-size-intro { margin-left: 0; }
+    .family-head { grid-template-columns: 52px minmax(0, 1fr); }
+    .family-count { grid-column: 2; justify-self: start; max-width: 260px; text-align: left; }
+    .family-count span { display: inline; margin-left: 6px; }
+    .colophon-grid { grid-template-columns: 1fr; }
+    .contact-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .plates { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .contact-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .notes { grid-template-columns: 1fr; }
+    .stat b { font-size: 25px; }
+    .concept { min-height: 0; }
+    .contact-glyph { width: 32px; height: 32px; }
+    .masthead-meta { display: none; }
+  }
+  @media (max-width: 460px) {
+    .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 16px; }
+    .stat:nth-child(odd) { border-left: 0; padding-left: 0; }
+    .stat:nth-child(3) { border-left: 0; padding-left: 0; }
+    .cover-plate { padding: 14px; }
+    .family-cell { min-height: 76px; }
+    .family-title h2 .cn { display: block; margin: 6px 0 0; }
+    .plate-stage { height: 88px; }
+    .plate-glyph { width: 64px; }
+    .concept { font-size: 12px; line-height: 1.4; }
+    .contact-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .contact-cell { padding: 16px 3px 14px; gap: 0; }
+    .contact-cell span { display: none; }
+    .contact-glyph { width: 28px; height: 28px; }
+    .section-head h2 { font-size: 30px; }
+    .size-band { grid-template-columns: 48px minmax(0, 1fr); }
+    .footer-meta { flex-direction: column; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+
+  @media print {
+    body { background: #fff; }
+    body::after { display: none; }
+    .contact, .cover-plate, .colophon { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#contact">Skip to the set</a>
+
+<header class="masthead">
+  <div class="wrap">
+    <span class="wordmark">FluxionKine</span>
+    <span class="masthead-meta">Icon Atlas · Vol. 01 · 2026</span>
+  </div>
+</header>
+
+<main>
+  <section class="cover" aria-labelledby="cover-title">
+    <div class="wrap cover-grid">
+      <div class="cover-copy">
+        <h1 id="cover-title">Icon<br><em>Atlas</em><span class="dot">.</span></h1>
+        <p class="lede"><span class="cn" lang="zh-CN">六十六枚图标，一套 24 单位网格的绘图纪律。所有几何都由构件参数生成——这里只看形状。</span>A complete display of the FluxionKine icon set: every outline, every solid cut, drawn on one 24-unit canvas.</p>
+        <div class="stats">
+          <div class="stat"><b>66</b><span>marks</span></div>
+          <div class="stat"><b>6</b><span>families</span></div>
+          <div class="stat"><b>62<span class="plus"> + </span>4</b><span>outline + solid</span></div>
+          <div class="stat"><b>2.0</b><span>unit stroke</span></div>
+        </div>
+        <p class="cover-note">No overlays. No measurements. No controls.</p>
+      </div>
+
+      <aside class="cover-plate" aria-label="One representative from each family">
+        <div class="plate-head"><span>Plate 00</span><span>Six families</span></div>
+        <div class="plate-grid">
+          <div class="family-cell"><svg class="family-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg><span>Navigation</span></div>
+          <div class="family-cell"><svg class="family-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-settings"/></svg><span>Action</span></div>
+          <div class="family-cell"><svg class="family-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-alert-triangle"/></svg><span>Status</span></div>
+          <div class="family-cell"><svg class="family-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-play"/></svg><span>Media</span></div>
+          <div class="family-cell"><svg class="family-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg><span>Social</span></div>
+          <div class="family-cell"><svg class="family-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><span>Object</span></div>
+        </div>
+        <div class="plate-foot"><span>24 × 24 grid</span><span>Fig. A</span></div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="contact" id="contact" aria-labelledby="contact-title">
+    <div class="wrap">
+      <header class="section-head">
+        <span class="section-number">Contact sheet</span>
+        <h2 id="contact-title">Every mark, <em>at once.</em></h2>
+        <span class="section-aside">66 marks<br>6 families</span>
+      </header>
+      <p class="contact-intro">The whole set on one wall. Choose a mark to jump to its plate, or scroll the families below.</p>
+      <div class="contact-grid">
+        <a class="contact-cell" href="#icon-menu" style="--i:0" aria-label="Jump to the menu plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg><span>menu</span></a>
+        <a class="contact-cell" href="#icon-close" style="--i:1" aria-label="Jump to the close plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-close"/></svg><span>close</span></a>
+        <a class="contact-cell" href="#icon-plus" style="--i:2" aria-label="Jump to the plus plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg><span>plus</span></a>
+        <a class="contact-cell" href="#icon-minus" style="--i:3" aria-label="Jump to the minus plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-minus"/></svg><span>minus</span></a>
+        <a class="contact-cell" href="#icon-check" style="--i:4" aria-label="Jump to the check plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><span>check</span></a>
+        <a class="contact-cell" href="#icon-chevron-down" style="--i:5" aria-label="Jump to the chevron-down plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg><span>chevron-down</span></a>
+        <a class="contact-cell" href="#icon-chevron-up" style="--i:6" aria-label="Jump to the chevron-up plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-up"/></svg><span>chevron-up</span></a>
+        <a class="contact-cell" href="#icon-chevron-right" style="--i:7" aria-label="Jump to the chevron-right plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-right"/></svg><span>chevron-right</span></a>
+        <a class="contact-cell" href="#icon-chevron-left" style="--i:8" aria-label="Jump to the chevron-left plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-left"/></svg><span>chevron-left</span></a>
+        <a class="contact-cell" href="#icon-arrow-right" style="--i:9" aria-label="Jump to the arrow-right plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg><span>arrow-right</span></a>
+        <a class="contact-cell" href="#icon-arrow-left" style="--i:10" aria-label="Jump to the arrow-left plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-left"/></svg><span>arrow-left</span></a>
+        <a class="contact-cell" href="#icon-arrow-up" style="--i:11" aria-label="Jump to the arrow-up plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-up"/></svg><span>arrow-up</span></a>
+        <a class="contact-cell" href="#icon-arrow-down" style="--i:12" aria-label="Jump to the arrow-down plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-down"/></svg><span>arrow-down</span></a>
+        <a class="contact-cell" href="#icon-more-horizontal" style="--i:13" aria-label="Jump to the more-horizontal plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-more-horizontal"/></svg><span>more-horizontal</span></a>
+        <a class="contact-cell" href="#icon-more-vertical" style="--i:14" aria-label="Jump to the more-vertical plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-more-vertical"/></svg><span>more-vertical</span></a>
+        <a class="contact-cell" href="#icon-external-link" style="--i:15" aria-label="Jump to the external-link plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-external-link"/></svg><span>external-link</span></a>
+        <a class="contact-cell" href="#icon-search" style="--i:16" aria-label="Jump to the search plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><span>search</span></a>
+        <a class="contact-cell" href="#icon-home" style="--i:17" aria-label="Jump to the home plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-home"/></svg><span>home</span></a>
+        <a class="contact-cell" href="#icon-settings" style="--i:18" aria-label="Jump to the settings plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-settings"/></svg><span>settings</span></a>
+        <a class="contact-cell" href="#icon-upload" style="--i:19" aria-label="Jump to the upload plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-upload"/></svg><span>upload</span></a>
+        <a class="contact-cell" href="#icon-share" style="--i:20" aria-label="Jump to the share plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-share"/></svg><span>share</span></a>
+        <a class="contact-cell" href="#icon-filter" style="--i:21" aria-label="Jump to the filter plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-filter"/></svg><span>filter</span></a>
+        <a class="contact-cell" href="#icon-sort" style="--i:22" aria-label="Jump to the sort plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-sort"/></svg><span>sort</span></a>
+        <a class="contact-cell" href="#icon-refresh" style="--i:23" aria-label="Jump to the refresh plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg><span>refresh</span></a>
+        <a class="contact-cell" href="#icon-undo" style="--i:24" aria-label="Jump to the undo plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-undo"/></svg><span>undo</span></a>
+        <a class="contact-cell" href="#icon-redo" style="--i:25" aria-label="Jump to the redo plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-redo"/></svg><span>redo</span></a>
+        <a class="contact-cell" href="#icon-link" style="--i:26" aria-label="Jump to the link plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-link"/></svg><span>link</span></a>
+        <a class="contact-cell" href="#icon-pencil" style="--i:27" aria-label="Jump to the pencil plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-pencil"/></svg><span>pencil</span></a>
+        <a class="contact-cell" href="#icon-copy" style="--i:28" aria-label="Jump to the copy plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg><span>copy</span></a>
+        <a class="contact-cell" href="#icon-eye" style="--i:29" aria-label="Jump to the eye plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg><span>eye</span></a>
+        <a class="contact-cell" href="#icon-eye-off" style="--i:30" aria-label="Jump to the eye-off plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-eye-off"/></svg><span>eye-off</span></a>
+        <a class="contact-cell" href="#icon-lock" style="--i:31" aria-label="Jump to the lock plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg><span>lock</span></a>
+        <a class="contact-cell" href="#icon-unlock" style="--i:32" aria-label="Jump to the unlock plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-unlock"/></svg><span>unlock</span></a>
+        <a class="contact-cell" href="#icon-trash" style="--i:33" aria-label="Jump to the trash plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg><span>trash</span></a>
+        <a class="contact-cell" href="#icon-download" style="--i:34" aria-label="Jump to the download plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-download"/></svg><span>download</span></a>
+        <a class="contact-cell" href="#icon-info" style="--i:35" aria-label="Jump to the info plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><span>info</span></a>
+        <a class="contact-cell" href="#icon-alert-triangle" style="--i:36" aria-label="Jump to the alert-triangle plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-alert-triangle"/></svg><span>alert-triangle</span></a>
+        <a class="contact-cell" href="#icon-alert-circle" style="--i:37" aria-label="Jump to the alert-circle plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-alert-circle"/></svg><span>alert-circle</span></a>
+        <a class="contact-cell" href="#icon-check-circle" style="--i:38" aria-label="Jump to the check-circle plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-check-circle"/></svg><span>check-circle</span></a>
+        <a class="contact-cell" href="#icon-x-circle" style="--i:39" aria-label="Jump to the x-circle plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-x-circle"/></svg><span>x-circle</span></a>
+        <a class="contact-cell" href="#icon-help-circle" style="--i:40" aria-label="Jump to the help-circle plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-help-circle"/></svg><span>help-circle</span></a>
+        <a class="contact-cell" href="#icon-plus-circle" style="--i:41" aria-label="Jump to the plus-circle plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-plus-circle"/></svg><span>plus-circle</span></a>
+        <a class="contact-cell" href="#icon-minus-circle" style="--i:42" aria-label="Jump to the minus-circle plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-minus-circle"/></svg><span>minus-circle</span></a>
+        <a class="contact-cell" href="#icon-play" style="--i:43" aria-label="Jump to the play plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-play"/></svg><span>play</span></a>
+        <a class="contact-cell" href="#icon-pause" style="--i:44" aria-label="Jump to the pause plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-pause"/></svg><span>pause</span></a>
+        <a class="contact-cell" href="#icon-stop" style="--i:45" aria-label="Jump to the stop plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-stop"/></svg><span>stop</span></a>
+        <a class="contact-cell" href="#icon-stop-solid" style="--i:46" aria-label="Jump to the stop-solid plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-stop-solid"/></svg><span>stop-solid</span></a>
+        <a class="contact-cell" href="#icon-skip-forward" style="--i:47" aria-label="Jump to the skip-forward plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-skip-forward"/></svg><span>skip-forward</span></a>
+        <a class="contact-cell" href="#icon-skip-back" style="--i:48" aria-label="Jump to the skip-back plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-skip-back"/></svg><span>skip-back</span></a>
+        <a class="contact-cell" href="#icon-volume" style="--i:49" aria-label="Jump to the volume plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-volume"/></svg><span>volume</span></a>
+        <a class="contact-cell" href="#icon-volume-off" style="--i:50" aria-label="Jump to the volume-off plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-volume-off"/></svg><span>volume-off</span></a>
+        <a class="contact-cell" href="#icon-user" style="--i:51" aria-label="Jump to the user plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-user"/></svg><span>user</span></a>
+        <a class="contact-cell" href="#icon-bell" style="--i:52" aria-label="Jump to the bell plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-bell"/></svg><span>bell</span></a>
+        <a class="contact-cell" href="#icon-heart" style="--i:53" aria-label="Jump to the heart plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg><span>heart</span></a>
+        <a class="contact-cell" href="#icon-heart-solid" style="--i:54" aria-label="Jump to the heart-solid plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-heart-solid"/></svg><span>heart-solid</span></a>
+        <a class="contact-cell" href="#icon-star" style="--i:55" aria-label="Jump to the star plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-star"/></svg><span>star</span></a>
+        <a class="contact-cell" href="#icon-star-solid" style="--i:56" aria-label="Jump to the star-solid plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-star-solid"/></svg><span>star-solid</span></a>
+        <a class="contact-cell" href="#icon-mail" style="--i:57" aria-label="Jump to the mail plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><span>mail</span></a>
+        <a class="contact-cell" href="#icon-calendar" style="--i:58" aria-label="Jump to the calendar plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg><span>calendar</span></a>
+        <a class="contact-cell" href="#icon-clock" style="--i:59" aria-label="Jump to the clock plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><span>clock</span></a>
+        <a class="contact-cell" href="#icon-folder" style="--i:60" aria-label="Jump to the folder plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-folder"/></svg><span>folder</span></a>
+        <a class="contact-cell" href="#icon-file" style="--i:61" aria-label="Jump to the file plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-file"/></svg><span>file</span></a>
+        <a class="contact-cell" href="#icon-image" style="--i:62" aria-label="Jump to the image plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-image"/></svg><span>image</span></a>
+        <a class="contact-cell" href="#icon-bookmark" style="--i:63" aria-label="Jump to the bookmark plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-bookmark"/></svg><span>bookmark</span></a>
+        <a class="contact-cell" href="#icon-bookmark-solid" style="--i:64" aria-label="Jump to the bookmark-solid plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-bookmark-solid"/></svg><span>bookmark-solid</span></a>
+        <a class="contact-cell" href="#icon-message" style="--i:65" aria-label="Jump to the message plate"><svg class="contact-glyph" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-message"/></svg><span>message</span></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="families" aria-label="The six families">
+    <div class="wrap">
+      <section class="family" id="family-navigation" aria-labelledby="family-navigation-title">
+        <header class="family-head">
+          <span class="family-number">01</span>
+          <div class="family-title">
+            <h2 id="family-navigation-title">Navigation<span class="cn" lang="zh-CN">导航</span></h2>
+            <p class="family-desc">Direction, disclosure and the edges of a surface.<span class="cn" lang="zh-CN">方向、展开与界面的边缘。</span></p>
+          </div>
+          <p class="family-count">15 marks <span>/ 导航</span></p>
+        </header>
+        <div class="plates">
+          <article class="plate" id="icon-menu">
+            <div class="plate-meta"><span>001</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="menu icon" focusable="false"><use href="#i-menu"/></svg></div>
+            <h3>menu</h3>
+            <p class="concept">Three equal horizontal bars, fully rounded ends, centred vertically.</p>
+            <div class="sizes" aria-label="menu at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-close">
+            <div class="plate-meta"><span>002</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="close icon" focusable="false"><use href="#i-close"/></svg></div>
+            <h3>close</h3>
+            <p class="concept">Two bars crossing at the centre at plus and minus 45 degrees, fully rounded ends.</p>
+            <div class="sizes" aria-label="close at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-close"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-close"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-close"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-chevron-down">
+            <div class="plate-meta"><span>003</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="chevron-down icon" focusable="false"><use href="#i-chevron-down"/></svg></div>
+            <h3>chevron-down</h3>
+            <p class="concept">A downward V made of two rounded arms meeting at the bottom point.</p>
+            <div class="sizes" aria-label="chevron-down at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-chevron-up">
+            <div class="plate-meta"><span>004</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="chevron-up icon" focusable="false"><use href="#i-chevron-up"/></svg></div>
+            <h3>chevron-up</h3>
+            <p class="concept">An upward V: the downward chevron mirrored across the horizontal centre line.</p>
+            <div class="sizes" aria-label="chevron-up at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-up"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-up"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-up"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-chevron-right">
+            <div class="plate-meta"><span>005</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="chevron-right icon" focusable="false"><use href="#i-chevron-right"/></svg></div>
+            <h3>chevron-right</h3>
+            <p class="concept">A rightward chevron: the downward V rotated a quarter turn about the centre.</p>
+            <div class="sizes" aria-label="chevron-right at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-right"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-right"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-right"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-chevron-left">
+            <div class="plate-meta"><span>006</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="chevron-left icon" focusable="false"><use href="#i-chevron-left"/></svg></div>
+            <h3>chevron-left</h3>
+            <p class="concept">A leftward chevron: the downward V rotated a quarter turn.</p>
+            <div class="sizes" aria-label="chevron-left at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-left"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-left"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-left"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-arrow-right">
+            <div class="plate-meta"><span>007</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="arrow-right icon" focusable="false"><use href="#i-arrow-right"/></svg></div>
+            <h3>arrow-right</h3>
+            <p class="concept">A horizontal shaft ending in a V-shaped arrow head.</p>
+            <div class="sizes" aria-label="arrow-right at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-arrow-left">
+            <div class="plate-meta"><span>008</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="arrow-left icon" focusable="false"><use href="#i-arrow-left"/></svg></div>
+            <h3>arrow-left</h3>
+            <p class="concept">A horizontal shaft ending in a V-shaped arrow head, pointing left.</p>
+            <div class="sizes" aria-label="arrow-left at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-left"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-left"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-left"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-arrow-up">
+            <div class="plate-meta"><span>009</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="arrow-up icon" focusable="false"><use href="#i-arrow-up"/></svg></div>
+            <h3>arrow-up</h3>
+            <p class="concept">A vertical shaft ending in a V-shaped arrow head, pointing up.</p>
+            <div class="sizes" aria-label="arrow-up at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-up"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-up"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-up"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-arrow-down">
+            <div class="plate-meta"><span>010</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="arrow-down icon" focusable="false"><use href="#i-arrow-down"/></svg></div>
+            <h3>arrow-down</h3>
+            <p class="concept">A vertical shaft ending in a V-shaped arrow head, pointing down.</p>
+            <div class="sizes" aria-label="arrow-down at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-down"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-down"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-down"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-more-horizontal">
+            <div class="plate-meta"><span>011</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="more-horizontal icon" focusable="false"><use href="#i-more-horizontal"/></svg></div>
+            <h3>more-horizontal</h3>
+            <p class="concept">Three equal round dots in a row: the horizontal overflow mark.</p>
+            <div class="sizes" aria-label="more-horizontal at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-more-horizontal"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-more-horizontal"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-more-horizontal"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-more-vertical">
+            <div class="plate-meta"><span>012</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="more-vertical icon" focusable="false"><use href="#i-more-vertical"/></svg></div>
+            <h3>more-vertical</h3>
+            <p class="concept">Three equal round dots in a column: the vertical overflow mark.</p>
+            <div class="sizes" aria-label="more-vertical at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-more-vertical"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-more-vertical"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-more-vertical"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-external-link">
+            <div class="plate-meta"><span>013</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="external-link icon" focusable="false"><use href="#i-external-link"/></svg></div>
+            <h3>external-link</h3>
+            <p class="concept">A rounded box with a 45° arrow leaving its top-right corner, the shaft merging into the corner stroke.</p>
+            <div class="sizes" aria-label="external-link at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-external-link"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-external-link"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-external-link"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-search">
+            <div class="plate-meta"><span>014</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="search icon" focusable="false"><use href="#i-search"/></svg></div>
+            <h3>search</h3>
+            <p class="concept">A circular lens with a short diagonal handle running down to the right.</p>
+            <div class="sizes" aria-label="search at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-home">
+            <div class="plate-meta"><span>015</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="home icon" focusable="false"><use href="#i-home"/></svg></div>
+            <h3>home</h3>
+            <p class="concept">A rounded house: an inverted V roof over a hollow rectangular body.</p>
+            <div class="sizes" aria-label="home at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-home"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-home"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-home"/></svg><em>32</em></span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="family" id="family-action" aria-labelledby="family-action-title">
+        <header class="family-head">
+          <span class="family-number">02</span>
+          <div class="family-title">
+            <h2 id="family-action-title">Action<span class="cn" lang="zh-CN">操作</span></h2>
+            <p class="family-desc">The verbs: change, share, find, remove.<span class="cn" lang="zh-CN">改变、分享、查找、移除。</span></p>
+          </div>
+          <p class="family-count">20 marks <span>/ 操作</span></p>
+        </header>
+        <div class="plates">
+          <article class="plate" id="icon-plus">
+            <div class="plate-meta"><span>016</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="plus icon" focusable="false"><use href="#i-plus"/></svg></div>
+            <h3>plus</h3>
+            <p class="concept">A horizontal and a vertical bar of equal length crossing at the centre.</p>
+            <div class="sizes" aria-label="plus at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-minus">
+            <div class="plate-meta"><span>017</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="minus icon" focusable="false"><use href="#i-minus"/></svg></div>
+            <h3>minus</h3>
+            <p class="concept">One horizontal bar, fully rounded ends, centred vertically.</p>
+            <div class="sizes" aria-label="minus at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-minus"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-minus"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-minus"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-check">
+            <div class="plate-meta"><span>018</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="check icon" focusable="false"><use href="#i-check"/></svg></div>
+            <h3>check</h3>
+            <p class="concept">A short stroke descending to the right and a longer one rising from it.</p>
+            <div class="sizes" aria-label="check at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-settings">
+            <div class="plate-meta"><span>019</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="settings icon" focusable="false"><use href="#i-settings"/></svg></div>
+            <h3>settings</h3>
+            <p class="concept">A cog: an eight-tooth gear outline around a toothed opening, drawn as a 2-unit stroke.</p>
+            <div class="sizes" aria-label="settings at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-settings"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-settings"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-settings"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-upload">
+            <div class="plate-meta"><span>020</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="upload icon" focusable="false"><use href="#i-upload"/></svg></div>
+            <h3>upload</h3>
+            <p class="concept">An upward arrow with a shallow V head below a top tray.</p>
+            <div class="sizes" aria-label="upload at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-upload"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-upload"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-upload"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-share">
+            <div class="plate-meta"><span>021</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="share icon" focusable="false"><use href="#i-share"/></svg></div>
+            <h3>share</h3>
+            <p class="concept">Three round nodes joined by two diagonal links: the share network.</p>
+            <div class="sizes" aria-label="share at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-share"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-share"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-share"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-filter">
+            <div class="plate-meta"><span>022</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="filter icon" focusable="false"><use href="#i-filter"/></svg></div>
+            <h3>filter</h3>
+            <p class="concept">A funnel: a full-width bar above two arms converging to a point.</p>
+            <div class="sizes" aria-label="filter at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-filter"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-filter"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-filter"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-sort">
+            <div class="plate-meta"><span>023</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="sort icon" focusable="false"><use href="#i-sort"/></svg></div>
+            <h3>sort</h3>
+            <p class="concept">An upward arrow above a downward arrow: the sort direction pair.</p>
+            <div class="sizes" aria-label="sort at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-sort"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-sort"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-sort"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-refresh">
+            <div class="plate-meta"><span>024</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="refresh icon" focusable="false"><use href="#i-refresh"/></svg></div>
+            <h3>refresh</h3>
+            <p class="concept">A circular arrow: a 300-degree arc with a two-barb head at its clockwise end.</p>
+            <div class="sizes" aria-label="refresh at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-undo">
+            <div class="plate-meta"><span>025</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="undo icon" focusable="false"><use href="#i-undo"/></svg></div>
+            <h3>undo</h3>
+            <p class="concept">A left arrow whose shaft turns down through a quarter ring.</p>
+            <div class="sizes" aria-label="undo at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-undo"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-undo"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-undo"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-redo">
+            <div class="plate-meta"><span>026</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="redo icon" focusable="false"><use href="#i-redo"/></svg></div>
+            <h3>redo</h3>
+            <p class="concept">A right arrow whose shaft turns down through a quarter ring.</p>
+            <div class="sizes" aria-label="redo at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-redo"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-redo"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-redo"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-link">
+            <div class="plate-meta"><span>027</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="link icon" focusable="false"><use href="#i-link"/></svg></div>
+            <h3>link</h3>
+            <p class="concept">Two open chain links, each a 3/4 arc band, staggered along the diagonal.</p>
+            <div class="sizes" aria-label="link at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-link"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-link"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-link"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-pencil">
+            <div class="plate-meta"><span>028</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="pencil icon" focusable="false"><use href="#i-pencil"/></svg></div>
+            <h3>pencil</h3>
+            <p class="concept">A diagonal pencil: a capsule barrel, a solid point and a perpendicular ferrule.</p>
+            <div class="sizes" aria-label="pencil at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-pencil"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-pencil"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-pencil"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-copy">
+            <div class="plate-meta"><span>029</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="copy icon" focusable="false"><use href="#i-copy"/></svg></div>
+            <h3>copy</h3>
+            <p class="concept">A front document with the top and right edges of a second sheet behind it.</p>
+            <div class="sizes" aria-label="copy at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-eye">
+            <div class="plate-meta"><span>030</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="eye icon" focusable="false"><use href="#i-eye"/></svg></div>
+            <h3>eye</h3>
+            <p class="concept">An almond-shaped lid outline around a round pupil.</p>
+            <div class="sizes" aria-label="eye at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-eye-off">
+            <div class="plate-meta"><span>031</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="eye-off icon" focusable="false"><use href="#i-eye-off"/></svg></div>
+            <h3>eye-off</h3>
+            <p class="concept">The eye outline with a diagonal stroke drawn across it.</p>
+            <div class="sizes" aria-label="eye-off at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-eye-off"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-eye-off"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-eye-off"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-lock">
+            <div class="plate-meta"><span>032</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="lock icon" focusable="false"><use href="#i-lock"/></svg></div>
+            <h3>lock</h3>
+            <p class="concept">A padlock: a rounded body with a closed semicircular shackle above it.</p>
+            <div class="sizes" aria-label="lock at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-unlock">
+            <div class="plate-meta"><span>033</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="unlock icon" focusable="false"><use href="#i-unlock"/></svg></div>
+            <h3>unlock</h3>
+            <p class="concept">A padlock whose shackle is swung open about its left hinge.</p>
+            <div class="sizes" aria-label="unlock at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-unlock"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-unlock"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-unlock"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-trash">
+            <div class="plate-meta"><span>034</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="trash icon" focusable="false"><use href="#i-trash"/></svg></div>
+            <h3>trash</h3>
+            <p class="concept">A bin: a handle above a wide lid bar, over a hollow rectangular body.</p>
+            <div class="sizes" aria-label="trash at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-download">
+            <div class="plate-meta"><span>035</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="download icon" focusable="false"><use href="#i-download"/></svg></div>
+            <h3>download</h3>
+            <p class="concept">A downward arrow with a shallow V head above a base tray.</p>
+            <div class="sizes" aria-label="download at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-download"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-download"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-download"/></svg><em>32</em></span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="family" id="family-status" aria-labelledby="family-status-title">
+        <header class="family-head">
+          <span class="family-number">03</span>
+          <div class="family-title">
+            <h2 id="family-status-title">Status<span class="cn" lang="zh-CN">状态</span></h2>
+            <p class="family-desc">Attention, outcome, and the offer of help.<span class="cn" lang="zh-CN">提醒、结果与帮助。</span></p>
+          </div>
+          <p class="family-count">8 marks <span>/ 状态</span></p>
+        </header>
+        <div class="plates">
+          <article class="plate" id="icon-info">
+            <div class="plate-meta"><span>036</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="info icon" focusable="false"><use href="#i-info"/></svg></div>
+            <h3>info</h3>
+            <p class="concept">A circle enclosing a small dot above a vertical stem.</p>
+            <div class="sizes" aria-label="info at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-alert-triangle">
+            <div class="plate-meta"><span>037</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="alert-triangle icon" focusable="false"><use href="#i-alert-triangle"/></svg></div>
+            <h3>alert-triangle</h3>
+            <p class="concept">A rounded triangle outline enclosing a vertical exclamation stem and dot.</p>
+            <div class="sizes" aria-label="alert-triangle at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-alert-triangle"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-alert-triangle"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-alert-triangle"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-alert-circle">
+            <div class="plate-meta"><span>038</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="alert-circle icon" focusable="false"><use href="#i-alert-circle"/></svg></div>
+            <h3>alert-circle</h3>
+            <p class="concept">A circular ring enclosing a dot below a short vertical stem.</p>
+            <div class="sizes" aria-label="alert-circle at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-alert-circle"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-alert-circle"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-alert-circle"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-check-circle">
+            <div class="plate-meta"><span>039</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="check-circle icon" focusable="false"><use href="#i-check-circle"/></svg></div>
+            <h3>check-circle</h3>
+            <p class="concept">A circular ring with a check mark inside it.</p>
+            <div class="sizes" aria-label="check-circle at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-check-circle"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-check-circle"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-check-circle"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-x-circle">
+            <div class="plate-meta"><span>040</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="x-circle icon" focusable="false"><use href="#i-x-circle"/></svg></div>
+            <h3>x-circle</h3>
+            <p class="concept">A circular ring with two diagonal strokes crossing inside it.</p>
+            <div class="sizes" aria-label="x-circle at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-x-circle"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-x-circle"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-x-circle"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-help-circle">
+            <div class="plate-meta"><span>041</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="help-circle icon" focusable="false"><use href="#i-help-circle"/></svg></div>
+            <h3>help-circle</h3>
+            <p class="concept">A circular ring enclosing a question mark: a hook, a short tail and a dot.</p>
+            <div class="sizes" aria-label="help-circle at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-help-circle"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-help-circle"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-help-circle"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-plus-circle">
+            <div class="plate-meta"><span>042</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="plus-circle icon" focusable="false"><use href="#i-plus-circle"/></svg></div>
+            <h3>plus-circle</h3>
+            <p class="concept">A circular ring with a plus sign inside it.</p>
+            <div class="sizes" aria-label="plus-circle at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-plus-circle"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-plus-circle"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-plus-circle"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-minus-circle">
+            <div class="plate-meta"><span>043</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="minus-circle icon" focusable="false"><use href="#i-minus-circle"/></svg></div>
+            <h3>minus-circle</h3>
+            <p class="concept">A circular ring with a single horizontal bar inside it.</p>
+            <div class="sizes" aria-label="minus-circle at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-minus-circle"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-minus-circle"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-minus-circle"/></svg><em>32</em></span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="family" id="family-media" aria-labelledby="family-media-title">
+        <header class="family-head">
+          <span class="family-number">04</span>
+          <div class="family-title">
+            <h2 id="family-media-title">Media<span class="cn" lang="zh-CN">媒体</span></h2>
+            <p class="family-desc">Transport, pause and level.<span class="cn" lang="zh-CN">播放、暂停与音量。</span></p>
+          </div>
+          <p class="family-count">8 marks <span>/ 媒体</span></p>
+        </header>
+        <div class="plates">
+          <article class="plate" id="icon-play">
+            <div class="plate-meta"><span>044</span><span class="badge badge--mark"><i aria-hidden="true"></i>solid mark</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="play icon" focusable="false"><use href="#i-play"/></svg></div>
+            <h3>play</h3>
+            <p class="concept">A solid triangle pointing right with all three corners rounded.</p>
+            <div class="sizes" aria-label="play at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-play"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-play"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-play"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-pause">
+            <div class="plate-meta"><span>045</span><span class="badge badge--mark"><i aria-hidden="true"></i>solid mark</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="pause icon" focusable="false"><use href="#i-pause"/></svg></div>
+            <h3>pause</h3>
+            <p class="concept">Two vertical bars of equal height with fully rounded ends.</p>
+            <div class="sizes" aria-label="pause at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-pause"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-pause"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-pause"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-stop">
+            <div class="plate-meta"><span>046</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="stop icon" focusable="false"><use href="#i-stop"/></svg></div>
+            <h3>stop</h3>
+            <p class="concept">A rounded square drawn as a 2-unit stroke: the stop mark.</p>
+            <div class="sizes" aria-label="stop at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-stop"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-stop"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-stop"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-stop-solid">
+            <div class="plate-meta"><span>047</span><span class="badge badge--solid"><i aria-hidden="true"></i>solid</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="stop-solid icon" focusable="false"><use href="#i-stop-solid"/></svg></div>
+            <h3>stop-solid</h3>
+            <p class="concept">A filled rounded square: the solid stop mark for media controls.</p>
+            <div class="sizes" aria-label="stop-solid at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-stop-solid"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-stop-solid"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-stop-solid"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-skip-forward">
+            <div class="plate-meta"><span>048</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="skip-forward icon" focusable="false"><use href="#i-skip-forward"/></svg></div>
+            <h3>skip-forward</h3>
+            <p class="concept">A solid triangle pointing right, followed by a vertical bar.</p>
+            <div class="sizes" aria-label="skip-forward at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-skip-forward"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-skip-forward"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-skip-forward"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-skip-back">
+            <div class="plate-meta"><span>049</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="skip-back icon" focusable="false"><use href="#i-skip-back"/></svg></div>
+            <h3>skip-back</h3>
+            <p class="concept">A vertical bar followed by a solid triangle pointing left.</p>
+            <div class="sizes" aria-label="skip-back at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-skip-back"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-skip-back"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-skip-back"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-volume">
+            <div class="plate-meta"><span>050</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="volume icon" focusable="false"><use href="#i-volume"/></svg></div>
+            <h3>volume</h3>
+            <p class="concept">A solid speaker cone with two concentric sound waves to its right.</p>
+            <div class="sizes" aria-label="volume at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-volume"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-volume"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-volume"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-volume-off">
+            <div class="plate-meta"><span>051</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="volume-off icon" focusable="false"><use href="#i-volume-off"/></svg></div>
+            <h3>volume-off</h3>
+            <p class="concept">A solid speaker cone with a diagonal mute stroke across its sound side.</p>
+            <div class="sizes" aria-label="volume-off at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-volume-off"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-volume-off"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-volume-off"/></svg><em>32</em></span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="family" id="family-social" aria-labelledby="family-social-title">
+        <header class="family-head">
+          <span class="family-number">05</span>
+          <div class="family-title">
+            <h2 id="family-social-title">Social<span class="cn" lang="zh-CN">社交</span></h2>
+            <p class="family-desc">People, notices and affection.<span class="cn" lang="zh-CN">人、提醒与喜爱。</span></p>
+          </div>
+          <p class="family-count">6 marks <span>/ 社交</span></p>
+        </header>
+        <div class="plates">
+          <article class="plate" id="icon-user">
+            <div class="plate-meta"><span>052</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="user icon" focusable="false"><use href="#i-user"/></svg></div>
+            <h3>user</h3>
+            <p class="concept">A circular head above a half-ring of shoulders.</p>
+            <div class="sizes" aria-label="user at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-user"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-user"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-user"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-bell">
+            <div class="plate-meta"><span>053</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="bell icon" focusable="false"><use href="#i-bell"/></svg></div>
+            <h3>bell</h3>
+            <p class="concept">A bell: a flared body over a lip, with a clapper hanging below.</p>
+            <div class="sizes" aria-label="bell at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-bell"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-bell"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-bell"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-heart">
+            <div class="plate-meta"><span>054</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="heart icon" focusable="false"><use href="#i-heart"/></svg></div>
+            <h3>heart</h3>
+            <p class="concept">A heart outline: two rounded lobes above a point, with a hollow centre.</p>
+            <div class="sizes" aria-label="heart at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-heart-solid">
+            <div class="plate-meta"><span>055</span><span class="badge badge--solid"><i aria-hidden="true"></i>solid</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="heart-solid icon" focusable="false"><use href="#i-heart-solid"/></svg></div>
+            <h3>heart-solid</h3>
+            <p class="concept">A filled heart: the outline's anchor list with no hole, so the lobes read at small sizes.</p>
+            <div class="sizes" aria-label="heart-solid at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-heart-solid"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-heart-solid"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-heart-solid"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-star">
+            <div class="plate-meta"><span>056</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="star icon" focusable="false"><use href="#i-star"/></svg></div>
+            <h3>star</h3>
+            <p class="concept">A five-point star outline with a smaller star punched out of it.</p>
+            <div class="sizes" aria-label="star at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-star"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-star"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-star"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-star-solid">
+            <div class="plate-meta"><span>057</span><span class="badge badge--solid"><i aria-hidden="true"></i>solid</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="star-solid icon" focusable="false"><use href="#i-star-solid"/></svg></div>
+            <h3>star-solid</h3>
+            <p class="concept">A filled five-point star: the outline's anchors with no inner star.</p>
+            <div class="sizes" aria-label="star-solid at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-star-solid"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-star-solid"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-star-solid"/></svg><em>32</em></span></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="family" id="family-object" aria-labelledby="family-object-title">
+        <header class="family-head">
+          <span class="family-number">06</span>
+          <div class="family-title">
+            <h2 id="family-object-title">Object<span class="cn" lang="zh-CN">对象</span></h2>
+            <p class="family-desc">The things you keep, send and open.<span class="cn" lang="zh-CN">保存、发送与打开之物。</span></p>
+          </div>
+          <p class="family-count">9 marks <span>/ 对象</span></p>
+        </header>
+        <div class="plates">
+          <article class="plate" id="icon-mail">
+            <div class="plate-meta"><span>058</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="mail icon" focusable="false"><use href="#i-mail"/></svg></div>
+            <h3>mail</h3>
+            <p class="concept">A rounded envelope with a V-shaped fold drawn inside it.</p>
+            <div class="sizes" aria-label="mail at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-calendar">
+            <div class="plate-meta"><span>059</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="calendar icon" focusable="false"><use href="#i-calendar"/></svg></div>
+            <h3>calendar</h3>
+            <p class="concept">A rounded calendar page with two ring tabs rising above its top edge.</p>
+            <div class="sizes" aria-label="calendar at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-clock">
+            <div class="plate-meta"><span>060</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="clock icon" focusable="false"><use href="#i-clock"/></svg></div>
+            <h3>clock</h3>
+            <p class="concept">A circular ring with an hour hand up and a minute hand to the right.</p>
+            <div class="sizes" aria-label="clock at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-folder">
+            <div class="plate-meta"><span>061</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="folder icon" focusable="false"><use href="#i-folder"/></svg></div>
+            <h3>folder</h3>
+            <p class="concept">A rounded folder body with a short tab rising from its top-left edge.</p>
+            <div class="sizes" aria-label="folder at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-folder"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-folder"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-folder"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-file">
+            <div class="plate-meta"><span>062</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="file icon" focusable="false"><use href="#i-file"/></svg></div>
+            <h3>file</h3>
+            <p class="concept">A document outline whose top-right corner is clipped as a fold.</p>
+            <div class="sizes" aria-label="file at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-file"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-file"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-file"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-image">
+            <div class="plate-meta"><span>063</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="image icon" focusable="false"><use href="#i-image"/></svg></div>
+            <h3>image</h3>
+            <p class="concept">A picture frame enclosing a sun above a two-peak mountain range.</p>
+            <div class="sizes" aria-label="image at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-image"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-image"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-image"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-bookmark">
+            <div class="plate-meta"><span>064</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="bookmark icon" focusable="false"><use href="#i-bookmark"/></svg></div>
+            <h3>bookmark</h3>
+            <p class="concept">A page marker: a rounded rectangle with a V notch cut from its bottom edge.</p>
+            <div class="sizes" aria-label="bookmark at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-bookmark"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-bookmark"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-bookmark"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-bookmark-solid">
+            <div class="plate-meta"><span>065</span><span class="badge badge--solid"><i aria-hidden="true"></i>solid</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="bookmark-solid icon" focusable="false"><use href="#i-bookmark-solid"/></svg></div>
+            <h3>bookmark-solid</h3>
+            <p class="concept">A filled page marker: the outline's pentagon with no inner hole.</p>
+            <div class="sizes" aria-label="bookmark-solid at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-bookmark-solid"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-bookmark-solid"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-bookmark-solid"/></svg><em>32</em></span></div>
+          </article>
+          <article class="plate" id="icon-message">
+            <div class="plate-meta"><span>066</span><span class="badge"><i aria-hidden="true"></i>outline</span></div>
+            <div class="plate-stage"><svg class="plate-glyph" viewBox="0 0 24 24" role="img" aria-label="message icon" focusable="false"><use href="#i-message"/></svg></div>
+            <h3>message</h3>
+            <p class="concept">A rounded speech bubble with a short tail at its bottom-left corner.</p>
+            <div class="sizes" aria-label="message at 16, 24 and 32 pixels"><span class="size"><svg class="size-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-message"/></svg><em>16</em></span><span class="size"><svg class="size-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-message"/></svg><em>24</em></span><span class="size"><svg class="size-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-message"/></svg><em>32</em></span></div>
+          </article>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <section class="true-size" aria-labelledby="true-size-title">
+    <div class="wrap">
+      <header class="section-head">
+        <span class="section-number">Actual size</span>
+        <h2 id="true-size-title">At 32, 24, <em>16.</em></h2>
+        <span class="section-aside">No enlargement<br>true pixel sizes</span>
+      </header>
+      <p class="true-size-intro">The same 66 marks at their working sizes. A 2-unit stroke is 2.67 pixels at 32 px, 2 pixels at 24 px and 1.33 pixels at 16 px.</p>
+        <div class="size-band" data-size="32">
+          <p class="band-label">32<span>px</span></p>
+          <div class="band-icons" aria-label="All icons at 32 pixels"><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-close"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-minus"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-up"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-right"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-left"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-left"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-up"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-down"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-more-horizontal"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-more-vertical"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-external-link"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-home"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-settings"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-upload"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-share"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-filter"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-sort"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-undo"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-redo"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-link"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-pencil"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-eye-off"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-unlock"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-download"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-alert-triangle"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-alert-circle"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-check-circle"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-x-circle"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-help-circle"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-plus-circle"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-minus-circle"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-play"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-pause"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-stop"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-stop-solid"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-skip-forward"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-skip-back"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-volume"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-volume-off"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-user"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-bell"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-heart-solid"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-star"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-star-solid"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-folder"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-file"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-image"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-bookmark"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-bookmark-solid"/></svg><svg class="band-glyph" width="32" height="32" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-message"/></svg></div>
+        </div>
+        <div class="size-band" data-size="24">
+          <p class="band-label">24<span>px</span></p>
+          <div class="band-icons" aria-label="All icons at 24 pixels"><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-close"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-minus"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-up"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-right"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-left"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-left"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-up"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-down"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-more-horizontal"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-more-vertical"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-external-link"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-home"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-settings"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-upload"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-share"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-filter"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-sort"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-undo"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-redo"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-link"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-pencil"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-eye-off"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-unlock"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-download"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-alert-triangle"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-alert-circle"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-check-circle"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-x-circle"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-help-circle"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-plus-circle"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-minus-circle"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-play"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-pause"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-stop"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-stop-solid"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-skip-forward"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-skip-back"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-volume"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-volume-off"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-user"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-bell"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-heart-solid"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-star"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-star-solid"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-folder"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-file"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-image"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-bookmark"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-bookmark-solid"/></svg><svg class="band-glyph" width="24" height="24" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-message"/></svg></div>
+        </div>
+        <div class="size-band" data-size="16">
+          <p class="band-label">16<span>px</span></p>
+          <div class="band-icons" aria-label="All icons at 16 pixels"><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-menu"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-close"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-minus"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-check"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-down"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-up"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-right"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-chevron-left"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-right"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-left"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-up"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-arrow-down"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-more-horizontal"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-more-vertical"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-external-link"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-search"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-home"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-settings"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-upload"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-share"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-filter"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-sort"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-refresh"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-undo"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-redo"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-link"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-pencil"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-copy"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-eye"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-eye-off"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-lock"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-unlock"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-trash"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-download"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-info"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-alert-triangle"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-alert-circle"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-check-circle"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-x-circle"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-help-circle"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-plus-circle"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-minus-circle"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-play"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-pause"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-stop"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-stop-solid"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-skip-forward"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-skip-back"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-volume"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-volume-off"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-user"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-bell"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-heart"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-heart-solid"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-star"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-star-solid"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-calendar"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-clock"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-folder"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-file"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-image"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-bookmark"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-bookmark-solid"/></svg><svg class="band-glyph" width="16" height="16" viewBox="0 0 24 24" role="presentation" aria-hidden="true" focusable="false"><use href="#i-message"/></svg></div>
+        </div>
+    </div>
+  </section>
+
+  <footer class="colophon" aria-labelledby="colophon-title">
+    <div class="wrap">
+      <header class="section-head">
+        <span class="section-number">Colophon</span>
+        <h2 id="colophon-title">Drawn, <em>not traced.</em></h2>
+        <span class="section-aside">FluxionKine<br>Icon Atlas</span>
+      </header>
+      <div class="colophon-grid">
+        <div class="notes">
+          <div class="note">
+            <h3>One grid</h3>
+            <p>Every mark is constructed on a 24 × 24 canvas; the design keys sit on a 0.5-unit grid.</p>
+          </div>
+          <div class="note">
+            <h3>One weight</h3>
+            <p>A 2-unit stroke, round caps, and a small, deliberate range of corner radii.</p>
+          </div>
+          <div class="note">
+            <h3>Two registers</h3>
+            <p>62 outline marks and 4 solid cuts share their anchors. Play and pause are solid by geometry.</p>
+          </div>
+        </div>
+        <div class="colophon-meta">
+          <div><strong>66 registered marks</strong> · 6 families</div>
+          <div>62 outline · 4 solid · 2 solid-by-geometry</div>
+          <div>Generated from <span class="accent">packages/icons</span> on 31 October 2026.</div>
+          <div>Set in Iowan Old Style, Palatino and Cascadia Mono.</div>
+          <div>No third-party icon coordinates were used.</div>
+        </div>
+      </div>
+      <p class="footer-word" aria-hidden="true">Fluxion<em>Kine</em></p>
+      <div class="footer-meta">
+        <span>Icon Atlas / Vol. 01</span>
+        <span>Pure display · no script · one file</span>
+        <span>End of set</span>
+      </div>
+    </div>
+  </footer>
+</main>
+
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 5 L20 5 C20.55 5 21 5.45 21 6 C21 6.55 20.55 7 20 7 L4 7 C3.45 7 3 6.55 3 6 C3 5.45 3.45 5 4 5 Z
+    M4 11 L20 11 C20.55 11 21 11.45 21 12 C21 12.55 20.55 13 20 13 L4 13 C3.45 13 3 12.55 3 12 C3 11.45 3.45 11 4 11 Z
+    M4 17 L20 17 C20.55 17 21 17.45 21 18 C21 18.55 20.55 19 20 19 L4 19 C3.45 19 3 18.55 3 18 C3 17.45 3.45 17 4 17 Z"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M7.4 5.99 L18.01 16.6 C18.4 16.99 18.4 17.62 18.01 18.01 C17.62 18.4 16.99 18.4 16.6 18.01 L5.99 7.4 C5.6 7.01 5.6 6.38 5.99 5.99 C6.38 5.6 7.01 5.6 7.4 5.99 Z
+    M5.99 16.6 L16.6 5.99 C16.99 5.6 17.62 5.6 18.01 5.99 C18.4 6.38 18.4 7.01 18.01 7.4 L7.4 18.01 C7.01 18.4 6.38 18.4 5.99 18.01 C5.6 17.62 5.6 16.99 5.99 16.6 Z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M4 11 L20 11 C20.55 11 21 11.45 21 12 C21 12.55 20.55 13 20 13 L4 13 C3.45 13 3 12.55 3 12 C3 11.45 3.45 11 4 11 Z
+    M13 4 L13 20 C13 20.55 12.55 21 12 21 C11.45 21 11 20.55 11 20 L11 4 C11 3.45 11.45 3 12 3 C12.55 3 13 3.45 13 4 Z"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M4 11 L20 11 C20.55 11 21 11.45 21 12 C21 12.55 20.55 13 20 13 L4 13 C3.45 13 3 12.55 3 12 C3 11.45 3.45 11 4 11 Z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5.71 12.29 L9.71 16.29 C10.1 16.68 10.1 17.32 9.71 17.71 C9.32 18.1 8.68 18.1 8.29 17.71 L4.29 13.71 C3.9 13.32 3.9 12.68 4.29 12.29 C4.68 11.9 5.32 11.9 5.71 12.29 Z
+    M8.29 16.29 L18.29 6.29 C18.68 5.9 19.32 5.9 19.71 6.29 C20.1 6.68 20.1 7.32 19.71 7.71 L9.71 17.71 C9.32 18.1 8.68 18.1 8.29 17.71 C7.9 17.32 7.9 16.68 8.29 16.29 Z"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="M5.71 7.79 L12.71 14.79 C13.1 15.18 13.1 15.82 12.71 16.21 C12.32 16.6 11.68 16.6 11.29 16.21 L4.29 9.21 C3.9 8.82 3.9 8.18 4.29 7.79 C4.68 7.4 5.32 7.4 5.71 7.79 Z
+    M11.29 14.79 L18.29 7.79 C18.68 7.4 19.32 7.4 19.71 7.79 C20.1 8.18 20.1 8.82 19.71 9.21 L12.71 16.21 C12.32 16.6 11.68 16.6 11.29 16.21 C10.9 15.82 10.9 15.18 11.29 14.79 Z"/></symbol>
+    <symbol id="i-chevron-up" viewBox="0 0 24 24"><path d="M5.71 16.21 L5.71 16.21 C5.32 16.6 4.68 16.6 4.29 16.21 C3.9 15.82 3.9 15.18 4.29 14.79 L11.29 7.79 C11.68 7.4 12.32 7.4 12.71 7.79 C13.1 8.18 13.1 8.82 12.71 9.21 Z
+    M11.29 9.21 C10.9 8.82 10.9 8.18 11.29 7.79 C11.68 7.4 12.32 7.4 12.71 7.79 L19.71 14.79 C20.1 15.18 20.1 15.82 19.71 16.21 C19.32 16.6 18.68 16.6 18.29 16.21 Z"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M7.79 18.29 L14.79 11.29 C15.18 10.9 15.82 10.9 16.21 11.29 C16.6 11.68 16.6 12.32 16.21 12.71 L9.21 19.71 C8.82 20.1 8.18 20.1 7.79 19.71 C7.4 19.32 7.4 18.68 7.79 18.29 Z
+    M14.79 12.71 L7.79 5.71 C7.4 5.32 7.4 4.68 7.79 4.29 C8.18 3.9 8.82 3.9 9.21 4.29 L16.21 11.29 C16.6 11.68 16.6 12.32 16.21 12.71 C15.82 13.1 15.18 13.1 14.79 12.71 Z"/></symbol>
+    <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M16.21 5.71 L9.21 12.71 C8.82 13.1 8.18 13.1 7.79 12.71 C7.4 12.32 7.4 11.68 7.79 11.29 L14.79 4.29 C15.18 3.9 15.82 3.9 16.21 4.29 C16.6 4.68 16.6 5.32 16.21 5.71 Z
+    M9.21 11.29 L16.21 18.29 C16.6 18.68 16.6 19.32 16.21 19.71 C15.82 20.1 15.18 20.1 14.79 19.71 L7.79 12.71 C7.4 12.32 7.4 11.68 7.79 11.29 C8.18 10.9 8.82 10.9 9.21 11.29 Z"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M4 11 L19 11 C19.55 11 20 11.45 20 12 C20 12.55 19.55 13 19 13 L4 13 C3.45 13 3 12.55 3 12 C3 11.45 3.45 11 4 11 Z
+    M13.71 5.29 L19.71 11.29 C20.1 11.68 20.1 12.32 19.71 12.71 C19.32 13.1 18.68 13.1 18.29 12.71 L12.29 6.71 C11.9 6.32 11.9 5.68 12.29 5.29 C12.68 4.9 13.32 4.9 13.71 5.29 Z
+    M19.71 12.71 L13.71 18.71 C13.32 19.1 12.68 19.1 12.29 18.71 C11.9 18.32 11.9 17.68 12.29 17.29 L18.29 11.29 C18.68 10.9 19.32 10.9 19.71 11.29 C20.1 11.68 20.1 12.32 19.71 12.71 Z"/></symbol>
+    <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M20 13 L5 13 C4.45 13 4 12.55 4 12 C4 11.45 4.45 11 5 11 L20 11 C20.55 11 21 11.45 21 12 C21 12.55 20.55 13 20 13 Z
+    M10.29 18.71 L4.29 12.71 C3.9 12.32 3.9 11.68 4.29 11.29 C4.68 10.9 5.32 10.9 5.71 11.29 L11.71 17.29 C12.1 17.68 12.1 18.32 11.71 18.71 C11.32 19.1 10.68 19.1 10.29 18.71 Z
+    M4.29 11.29 L10.29 5.29 C10.68 4.9 11.32 4.9 11.71 5.29 C12.1 5.68 12.1 6.32 11.71 6.71 L5.71 12.71 C5.32 13.1 4.68 13.1 4.29 12.71 C3.9 12.32 3.9 11.68 4.29 11.29 Z"/></symbol>
+    <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M11 20 L11 5 C11 4.45 11.45 4 12 4 C12.55 4 13 4.45 13 5 L13 20 C13 20.55 12.55 21 12 21 C11.45 21 11 20.55 11 20 Z
+    M5.29 10.29 L11.29 4.29 C11.68 3.9 12.32 3.9 12.71 4.29 C13.1 4.68 13.1 5.32 12.71 5.71 L6.71 11.71 C6.32 12.1 5.68 12.1 5.29 11.71 C4.9 11.32 4.9 10.68 5.29 10.29 Z
+    M12.71 4.29 L18.71 10.29 C19.1 10.68 19.1 11.32 18.71 11.71 C18.32 12.1 17.68 12.1 17.29 11.71 L11.29 5.71 C10.9 5.32 10.9 4.68 11.29 4.29 C11.68 3.9 12.32 3.9 12.71 4.29 Z"/></symbol>
+    <symbol id="i-arrow-down" viewBox="0 0 24 24"><path d="M13 4 L13 19 C13 19.55 12.55 20 12 20 C11.45 20 11 19.55 11 19 L11 4 C11 3.45 11.45 3 12 3 C12.55 3 13 3.45 13 4 Z
+    M18.71 13.71 L12.71 19.71 C12.32 20.1 11.68 20.1 11.29 19.71 C10.9 19.32 10.9 18.68 11.29 18.29 L17.29 12.29 C17.68 11.9 18.32 11.9 18.71 12.29 C19.1 12.68 19.1 13.32 18.71 13.71 Z
+    M11.29 19.71 L5.29 13.71 C4.9 13.32 4.9 12.68 5.29 12.29 C5.68 11.9 6.32 11.9 6.71 12.29 L12.71 18.29 C13.1 18.68 13.1 19.32 12.71 19.71 C12.32 20.1 11.68 20.1 11.29 19.71 Z"/></symbol>
+    <symbol id="i-more-horizontal" viewBox="0 0 24 24"><path d="M6 10.25 C6.97 10.25 7.75 11.03 7.75 12 C7.75 12.97 6.97 13.75 6 13.75 C5.03 13.75 4.25 12.97 4.25 12 C4.25 11.03 5.03 10.25 6 10.25 Z
+    M12 10.25 C12.97 10.25 13.75 11.03 13.75 12 C13.75 12.97 12.97 13.75 12 13.75 C11.03 13.75 10.25 12.97 10.25 12 C10.25 11.03 11.03 10.25 12 10.25 Z
+    M18 10.25 C18.97 10.25 19.75 11.03 19.75 12 C19.75 12.97 18.97 13.75 18 13.75 C17.03 13.75 16.25 12.97 16.25 12 C16.25 11.03 17.03 10.25 18 10.25 Z"/></symbol>
+    <symbol id="i-more-vertical" viewBox="0 0 24 24"><path d="M12 4.25 C12.97 4.25 13.75 5.03 13.75 6 C13.75 6.97 12.97 7.75 12 7.75 C11.03 7.75 10.25 6.97 10.25 6 C10.25 5.03 11.03 4.25 12 4.25 Z
+    M12 10.25 C12.97 10.25 13.75 11.03 13.75 12 C13.75 12.97 12.97 13.75 12 13.75 C11.03 13.75 10.25 12.97 10.25 12 C10.25 11.03 11.03 10.25 12 10.25 Z
+    M12 16.25 C12.97 16.25 13.75 17.03 13.75 18 C13.75 18.97 12.97 19.75 12 19.75 C11.03 19.75 10.25 18.97 10.25 18 C10.25 17.03 11.03 16.25 12 16.25 Z"/></symbol>
+    <symbol id="i-external-link" viewBox="0 0 24 24"><path d="M6 8 L13 8 C14.66 8 16 9.34 16 11 L16 17 C16 18.66 14.66 20 13 20 L6 20 C4.34 20 3 18.66 3 17 L3 11 C3 9.34 4.34 8 6 8 Z
+    M6 10 C5.45 10 5 10.45 5 11 L5 17 C5 17.55 5.45 18 6 18 L13 18 C13.55 18 14 17.55 14 17 L14 11 C14 10.45 13.55 10 13 10 Z
+    M15.04 7.54 L20.29 2.29 C20.68 1.9 21.32 1.9 21.71 2.29 C22.1 2.68 22.1 3.32 21.71 3.71 L16.46 8.96 C16.07 9.35 15.43 9.35 15.04 8.96 C14.65 8.57 14.65 7.93 15.04 7.54 Z
+    M21 4 L16 4 C15.45 4 15 3.55 15 3 C15 2.45 15.45 2 16 2 L21 2 C21.55 2 22 2.45 22 3 C22 3.55 21.55 4 21 4 Z
+    M22 3 L22 8 C22 8.55 21.55 9 21 9 C20.45 9 20 8.55 20 8 L20 3 C20 2.45 20.45 2 21 2 C21.55 2 22 2.45 22 3 Z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><path d="M10 4.5 C13.04 4.5 15.5 6.96 15.5 10 C15.5 13.04 13.04 15.5 10 15.5 C6.96 15.5 4.5 13.04 4.5 10 C4.5 6.96 6.96 4.5 10 4.5 Z
+    M10 6.5 C8.07 6.5 6.5 8.07 6.5 10 C6.5 11.93 8.07 13.5 10 13.5 C11.93 13.5 13.5 11.93 13.5 10 C13.5 8.07 11.93 6.5 10 6.5 Z
+    M14.21 12.79 L19.71 18.29 C20.1 18.68 20.1 19.32 19.71 19.71 C19.32 20.1 18.68 20.1 18.29 19.71 L12.79 14.21 C12.4 13.82 12.4 13.18 12.79 12.79 C13.18 12.4 13.82 12.4 14.21 12.79 Z"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M12.71 4.71 L4.71 12.71 C4.32 13.1 3.68 13.1 3.29 12.71 C2.9 12.32 2.9 11.68 3.29 11.29 L11.29 3.29 C11.68 2.9 12.32 2.9 12.71 3.29 C13.1 3.68 13.1 4.32 12.71 4.71 Z
+    M12.71 3.29 L20.71 11.29 C21.1 11.68 21.1 12.32 20.71 12.71 C20.32 13.1 19.68 13.1 19.29 12.71 L11.29 4.71 C10.9 4.32 10.9 3.68 11.29 3.29 C11.68 2.9 12.32 2.9 12.71 3.29 Z
+    M7 11 L17 11 C18.66 11 20 12.34 20 14 L20 18 C20 19.66 18.66 21 17 21 L7 21 C5.34 21 4 19.66 4 18 L4 14 C4 12.34 5.34 11 7 11 Z
+    M7 13 C6.45 13 6 13.45 6 14 L6 18 C6 18.55 6.45 19 7 19 L17 19 C17.55 19 18 18.55 18 18 L18 14 C18 13.45 17.55 13 17 13 Z"/></symbol>
+    <symbol id="i-settings" viewBox="0 0 24 24"><path d="M11.68 2.78 C11.86 2.62 12.14 2.62 12.32 2.78 L14.91 4.98 L18.29 5.25 C18.54 5.27 18.73 5.46 18.75 5.71 L19.02 9.09 L21.22 11.68 C21.38 11.86 21.38 12.14 21.22 12.32 L19.02 14.91 L18.75 18.29 C18.73 18.54 18.54 18.73 18.29 18.75 L14.91 19.02 L12.32 21.22 C12.14 21.38 11.86 21.38 11.68 21.22 L9.09 19.02 L5.71 18.75 C5.46 18.73 5.27 18.54 5.25 18.29 L4.98 14.91 L2.78 12.32 C2.62 12.14 2.62 11.86 2.78 11.68 L4.98 9.09 L5.25 5.71 C5.27 5.46 5.46 5.27 5.71 5.25 L9.09 4.98 Z
+    M12.32 5.4 C12.14 5.24 11.86 5.24 11.68 5.4 L9.9 6.92 L7.57 7.11 C7.32 7.13 7.13 7.32 7.11 7.57 L6.92 9.9 L5.4 11.68 C5.24 11.86 5.24 12.14 5.4 12.32 L6.92 14.1 L7.11 16.43 C7.13 16.68 7.32 16.87 7.57 16.89 L9.9 17.08 L11.68 18.6 C11.86 18.76 12.14 18.76 12.32 18.6 L14.1 17.08 L16.43 16.89 C16.68 16.87 16.87 16.68 16.89 16.43 L17.08 14.1 L18.6 12.32 C18.76 12.14 18.76 11.86 18.6 11.68 L17.08 9.9 L16.89 7.57 C16.87 7.32 16.68 7.13 16.43 7.11 L14.1 6.92 Z"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M13 20 C13 20.55 12.55 21 12 21 C11.45 21 11 20.55 11 20 L11 9 C11 8.45 11.45 8 12 8 C12.55 8 13 8.45 13 9 Z
+    M7.71 14.71 L7.71 14.71 C7.32 15.1 6.68 15.1 6.29 14.71 C5.9 14.32 5.9 13.68 6.29 13.29 L11.29 8.29 C11.68 7.9 12.32 7.9 12.71 8.29 C13.1 8.68 13.1 9.32 12.71 9.71 Z
+    M11.29 9.71 C10.9 9.32 10.9 8.68 11.29 8.29 C11.68 7.9 12.32 7.9 12.71 8.29 L17.71 13.29 C18.1 13.68 18.1 14.32 17.71 14.71 C17.32 15.1 16.68 15.1 16.29 14.71 Z
+    M6 5 C5.45 5 5 4.55 5 4 C5 3.45 5.45 3 6 3 L18 3 C18.55 3 19 3.45 19 4 C19 4.55 18.55 5 18 5 Z"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M6 10.5 C6.83 10.5 7.5 11.17 7.5 12 C7.5 12.83 6.83 13.5 6 13.5 C5.17 13.5 4.5 12.83 4.5 12 C4.5 11.17 5.17 10.5 6 10.5 Z
+    M18 4.5 C18.83 4.5 19.5 5.17 19.5 6 C19.5 6.83 18.83 7.5 18 7.5 C17.17 7.5 16.5 6.83 16.5 6 C16.5 5.17 17.17 4.5 18 4.5 Z
+    M18 16.5 C18.83 16.5 19.5 17.17 19.5 18 C19.5 18.83 18.83 19.5 18 19.5 C17.17 19.5 16.5 18.83 16.5 18 C16.5 17.17 17.17 16.5 18 16.5 Z
+    M5.55 11.11 L17.55 5.11 C18.05 4.86 18.65 5.06 18.89 5.55 C19.14 6.05 18.94 6.65 18.45 6.89 L6.45 12.89 C5.95 13.14 5.35 12.94 5.11 12.45 C4.86 11.95 5.06 11.35 5.55 11.11 Z
+    M6.45 11.11 L18.45 17.11 C18.94 17.35 19.14 17.95 18.89 18.45 C18.65 18.94 18.05 19.14 17.55 18.89 L5.55 12.89 C5.06 12.65 4.86 12.05 5.11 11.55 C5.35 11.06 5.95 10.86 6.45 11.11 Z"/></symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 5 L20 5 C20.55 5 21 5.45 21 6 C21 6.55 20.55 7 20 7 L4 7 C3.45 7 3 6.55 3 6 C3 5.45 3.45 5 4 5 Z
+    M6.31 6.41 L12.81 15.41 C13.13 15.86 13.03 16.49 12.59 16.81 C12.14 17.13 11.51 17.03 11.19 16.59 L4.69 7.59 C4.37 7.14 4.47 6.51 4.91 6.19 C5.36 5.87 5.99 5.97 6.31 6.41 Z
+    M19.31 7.59 L12.81 16.59 C12.49 17.03 11.86 17.13 11.41 16.81 C10.97 16.49 10.87 15.86 11.19 15.41 L17.69 6.41 C18.01 5.97 18.64 5.87 19.09 6.19 C19.53 6.51 19.63 7.14 19.31 7.59 Z"/></symbol>
+    <symbol id="i-sort" viewBox="0 0 24 24"><path d="M13 4 L13 9 C13 9.55 12.55 10 12 10 C11.45 10 11 9.55 11 9 L11 4 C11 3.45 11.45 3 12 3 C12.55 3 13 3.45 13 4 Z
+    M8.29 6.29 L11.29 3.29 C11.68 2.9 12.32 2.9 12.71 3.29 C13.1 3.68 13.1 4.32 12.71 4.71 L9.71 7.71 C9.32 8.1 8.68 8.1 8.29 7.71 C7.9 7.32 7.9 6.68 8.29 6.29 Z
+    M14.29 7.71 L11.29 4.71 C10.9 4.32 10.9 3.68 11.29 3.29 C11.68 2.9 12.32 2.9 12.71 3.29 L15.71 6.29 C16.1 6.68 16.1 7.32 15.71 7.71 C15.32 8.1 14.68 8.1 14.29 7.71 Z
+    M11 20 L11 15 C11 14.45 11.45 14 12 14 C12.55 14 13 14.45 13 15 L13 20 C13 20.55 12.55 21 12 21 C11.45 21 11 20.55 11 20 Z
+    M9.71 16.29 L12.71 19.29 C13.1 19.68 13.1 20.32 12.71 20.71 C12.32 21.1 11.68 21.1 11.29 20.71 L8.29 17.71 C7.9 17.32 7.9 16.68 8.29 16.29 C8.68 15.9 9.32 15.9 9.71 16.29 Z
+    M15.71 17.71 L12.71 20.71 C12.32 21.1 11.68 21.1 11.29 20.71 C10.9 20.32 10.9 19.68 11.29 19.29 L14.29 16.29 C14.68 15.9 15.32 15.9 15.71 16.29 C16.1 16.68 16.1 17.32 15.71 17.71 Z"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M18.06 15.5 C16.48 18.24 13.25 19.58 10.19 18.76 C7.13 17.94 5 15.17 5 12 C5 8.83 7.13 6.06 10.19 5.24 C13.25 4.42 16.48 5.76 18.06 8.5 C18.34 8.98 18.17 9.59 17.7 9.87 C17.22 10.14 16.61 9.98 16.33 9.5 C15.2 7.54 12.89 6.58 10.71 7.17 C8.52 7.76 7 9.74 7 12 C7 14.26 8.52 16.24 10.71 16.83 C12.89 17.42 15.2 16.46 16.33 14.5 C16.61 14.02 17.22 13.86 17.7 14.13 C18.17 14.41 18.34 15.02 18.06 15.5 Z
+    M18.6 5.41 L18.19 9.11 C18.13 9.66 17.64 10.05 17.09 9.99 C16.54 9.93 16.14 9.44 16.2 8.89 L16.61 5.19 C16.67 4.64 17.16 4.25 17.71 4.31 C18.26 4.37 18.66 4.86 18.6 5.41 Z
+    M14.19 6.59 L17.6 8.08 C18.1 8.31 18.33 8.9 18.11 9.4 C17.89 9.91 17.3 10.14 16.79 9.92 L13.39 8.42 C12.88 8.19 12.65 7.6 12.88 7.1 C13.1 6.59 13.69 6.36 14.19 6.59 Z"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M6.29 10.29 L9.29 7.29 C9.68 6.9 10.32 6.9 10.71 7.29 C11.1 7.68 11.1 8.32 10.71 8.71 L7.71 11.71 C7.32 12.1 6.68 12.1 6.29 11.71 C5.9 11.32 5.9 10.68 6.29 10.29 Z
+    M7.71 10.29 L10.71 13.29 C11.1 13.68 11.1 14.32 10.71 14.71 C10.32 15.1 9.68 15.1 9.29 14.71 L6.29 11.71 C5.9 11.32 5.9 10.68 6.29 10.29 C6.68 9.9 7.32 9.9 7.71 10.29 Z
+    M8 10 L17 10 C17.55 10 18 10.45 18 11 C18 11.55 17.55 12 17 12 L8 12 C7.45 12 7 11.55 7 11 C7 10.45 7.45 10 8 10 Z
+    M17 11 C19.76 11 22 13.24 22 16 C22 16.55 21.55 17 21 17 C20.45 17 20 16.55 20 16 C20 14.34 18.66 13 17 13 C16.45 13 16 12.55 16 12 C16 11.45 16.45 11 17 11 Z"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="M17.71 10.29 C18.1 10.68 18.1 11.32 17.71 11.71 C17.32 12.1 16.68 12.1 16.29 11.71 L13.29 8.71 C12.9 8.32 12.9 7.68 13.29 7.29 C13.68 6.9 14.32 6.9 14.71 7.29 Z
+    M16.29 10.29 C16.68 9.9 17.32 9.9 17.71 10.29 C18.1 10.68 18.1 11.32 17.71 11.71 L14.71 14.71 C14.32 15.1 13.68 15.1 13.29 14.71 C12.9 14.32 12.9 13.68 13.29 13.29 Z
+    M16 10 C16.55 10 17 10.45 17 11 C17 11.55 16.55 12 16 12 L7 12 C6.45 12 6 11.55 6 11 C6 10.45 6.45 10 7 10 Z
+    M7 11 C7.55 11 8 11.45 8 12 C8 12.55 7.55 13 7 13 C5.34 13 4 14.34 4 16 C4 16.55 3.55 17 3 17 C2.45 17 2 16.55 2 16 C2 13.24 4.24 11 7 11 Z"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="M8 14 C4.69 14 2 11.31 2 8 C2 4.69 4.69 2 8 2 C11.31 2 14 4.69 14 8 C14 8.55 13.55 9 13 9 C12.45 9 12 8.55 12 8 C12 5.79 10.21 4 8 4 C5.79 4 4 5.79 4 8 C4 10.21 5.79 12 8 12 C8.55 12 9 12.45 9 13 C9 13.55 8.55 14 8 14 Z
+    M16 10 C19.31 10 22 12.69 22 16 C22 19.31 19.31 22 16 22 C12.69 22 10 19.31 10 16 C10 15.45 10.45 15 11 15 C11.55 15 12 15.45 12 16 C12 18.21 13.79 20 16 20 C18.21 20 20 18.21 20 16 C20 13.79 18.21 12 16 12 C15.45 12 15 11.55 15 11 C15 10.45 15.45 10 16 10 Z"/></symbol>
+    <symbol id="i-pencil" viewBox="0 0 24 24"><path d="M9.79 12.79 L17.79 4.79 C18.18 4.4 18.82 4.4 19.21 4.79 C19.6 5.18 19.6 5.82 19.21 6.21 L11.21 14.21 C10.82 14.6 10.18 14.6 9.79 14.21 C9.4 13.82 9.4 13.18 9.79 12.79 Z
+    M18.15 3.73 L20.27 5.85 C20.66 6.24 20.66 6.88 20.27 7.27 C19.88 7.66 19.24 7.66 18.85 7.27 L16.73 5.15 C16.34 4.76 16.34 4.12 16.73 3.73 C17.12 3.34 17.76 3.34 18.15 3.73 Z
+    M9.27 13.02 C9.32 12.9 9.43 12.82 9.56 12.8 C9.69 12.78 9.82 12.82 9.91 12.91 L11.09 14.09 C11.18 14.18 11.22 14.31 11.2 14.44 C11.18 14.57 11.1 14.68 10.98 14.73 L8.7 15.83 C8.55 15.91 8.37 15.88 8.24 15.76 C8.12 15.63 8.09 15.45 8.17 15.3 Z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M6 8 L12 8 C13.66 8 15 9.34 15 11 L15 18 C15 19.66 13.66 21 12 21 L6 21 C4.34 21 3 19.66 3 18 L3 11 C3 9.34 4.34 8 6 8 Z
+    M6 10 C5.45 10 5 10.45 5 11 L5 18 C5 18.55 5.45 19 6 19 L12 19 C12.55 19 13 18.55 13 18 L13 11 C13 10.45 12.55 10 12 10 Z
+    M8 4 L19 4 C19.55 4 20 4.45 20 5 C20 5.55 19.55 6 19 6 L8 6 C7.45 6 7 5.55 7 5 C7 4.45 7.45 4 8 4 Z
+    M20 5 L20 16 C20 16.55 19.55 17 19 17 C18.45 17 18 16.55 18 16 L18 5 C18 4.45 18.45 4 19 4 C19.55 4 20 4.45 20 5 Z"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M3.2 11.4 C5.28 8.63 8.54 7 12 7 C15.46 7 18.72 8.63 20.8 11.4 C21.13 11.84 21.04 12.47 20.6 12.8 C20.16 13.13 19.53 13.04 19.2 12.6 C17.5 10.33 14.83 9 12 9 C9.17 9 6.5 10.33 4.8 12.6 C4.47 13.04 3.84 13.13 3.4 12.8 C2.96 12.47 2.87 11.84 3.2 11.4 Z
+    M20.8 12.6 C18.72 15.37 15.46 17 12 17 C8.54 17 5.28 15.37 3.2 12.6 C2.87 12.16 2.96 11.53 3.4 11.2 C3.84 10.87 4.47 10.96 4.8 11.4 C6.5 13.67 9.17 15 12 15 C14.83 15 17.5 13.67 19.2 11.4 C19.53 10.96 20.16 10.87 20.6 11.2 C21.04 11.53 21.13 12.16 20.8 12.6 Z
+    M12 10.1 C13.05 10.1 13.9 10.95 13.9 12 C13.9 13.05 13.05 13.9 12 13.9 C10.95 13.9 10.1 13.05 10.1 12 C10.1 10.95 10.95 10.1 12 10.1 Z"/></symbol>
+    <symbol id="i-eye-off" viewBox="0 0 24 24"><path d="M3.2 11.4 C5.28 8.63 8.54 7 12 7 C15.46 7 18.72 8.63 20.8 11.4 C21.13 11.84 21.04 12.47 20.6 12.8 C20.16 13.13 19.53 13.04 19.2 12.6 C17.5 10.33 14.83 9 12 9 C9.17 9 6.5 10.33 4.8 12.6 C4.47 13.04 3.84 13.13 3.4 12.8 C2.96 12.47 2.87 11.84 3.2 11.4 Z
+    M20.8 12.6 C18.72 15.37 15.46 17 12 17 C8.54 17 5.28 15.37 3.2 12.6 C2.87 12.16 2.96 11.53 3.4 11.2 C3.84 10.87 4.47 10.96 4.8 11.4 C6.5 13.67 9.17 15 12 15 C14.83 15 17.5 13.67 19.2 11.4 C19.53 10.96 20.16 10.87 20.6 11.2 C21.04 11.53 21.13 12.16 20.8 12.6 Z
+    M12 10.1 C13.05 10.1 13.9 10.95 13.9 12 C13.9 13.05 13.05 13.9 12 13.9 C10.95 13.9 10.1 13.05 10.1 12 C10.1 10.95 10.95 10.1 12 10.1 Z
+    M4.29 18.29 L18.29 4.29 C18.68 3.9 19.32 3.9 19.71 4.29 C20.1 4.68 20.1 5.32 19.71 5.71 L5.71 19.71 C5.32 20.1 4.68 20.1 4.29 19.71 C3.9 19.32 3.9 18.68 4.29 18.29 Z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><path d="M8 9.5 L16 9.5 C17.66 9.5 19 10.84 19 12.5 L19 15.5 C19 17.16 17.66 18.5 16 18.5 L8 18.5 C6.34 18.5 5 17.16 5 15.5 L5 12.5 C5 10.84 6.34 9.5 8 9.5 Z
+    M8 11.5 C7.45 11.5 7 11.95 7 12.5 L7 15.5 C7 16.05 7.45 16.5 8 16.5 L16 16.5 C16.55 16.5 17 16.05 17 15.5 L17 12.5 C17 11.95 16.55 11.5 16 11.5 Z
+    M7 10.5 C7 7.74 9.24 5.5 12 5.5 C14.76 5.5 17 7.74 17 10.5 C17 11.05 16.55 11.5 16 11.5 C15.45 11.5 15 11.05 15 10.5 C15 8.84 13.66 7.5 12 7.5 C10.34 7.5 9 8.84 9 10.5 C9 11.05 8.55 11.5 8 11.5 C7.45 11.5 7 11.05 7 10.5 Z"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24"><path d="M8 9.5 L16 9.5 C17.66 9.5 19 10.84 19 12.5 L19 15.5 C19 17.16 17.66 18.5 16 18.5 L8 18.5 C6.34 18.5 5 17.16 5 15.5 L5 12.5 C5 10.84 6.34 9.5 8 9.5 Z
+    M8 11.5 C7.45 11.5 7 11.95 7 12.5 L7 15.5 C7 16.05 7.45 16.5 8 16.5 L16 16.5 C16.55 16.5 17 16.05 17 15.5 L17 12.5 C17 11.95 16.55 11.5 16 11.5 Z
+    M7.15 11.03 C5.69 8.69 6.4 5.6 8.74 4.14 C11.08 2.68 14.17 3.39 15.63 5.73 C15.93 6.2 15.78 6.82 15.31 7.11 C14.85 7.4 14.23 7.26 13.94 6.79 C13.06 5.39 11.21 4.96 9.8 5.84 C8.4 6.71 7.97 8.56 8.85 9.97 C9.14 10.44 9 11.06 8.53 11.35 C8.06 11.64 7.44 11.5 7.15 11.03 Z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M8.5 6.5 C8.5 4.57 10.07 3 12 3 C13.93 3 15.5 4.57 15.5 6.5 C15.5 7.05 15.05 7.5 14.5 7.5 C13.95 7.5 13.5 7.05 13.5 6.5 C13.5 5.67 12.83 5 12 5 C11.17 5 10.5 5.67 10.5 6.5 C10.5 7.05 10.05 7.5 9.5 7.5 C8.95 7.5 8.5 7.05 8.5 6.5 Z
+    M4 6 L20 6 C20.55 6 21 6.45 21 7 C21 7.55 20.55 8 20 8 L4 8 C3.45 8 3 7.55 3 7 C3 6.45 3.45 6 4 6 Z
+    M8.5 7.5 L15.5 7.5 C17.16 7.5 18.5 8.84 18.5 10.5 L18.5 17 C18.5 18.66 17.16 20 15.5 20 L8.5 20 C6.84 20 5.5 18.66 5.5 17 L5.5 10.5 C5.5 8.84 6.84 7.5 8.5 7.5 Z
+    M8.5 9.5 C7.95 9.5 7.5 9.95 7.5 10.5 L7.5 17 C7.5 17.55 7.95 18 8.5 18 L15.5 18 C16.05 18 16.5 17.55 16.5 17 L16.5 10.5 C16.5 9.95 16.05 9.5 15.5 9.5 Z"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M13 4 L13 15 C13 15.55 12.55 16 12 16 C11.45 16 11 15.55 11 15 L11 4 C11 3.45 11.45 3 12 3 C12.55 3 13 3.45 13 4 Z
+    M7.71 9.29 L12.71 14.29 C13.1 14.68 13.1 15.32 12.71 15.71 C12.32 16.1 11.68 16.1 11.29 15.71 L6.29 10.71 C5.9 10.32 5.9 9.68 6.29 9.29 C6.68 8.9 7.32 8.9 7.71 9.29 Z
+    M11.29 14.29 L16.29 9.29 C16.68 8.9 17.32 8.9 17.71 9.29 C18.1 9.68 18.1 10.32 17.71 10.71 L12.71 15.71 C12.32 16.1 11.68 16.1 11.29 15.71 C10.9 15.32 10.9 14.68 11.29 14.29 Z
+    M6 19 L18 19 C18.55 19 19 19.45 19 20 C19 20.55 18.55 21 18 21 L6 21 C5.45 21 5 20.55 5 20 C5 19.45 5.45 19 6 19 Z"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><path d="M12 2.5 C17.25 2.5 21.5 6.75 21.5 12 C21.5 17.25 17.25 21.5 12 21.5 C6.75 21.5 2.5 17.25 2.5 12 C2.5 6.75 6.75 2.5 12 2.5 Z
+    M12 4.5 C7.86 4.5 4.5 7.86 4.5 12 C4.5 16.14 7.86 19.5 12 19.5 C16.14 19.5 19.5 16.14 19.5 12 C19.5 7.86 16.14 4.5 12 4.5 Z
+    M12 6.5 C12.55 6.5 13 6.95 13 7.5 C13 8.05 12.55 8.5 12 8.5 C11.45 8.5 11 8.05 11 7.5 C11 6.95 11.45 6.5 12 6.5 Z
+    M13 11.5 L13 16.5 C13 17.05 12.55 17.5 12 17.5 C11.45 17.5 11 17.05 11 16.5 L11 11.5 C11 10.95 11.45 10.5 12 10.5 C12.55 10.5 13 10.95 13 11.5 Z"/></symbol>
+    <symbol id="i-alert-triangle" viewBox="0 0 24 24"><path d="M3 20 L21 20 C21.55 20 22 20.45 22 21 C22 21.55 21.55 22 21 22 L3 22 C2.45 22 2 21.55 2 21 C2 20.45 2.45 20 3 20 Z
+    M2.12 20.53 L11.12 3.53 C11.37 3.04 11.98 2.86 12.47 3.12 C12.96 3.37 13.14 3.98 12.88 4.47 L3.88 21.47 C3.63 21.96 3.02 22.14 2.53 21.88 C2.04 21.63 1.86 21.02 2.12 20.53 Z
+    M20.12 21.47 L11.12 4.47 C10.86 3.98 11.04 3.37 11.53 3.12 C12.02 2.86 12.63 3.04 12.88 3.53 L21.88 20.53 C22.14 21.02 21.96 21.63 21.47 21.88 C20.98 22.14 20.37 21.96 20.12 21.47 Z
+    M13 11.5 L13 14 C13 14.55 12.55 15 12 15 C11.45 15 11 14.55 11 14 L11 11.5 C11 10.95 11.45 10.5 12 10.5 C12.55 10.5 13 10.95 13 11.5 Z
+    M12 16.5 C12.55 16.5 13 16.95 13 17.5 C13 18.05 12.55 18.5 12 18.5 C11.45 18.5 11 18.05 11 17.5 C11 16.95 11.45 16.5 12 16.5 Z"/></symbol>
+    <symbol id="i-alert-circle" viewBox="0 0 24 24"><path d="M12 2.5 C17.25 2.5 21.5 6.75 21.5 12 C21.5 17.25 17.25 21.5 12 21.5 C6.75 21.5 2.5 17.25 2.5 12 C2.5 6.75 6.75 2.5 12 2.5 Z
+    M12 4.5 C7.86 4.5 4.5 7.86 4.5 12 C4.5 16.14 7.86 19.5 12 19.5 C16.14 19.5 19.5 16.14 19.5 12 C19.5 7.86 16.14 4.5 12 4.5 Z
+    M12 14.5 C12.55 14.5 13 14.95 13 15.5 C13 16.05 12.55 16.5 12 16.5 C11.45 16.5 11 16.05 11 15.5 C11 14.95 11.45 14.5 12 14.5 Z
+    M13 7.5 L13 11.5 C13 12.05 12.55 12.5 12 12.5 C11.45 12.5 11 12.05 11 11.5 L11 7.5 C11 6.95 11.45 6.5 12 6.5 C12.55 6.5 13 6.95 13 7.5 Z"/></symbol>
+    <symbol id="i-check-circle" viewBox="0 0 24 24"><path d="M12 2.5 C17.25 2.5 21.5 6.75 21.5 12 C21.5 17.25 17.25 21.5 12 21.5 C6.75 21.5 2.5 17.25 2.5 12 C2.5 6.75 6.75 2.5 12 2.5 Z
+    M12 4.5 C7.86 4.5 4.5 7.86 4.5 12 C4.5 16.14 7.86 19.5 12 19.5 C16.14 19.5 19.5 16.14 19.5 12 C19.5 7.86 16.14 4.5 12 4.5 Z
+    M9.21 11.79 L11.21 13.79 C11.6 14.18 11.6 14.82 11.21 15.21 C10.82 15.6 10.18 15.6 9.79 15.21 L7.79 13.21 C7.4 12.82 7.4 12.18 7.79 11.79 C8.18 11.4 8.82 11.4 9.21 11.79 Z
+    M9.83 13.76 L14.83 9.26 C15.24 8.89 15.87 8.92 16.24 9.33 C16.61 9.74 16.58 10.37 16.17 10.74 L11.17 15.24 C10.76 15.61 10.13 15.58 9.76 15.17 C9.39 14.76 9.42 14.13 9.83 13.76 Z"/></symbol>
+    <symbol id="i-x-circle" viewBox="0 0 24 24"><path d="M12 2.5 C17.25 2.5 21.5 6.75 21.5 12 C21.5 17.25 17.25 21.5 12 21.5 C6.75 21.5 2.5 17.25 2.5 12 C2.5 6.75 6.75 2.5 12 2.5 Z
+    M12 4.5 C7.86 4.5 4.5 7.86 4.5 12 C4.5 16.14 7.86 19.5 12 19.5 C16.14 19.5 19.5 16.14 19.5 12 C19.5 7.86 16.14 4.5 12 4.5 Z
+    M9.71 8.29 L15.71 14.29 C16.1 14.68 16.1 15.32 15.71 15.71 C15.32 16.1 14.68 16.1 14.29 15.71 L8.29 9.71 C7.9 9.32 7.9 8.68 8.29 8.29 C8.68 7.9 9.32 7.9 9.71 8.29 Z
+    M15.71 9.71 L9.71 15.71 C9.32 16.1 8.68 16.1 8.29 15.71 C7.9 15.32 7.9 14.68 8.29 14.29 L14.29 8.29 C14.68 7.9 15.32 7.9 15.71 8.29 C16.1 8.68 16.1 9.32 15.71 9.71 Z"/></symbol>
+    <symbol id="i-help-circle" viewBox="0 0 24 24"><path d="M12 2.5 C17.25 2.5 21.5 6.75 21.5 12 C21.5 17.25 17.25 21.5 12 21.5 C6.75 21.5 2.5 17.25 2.5 12 C2.5 6.75 6.75 2.5 12 2.5 Z
+    M12 4.5 C7.86 4.5 4.5 7.86 4.5 12 C4.5 16.14 7.86 19.5 12 19.5 C16.14 19.5 19.5 16.14 19.5 12 C19.5 7.86 16.14 4.5 12 4.5 Z
+    M8.5 10 C8.5 8.07 10.07 6.5 12 6.5 C13.93 6.5 15.5 8.07 15.5 10 C15.5 10.55 15.05 11 14.5 11 C13.95 11 13.5 10.55 13.5 10 C13.5 9.17 12.83 8.5 12 8.5 C11.17 8.5 10.5 9.17 10.5 10 C10.5 10.55 10.05 11 9.5 11 C8.95 11 8.5 10.55 8.5 10 Z
+    M15.28 10.62 L13.28 13.12 C12.94 13.56 12.31 13.63 11.88 13.28 C11.44 12.94 11.37 12.31 11.72 11.88 L13.72 9.38 C14.06 8.94 14.69 8.87 15.12 9.22 C15.56 9.56 15.63 10.19 15.28 10.62 Z
+    M12 15.5 C12.55 15.5 13 15.95 13 16.5 C13 17.05 12.55 17.5 12 17.5 C11.45 17.5 11 17.05 11 16.5 C11 15.95 11.45 15.5 12 15.5 Z"/></symbol>
+    <symbol id="i-plus-circle" viewBox="0 0 24 24"><path d="M12 2.5 C17.25 2.5 21.5 6.75 21.5 12 C21.5 17.25 17.25 21.5 12 21.5 C6.75 21.5 2.5 17.25 2.5 12 C2.5 6.75 6.75 2.5 12 2.5 Z
+    M12 4.5 C7.86 4.5 4.5 7.86 4.5 12 C4.5 16.14 7.86 19.5 12 19.5 C16.14 19.5 19.5 16.14 19.5 12 C19.5 7.86 16.14 4.5 12 4.5 Z
+    M7.5 11 L16.5 11 C17.05 11 17.5 11.45 17.5 12 C17.5 12.55 17.05 13 16.5 13 L7.5 13 C6.95 13 6.5 12.55 6.5 12 C6.5 11.45 6.95 11 7.5 11 Z
+    M13 7.5 L13 16.5 C13 17.05 12.55 17.5 12 17.5 C11.45 17.5 11 17.05 11 16.5 L11 7.5 C11 6.95 11.45 6.5 12 6.5 C12.55 6.5 13 6.95 13 7.5 Z"/></symbol>
+    <symbol id="i-minus-circle" viewBox="0 0 24 24"><path d="M12 2.5 C17.25 2.5 21.5 6.75 21.5 12 C21.5 17.25 17.25 21.5 12 21.5 C6.75 21.5 2.5 17.25 2.5 12 C2.5 6.75 6.75 2.5 12 2.5 Z
+    M12 4.5 C7.86 4.5 4.5 7.86 4.5 12 C4.5 16.14 7.86 19.5 12 19.5 C16.14 19.5 19.5 16.14 19.5 12 C19.5 7.86 16.14 4.5 12 4.5 Z
+    M7.5 11 L16.5 11 C17.05 11 17.5 11.45 17.5 12 C17.5 12.55 17.05 13 16.5 13 L7.5 13 C6.95 13 6.5 12.55 6.5 12 C6.5 11.45 6.95 11 7.5 11 Z"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 8.83 C7 7.94 7.48 7.11 8.25 6.66 C9.02 6.22 9.98 6.22 10.75 6.66 L16.25 9.83 C17.02 10.28 17.5 11.11 17.5 12 C17.5 12.89 17.02 13.72 16.25 14.17 L10.75 17.34 C9.98 17.78 9.02 17.78 8.25 17.34 C7.48 16.89 7 16.06 7 15.17 Z"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M10 6 L10 18 C10 18.55 9.55 19 9 19 C8.45 19 8 18.55 8 18 L8 6 C8 5.45 8.45 5 9 5 C9.55 5 10 5.45 10 6 Z
+    M16 6 L16 18 C16 18.55 15.55 19 15 19 C14.45 19 14 18.55 14 18 L14 6 C14 5.45 14.45 5 15 5 C15.55 5 16 5.45 16 6 Z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><path d="M8 5 L16 5 C17.66 5 19 6.34 19 8 L19 16 C19 17.66 17.66 19 16 19 L8 19 C6.34 19 5 17.66 5 16 L5 8 C5 6.34 6.34 5 8 5 Z
+    M8 7 C7.45 7 7 7.45 7 8 L7 16 C7 16.55 7.45 17 8 17 L16 17 C16.55 17 17 16.55 17 16 L17 8 C17 7.45 16.55 7 16 7 Z"/></symbol>
+    <symbol id="i-stop-solid" viewBox="0 0 24 24"><path d="M8 5 L16 5 C17.66 5 19 6.34 19 8 L19 16 C19 17.66 17.66 19 16 19 L8 19 C6.34 19 5 17.66 5 16 L5 8 C5 6.34 6.34 5 8 5 Z"/></symbol>
+    <symbol id="i-skip-forward" viewBox="0 0 24 24"><path d="M6 10.07 C6 9.34 6.39 8.68 7.02 8.32 C7.65 7.97 8.43 7.98 9.04 8.36 L12.21 10.29 C12.8 10.66 13.16 11.3 13.16 12 C13.16 12.7 12.8 13.34 12.21 13.71 L9.04 15.64 C8.43 16.02 7.65 16.03 7.02 15.68 C6.39 15.32 6 14.66 6 13.93 Z
+    M19 6 L19 18 C19 18.55 18.55 19 18 19 C17.45 19 17 18.55 17 18 L17 6 C17 5.45 17.45 5 18 5 C18.55 5 19 5.45 19 6 Z"/></symbol>
+    <symbol id="i-skip-back" viewBox="0 0 24 24"><path d="M18 10.07 L18 13.93 C18 14.66 17.61 15.32 16.98 15.68 C16.35 16.03 15.57 16.02 14.96 15.64 L11.79 13.71 C11.2 13.34 10.84 12.7 10.84 12 C10.84 11.3 11.2 10.66 11.79 10.29 L14.96 8.36 C15.57 7.98 16.35 7.97 16.98 8.32 C17.61 8.68 18 9.34 18 10.07 Z
+    M5 6 C5 5.45 5.45 5 6 5 C6.55 5 7 5.45 7 6 L7 18 C7 18.55 6.55 19 6 19 C5.45 19 5 18.55 5 18 Z"/></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M10.7 7.04 C10.94 6.85 11.27 6.81 11.55 6.94 C11.82 7.08 12 7.36 12 7.66 L12 16.34 C12 16.64 11.82 16.92 11.55 17.06 C11.27 17.19 10.94 17.15 10.7 16.96 L7.27 14.22 C7.1 14.08 6.88 14 6.65 14 L4 14 C3.45 14 3 13.55 3 13 L3 11 C3 10.45 3.45 10 4 10 L6.65 10 C6.88 10 7.1 9.92 7.27 9.78 Z
+    M15.5 7.67 C17.05 8.56 18 10.21 18 12 C18 13.79 17.05 15.44 15.5 16.33 C15.02 16.61 14.41 16.44 14.13 15.96 C13.86 15.49 14.02 14.87 14.5 14.6 C15.43 14.06 16 13.07 16 12 C16 10.93 15.43 9.94 14.5 9.4 C14.02 9.13 13.86 8.51 14.13 8.04 C14.41 7.56 15.02 7.39 15.5 7.67 Z
+    M17.5 4.21 C20.28 5.81 22 8.78 22 12 C22 15.22 20.28 18.19 17.5 19.79 C17.02 20.07 16.41 19.91 16.13 19.43 C15.86 18.95 16.02 18.34 16.5 18.06 C18.67 16.81 20 14.5 20 12 C20 9.5 18.67 7.19 16.5 5.94 C16.02 5.66 15.86 5.05 16.13 4.57 C16.41 4.09 17.02 3.93 17.5 4.21 Z"/></symbol>
+    <symbol id="i-volume-off" viewBox="0 0 24 24"><path d="M10.7 7.04 C10.94 6.85 11.27 6.81 11.55 6.94 C11.82 7.08 12 7.36 12 7.66 L12 16.34 C12 16.64 11.82 16.92 11.55 17.06 C11.27 17.19 10.94 17.15 10.7 16.96 L7.27 14.22 C7.1 14.08 6.88 14 6.65 14 L4 14 C3.45 14 3 13.55 3 13 L3 11 C3 10.45 3.45 10 4 10 L6.65 10 C6.88 10 7.1 9.92 7.27 9.78 Z
+    M15.92 4.61 L21.92 18.61 C22.14 19.11 21.9 19.7 21.39 19.92 C20.89 20.14 20.3 19.9 20.08 19.39 L14.08 5.39 C13.86 4.89 14.1 4.3 14.61 4.08 C15.11 3.86 15.7 4.1 15.92 4.61 Z"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><path d="M12 3 C14.21 3 16 4.79 16 7 C16 9.21 14.21 11 12 11 C9.79 11 8 9.21 8 7 C8 4.79 9.79 3 12 3 Z
+    M12 5 C10.9 5 10 5.9 10 7 C10 8.1 10.9 9 12 9 C13.1 9 14 8.1 14 7 C14 5.9 13.1 5 12 5 Z
+    M5 20 C5 16.13 8.13 13 12 13 C15.87 13 19 16.13 19 20 C19 20.55 18.55 21 18 21 C17.45 21 17 20.55 17 20 C17 17.24 14.76 15 12 15 C9.24 15 7 17.24 7 20 C7 20.55 6.55 21 6 21 C5.45 21 5 20.55 5 20 Z"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M5.89 14.22 C4.91 11.52 5.81 8.5 8.12 6.79 C10.42 5.07 13.58 5.07 15.88 6.79 C18.19 8.5 19.09 11.52 18.11 14.22 C17.92 14.74 17.35 15.01 16.83 14.82 C16.31 14.63 16.04 14.06 16.23 13.54 C16.91 11.67 16.28 9.58 14.69 8.39 C13.09 7.2 10.91 7.2 9.31 8.39 C7.72 9.58 7.09 11.67 7.77 13.54 C7.96 14.06 7.69 14.63 7.17 14.82 C6.65 15.01 6.08 14.74 5.89 14.22 Z
+    M6.5 13.5 L17.5 13.5 C18.05 13.5 18.5 13.95 18.5 14.5 C18.5 15.05 18.05 15.5 17.5 15.5 L6.5 15.5 C5.95 15.5 5.5 15.05 5.5 14.5 C5.5 13.95 5.95 13.5 6.5 13.5 Z
+    M12 15 C12.83 15 13.5 15.67 13.5 16.5 C13.5 17.33 12.83 18 12 18 C11.17 18 10.5 17.33 10.5 16.5 C10.5 15.67 11.17 15 12 15 Z"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M14.18 5.79 C14.92 5.26 15.91 5.22 16.67 5.71 L17.65 6.33 C18.48 6.87 18.93 7.82 18.83 8.8 L18.67 10.37 C18.62 10.78 18.46 11.17 18.21 11.5 L12.94 18.2 C12.72 18.49 12.37 18.66 12 18.66 C11.63 18.66 11.28 18.49 11.06 18.2 L5.79 11.5 C5.54 11.17 5.38 10.78 5.33 10.37 L5.17 8.8 C5.07 7.82 5.52 6.87 6.35 6.33 L7.33 5.71 C8.09 5.22 9.08 5.26 9.82 5.79 L12 7.4 Z
+    M12 9.84 L10.97 9.08 C10.63 8.83 10.16 8.81 9.8 9.04 L9.35 9.34 C8.96 9.59 8.74 10.03 8.79 10.5 L8.87 11.23 C8.89 11.43 8.96 11.61 9.08 11.76 L11.56 14.91 C11.66 15.05 11.83 15.13 12 15.13 C12.17 15.13 12.34 15.05 12.44 14.91 L14.92 11.76 C15.04 11.61 15.11 11.43 15.13 11.23 L15.21 10.5 C15.26 10.03 15.04 9.59 14.65 9.34 L14.2 9.04 C13.84 8.81 13.37 8.83 13.03 9.08 Z"/></symbol>
+    <symbol id="i-heart-solid" viewBox="0 0 24 24"><path d="M7.33 5.71 C8.09 5.22 9.08 5.26 9.82 5.79 L12 7.4 L14.18 5.79 C14.92 5.26 15.91 5.22 16.67 5.71 L17.7 6.37 C18.5 6.88 18.94 7.79 18.84 8.74 L18.67 10.37 C18.62 10.78 18.46 11.17 18.21 11.5 L12.94 18.2 C12.72 18.49 12.37 18.66 12 18.66 C11.63 18.66 11.28 18.49 11.06 18.2 L5.79 11.5 C5.54 11.17 5.38 10.78 5.33 10.37 L5.16 8.74 C5.06 7.79 5.5 6.88 6.3 6.37 Z"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M11.37 3.86 C11.48 3.61 11.73 3.45 12 3.45 C12.27 3.45 12.52 3.61 12.63 3.86 L14.7 8.28 L19.55 8.88 C19.82 8.91 20.05 9.1 20.13 9.36 C20.21 9.62 20.14 9.9 19.94 10.09 L16.37 13.42 L17.3 18.22 C17.35 18.48 17.24 18.76 17.02 18.92 C16.8 19.08 16.51 19.09 16.27 18.96 L12 16.6 L7.73 18.96 C7.49 19.09 7.2 19.08 6.98 18.92 C6.76 18.76 6.65 18.48 6.7 18.22 L7.63 13.42 L4.06 10.09 C3.86 9.9 3.79 9.62 3.87 9.36 C3.95 9.1 4.18 8.91 4.45 8.88 L9.3 8.28 Z
+    M10.35 9.73 L7.91 9.89 C7.59 9.91 7.31 10.13 7.21 10.44 C7.1 10.75 7.2 11.09 7.45 11.3 L9.34 12.87 L8.73 15.24 C8.65 15.55 8.77 15.89 9.04 16.08 C9.3 16.27 9.66 16.28 9.93 16.11 L12 14.8 L14.07 16.11 C14.34 16.28 14.7 16.27 14.96 16.08 C15.23 15.89 15.35 15.55 15.27 15.24 L14.66 12.87 L16.55 11.3 C16.8 11.09 16.9 10.75 16.79 10.44 C16.69 10.13 16.41 9.91 16.09 9.89 L13.65 9.73 L12.74 7.46 C12.62 7.16 12.33 6.96 12 6.96 C11.67 6.96 11.38 7.16 11.26 7.46 Z"/></symbol>
+    <symbol id="i-star-solid" viewBox="0 0 24 24"><path d="M11.37 3.86 C11.48 3.61 11.73 3.45 12 3.45 C12.27 3.45 12.52 3.61 12.63 3.86 L14.7 8.28 L19.55 8.88 C19.82 8.91 20.05 9.1 20.13 9.36 C20.21 9.62 20.14 9.9 19.94 10.09 L16.37 13.42 L17.3 18.22 C17.35 18.48 17.24 18.76 17.02 18.92 C16.8 19.08 16.51 19.09 16.27 18.96 L12 16.6 L7.73 18.96 C7.49 19.09 7.2 19.08 6.98 18.92 C6.76 18.76 6.65 18.48 6.7 18.22 L7.63 13.42 L4.06 10.09 C3.86 9.9 3.79 9.62 3.87 9.36 C3.95 9.1 4.18 8.91 4.45 8.88 L9.3 8.28 Z"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><path d="M5 6 L19 6 C20.66 6 22 7.34 22 9 L22 16 C22 17.66 20.66 19 19 19 L5 19 C3.34 19 2 17.66 2 16 L2 9 C2 7.34 3.34 6 5 6 Z
+    M5 8 C4.45 8 4 8.45 4 9 L4 16 C4 16.55 4.45 17 5 17 L19 17 C19.55 17 20 16.55 20 16 L20 9 C20 8.45 19.55 8 19 8 Z
+    M7.51 10.14 L12.51 13.14 C12.99 13.43 13.14 14.04 12.86 14.51 C12.57 14.99 11.96 15.14 11.49 14.86 L6.49 11.86 C6.01 11.57 5.86 10.96 6.14 10.49 C6.43 10.01 7.04 9.86 7.51 10.14 Z
+    M11.49 13.14 L16.49 10.14 C16.96 9.86 17.57 10.01 17.86 10.49 C18.14 10.96 17.99 11.57 17.51 11.86 L12.51 14.86 C12.04 15.14 11.43 14.99 11.14 14.51 C10.86 14.04 11.01 13.43 11.49 13.14 Z"/></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M6 5 L18 5 C19.66 5 21 6.34 21 8 L21 18 C21 19.66 19.66 21 18 21 L6 21 C4.34 21 3 19.66 3 18 L3 8 C3 6.34 4.34 5 6 5 Z
+    M6 7 C5.45 7 5 7.45 5 8 L5 18 C5 18.55 5.45 19 6 19 L18 19 C18.55 19 19 18.55 19 18 L19 8 C19 7.45 18.55 7 18 7 Z
+    M9 3 L9 5.5 C9 6.05 8.55 6.5 8 6.5 C7.45 6.5 7 6.05 7 5.5 L7 3 C7 2.45 7.45 2 8 2 C8.55 2 9 2.45 9 3 Z
+    M17 3 L17 5.5 C17 6.05 16.55 6.5 16 6.5 C15.45 6.5 15 6.05 15 5.5 L15 3 C15 2.45 15.45 2 16 2 C16.55 2 17 2.45 17 3 Z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 2.5 C17.25 2.5 21.5 6.75 21.5 12 C21.5 17.25 17.25 21.5 12 21.5 C6.75 21.5 2.5 17.25 2.5 12 C2.5 6.75 6.75 2.5 12 2.5 Z
+    M12 4.5 C7.86 4.5 4.5 7.86 4.5 12 C4.5 16.14 7.86 19.5 12 19.5 C16.14 19.5 19.5 16.14 19.5 12 C19.5 7.86 16.14 4.5 12 4.5 Z
+    M13 7.5 L13 12 C13 12.55 12.55 13 12 13 C11.45 13 11 12.55 11 12 L11 7.5 C11 6.95 11.45 6.5 12 6.5 C12.55 6.5 13 6.95 13 7.5 Z
+    M12 11 L16 11 C16.55 11 17 11.45 17 12 C17 12.55 16.55 13 16 13 L12 13 C11.45 13 11 12.55 11 12 C11 11.45 11.45 11 12 11 Z"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M5 7 L19 7 C20.66 7 22 8.34 22 10 L22 18 C22 19.66 20.66 21 19 21 L5 21 C3.34 21 2 19.66 2 18 L2 10 C2 8.34 3.34 7 5 7 Z
+    M5 9 C4.45 9 4 9.45 4 10 L4 18 C4 18.55 4.45 19 5 19 L19 19 C19.55 19 20 18.55 20 18 L20 10 C20 9.45 19.55 9 19 9 Z
+    M5 5 L10 5 C10.55 5 11 5.45 11 6 C11 6.55 10.55 7 10 7 L5 7 C4.45 7 4 6.55 4 6 C4 5.45 4.45 5 5 5 Z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 4 C6 3.45 6.45 3 7 3 L14.59 3 C14.85 3 15.11 3.11 15.29 3.29 L19.71 7.71 C19.89 7.89 20 8.15 20 8.41 L20 20 C20 20.55 19.55 21 19 21 L7 21 C6.45 21 6 20.55 6 20 Z
+    M8 5 L8 19 L18 19 L18 8.83 L14.17 5 Z"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><path d="M6 4 L18 4 C19.66 4 21 5.34 21 7 L21 17 C21 18.66 19.66 20 18 20 L6 20 C4.34 20 3 18.66 3 17 L3 7 C3 5.34 4.34 4 6 4 Z
+    M6 6 C5.45 6 5 6.45 5 7 L5 17 C5 17.55 5.45 18 6 18 L18 18 C18.55 18 19 17.55 19 17 L19 7 C19 6.45 18.55 6 18 6 Z
+    M8.5 8.1 C9.27 8.1 9.9 8.73 9.9 9.5 C9.9 10.27 9.27 10.9 8.5 10.9 C7.73 10.9 7.1 10.27 7.1 9.5 C7.1 8.73 7.73 8.1 8.5 8.1 Z
+    M14.88 11.63 C15.1 11.4 15.42 11.32 15.72 11.41 C16.02 11.5 16.25 11.75 16.31 12.06 L16.71 14.06 C16.78 14.42 16.69 14.78 16.46 15.06 C16.24 15.34 15.9 15.5 15.54 15.5 L9.07 15.5 C8.75 15.5 8.47 15.3 8.35 15 C8.24 14.7 8.33 14.36 8.57 14.15 L9.72 13.17 C10.21 12.74 10.87 12.56 11.51 12.67 L13.5 13 Z"/></symbol>
+    <symbol id="i-bookmark" viewBox="0 0 24 24"><path d="M6 4 C6 3.45 6.45 3 7 3 L17 3 C17.55 3 18 3.45 18 4 L18 19.93 C18 20.13 17.89 20.3 17.71 20.39 C17.54 20.47 17.33 20.44 17.18 20.32 L12 16 L6.82 20.32 C6.67 20.44 6.46 20.47 6.29 20.39 C6.11 20.3 6 20.13 6 19.93 Z
+    M9.5 5 C8.67 5 8 5.67 8 6.5 L8 14.39 C8 14.81 8.25 15.2 8.63 15.38 C9.02 15.56 9.47 15.5 9.8 15.23 L12 13.4 L14.2 15.23 C14.53 15.5 14.98 15.56 15.37 15.38 C15.75 15.2 16 14.81 16 14.39 L16 6.5 C16 5.67 15.33 5 14.5 5 Z"/></symbol>
+    <symbol id="i-bookmark-solid" viewBox="0 0 24 24"><path d="M6 4 C6 3.45 6.45 3 7 3 L17 3 C17.55 3 18 3.45 18 4 L18 19.93 C18 20.13 17.89 20.3 17.71 20.39 C17.54 20.47 17.33 20.44 17.18 20.32 L12 16 L6.82 20.32 C6.67 20.44 6.46 20.47 6.29 20.39 C6.11 20.3 6 20.13 6 19.93 Z"/></symbol>
+    <symbol id="i-message" viewBox="0 0 24 24"><path d="M5 3 L19 3 C20.66 3 22 4.34 22 6 L22 16 C22 17.66 20.66 19 19 19 L5 19 C3.34 19 2 17.66 2 16 L2 6 C2 4.34 3.34 3 5 3 Z
+    M5 5 C4.45 5 4 5.45 4 6 L4 16 C4 16.55 4.45 17 5 17 L19 17 C19.55 17 20 16.55 20 16 L20 6 C20 5.45 19.55 5 19 5 Z
+    M7.8 19.6 L6.3 21.6 C5.97 22.04 5.34 22.13 4.9 21.8 C4.46 21.47 4.37 20.84 4.7 20.4 L6.2 18.4 C6.53 17.96 7.16 17.87 7.6 18.2 C8.04 18.53 8.13 19.16 7.8 19.6 Z"/></symbol>
+  </defs>
+</svg>
+</body>
+</html>
