@@ -19,4 +19,12 @@ export const download: IconDefinition = {
     pill([12, 15], [17, 10], { name: "right barb" }),
     pill([6, 20], [18, 20], { name: "tray" }),
   ).contours,
+  waivers: [
+    {
+      rule: "start.canonical",
+      contour: "right barb",
+      reason:
+        "The right barb is drawn from the vertex where it meets the shaft's end cap, like the other joined strokes of this set (ADR-014 D-04).",
+    },
+  ],
 };

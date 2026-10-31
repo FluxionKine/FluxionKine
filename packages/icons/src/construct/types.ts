@@ -42,6 +42,29 @@ export interface ComposedShape {
   readonly contours: readonly ContourSpec[];
 }
 
+/**
+ * A justified exception to one advisory rule (ADR-014 §9).
+ *
+ * Waivers exist to keep the validator's warnings meaningful: a deviation that
+ * the geometry cannot avoid — a capsule that starts at its cap tangent point, a
+ * pupil that cannot clear two units in a six-unit opening — is recorded once,
+ * with its reason, and reported as `info` instead of `warning`.
+ *
+ * Only the advisory rules of ADR-014 §8 (the ones that are warnings and never
+ * errors) may be waived; a waiver on anything else is itself an error.
+ */
+export interface Waiver {
+  /** Rule id from `WAIVABLE_RULES`, e.g. `"start.canonical"`. */
+  readonly rule: string;
+  /**
+   * Only waive findings about this contour, by its `ContourSpec.name`. Without
+   * it the waiver covers every finding of that rule on the icon.
+   */
+  readonly contour?: string;
+  /** Why the deviation is intended. Required, and must not be blank. */
+  readonly reason: string;
+}
+
 /** A named icon: a composed shape plus the manifest metadata. */
 export interface IconDefinition extends ComposedShape {
   /** kebab-case file stem and manifest `id`. */
@@ -50,4 +73,6 @@ export interface IconDefinition extends ComposedShape {
   readonly family: string;
   /** One sentence: what the mark depicts and how it is built. */
   readonly concept: string;
+  /** Explicit, justified exceptions to advisory rules (ADR-014 §9). */
+  readonly waivers?: readonly Waiver[];
 }

@@ -1,4 +1,4 @@
-﻿/**
+/**
  * eye-off 鈥?the eye with a diagonal stroke across it.
  *
  * There is no boolean subtraction in the engine (ADR-005), so the stroke is a
@@ -21,4 +21,18 @@ export const eyeOff: IconDefinition = {
     [disc({ centre: [12, 12], radius: 1.9, name: "pupil" })],
     [pill([5, 19], [19, 5], { name: "slash" })],
   ).contours,
+  waivers: [
+    {
+      rule: "start.canonical",
+      contour: "upper lid",
+      reason:
+        "The lid band is swept from the left corner to the right one, so it starts at that corner and its topmost point is on the arc (ADR-014 D-04).",
+    },
+    {
+      rule: "start.canonical",
+      contour: "slash",
+      reason:
+        "A 45-degree capsule has its topmost point at one end and its leftmost at the other, so no start point can be both; the construct starts at the cap tangent (ADR-014 D-04).",
+    },
+  ],
 };

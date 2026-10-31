@@ -58,6 +58,7 @@ export function safeReport(icon: IconDefinition): IconReport {
       warnings: 0,
       infos: 0,
       ok: false,
+      waived: 0,
     };
   }
 }

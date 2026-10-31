@@ -17,4 +17,12 @@ export const user: IconDefinition = {
     ring({ centre: [12, 7], radius: 3, name: "head" }),
     arcBand({ centre: [12, 20], radius: 6, startAngle: 180, endAngle: 360, name: "shoulders" }),
   ).contours,
+  waivers: [
+    {
+      rule: "start.canonical",
+      contour: "shoulders",
+      reason:
+        "The shoulder band is swept from 180 degrees at its left attachment, so it starts at that cap and its topmost point is on the arc (ADR-014 D-04).",
+    },
+  ],
 };

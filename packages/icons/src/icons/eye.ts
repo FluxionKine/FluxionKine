@@ -1,4 +1,4 @@
-﻿/**
+/**
  * eye 鈥?two lid bands meeting at the corners, plus a pupil.
  *
  * Each lid is an arc band of radius 10 whose centreline runs exactly through its
@@ -28,4 +28,18 @@ export const eye: IconDefinition = {
   family: "action",
   concept: "An almond-shaped lid outline around a round pupil.",
   contours: mergeShapes(eyeLids, [disc({ centre: [12, 12], radius: 1.9, name: "pupil" })]).contours,
+  waivers: [
+    {
+      rule: "start.canonical",
+      contour: "upper lid",
+      reason:
+        "The lid band is swept from the left corner to the right one, so it starts at that corner and its topmost point is on the arc (ADR-014 D-04).",
+    },
+    {
+      rule: "spacing.minimum",
+      contour: "pupil",
+      reason:
+        "A 2-unit stroke leaves 1.1 units between the pupil and each lid in the almond's 6-unit opening; clearing 2 units would shrink the pupil below legibility at 16 px (ADR-014, pilot decision 3).",
+    },
+  ],
 };

@@ -36,4 +36,12 @@ export const bell: IconDefinition = {
     pill([6.5, 14.5], [17.5, 14.5], { name: "lip" }),
     disc({ centre: [12, 16.5], radius: 1.5, name: "clapper" }),
   ).contours,
+  waivers: [
+    {
+      rule: "start.canonical",
+      contour: "body",
+      reason:
+        "The body is an arc band swept 160 to 380 degrees and starts at its start angle, which is where the primitive places its first cap (ADR-014 D-04).",
+    },
+  ],
 };

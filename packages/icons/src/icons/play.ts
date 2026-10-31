@@ -23,4 +23,12 @@ export const play: IconDefinition = {
       radius: 2.5,
     }),
   ],
+  waivers: [
+    {
+      rule: "start.canonical",
+      contour: "triangle",
+      reason:
+        "The rounded triangle starts at its first polygon vertex after the fillet, which is the primitive's contract for every polygon (ADR-014 D-04).",
+    },
+  ],
 };

@@ -20,4 +20,12 @@ export const chevronDown: IconDefinition = {
   family: "navigation",
   concept: "A downward V made of two rounded arms meeting at the bottom point.",
   contours: chevronDownShape.contours,
+  waivers: [
+    {
+      rule: "start.canonical",
+      contour: "right arm",
+      reason:
+        "The right arm is drawn from the vertex where the two arms meet, so it starts mid-mark instead of at its own topmost point (ADR-014 D-04).",
+    },
+  ],
 };

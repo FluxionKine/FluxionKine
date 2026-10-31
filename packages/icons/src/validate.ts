@@ -27,7 +27,7 @@ import {
 import type { Contour, Shape } from "@fluxionkine/geometry";
 import { formatNumber } from "@fluxionkine/morph";
 
-import type { ComposedShape, ContourSpec, IconDefinition } from "./construct/types";
+import type { ComposedShape, ContourSpec, IconDefinition, Waiver } from "./construct/types";
 import { SOURCE_PRECISION, geometryShapeOf, svgOf } from "./write";
 
 export type Severity = "error" | "warning" | "info";
@@ -37,6 +37,10 @@ export interface Finding {
   readonly rule: string;
   readonly severity: Severity;
   readonly message: string;
+  /** Contours the finding is about, by `ContourSpec.name`, when it names any. */
+  readonly contours?: readonly string[];
+  /** Set when a waiver demoted this finding: which rule, and why. */
+  readonly waiver?: { readonly rule: string; readonly reason: string };
 }
 
 export interface IconReport {
@@ -47,7 +51,25 @@ export interface IconReport {
   readonly infos: number;
   /** No errors. Warnings never block (ADR-014 §8). */
   readonly ok: boolean;
+  /** Findings that raised a warning but were waived (they count as infos). */
+  readonly waived: number;
 }
+
+/**
+ * The rules a definition may waive (ADR-014 §9).
+ *
+ * Exactly the advisory rules of ADR-014 §8: the ones that are always warnings
+ * (never errors), so a waiver can never hide something that blocks. Rules that
+ * can be an error at their hard limit — the `complexity.*` families, canvas
+ * bounds, everything about the serialized text — are deliberately absent.
+ */
+export const WAIVABLE_RULES: ReadonlySet<string> = new Set([
+  "grid.anchors",
+  "spacing.minimum",
+  "detail.minimum",
+  "bounds.safe-area",
+  "start.canonical",
+]);
 
 /**
  * One link of a declared morph-pair correspondence table (ADR-015 §1).
@@ -581,8 +603,15 @@ function analysePairs(contours: readonly ContourSpec[], polys: readonly Poly[]):
  */
 export function validateIcon(icon: IconDefinition): IconReport {
   const findings: Finding[] = [];
-  const add = (rule: string, severity: Severity, message: string): void => {
-    findings.push({ rule, severity, message });
+  const add = (
+    rule: string,
+    severity: Severity,
+    message: string,
+    about?: readonly string[],
+  ): void => {
+    findings.push(
+      about === undefined ? { rule, severity, message } : { rule, severity, message, contours: about },
+    );
   };
 
   const svg = svgOf(icon);
@@ -600,6 +629,7 @@ export function validateIcon(icon: IconDefinition): IconReport {
           "grid.anchors",
           "warning",
           `${spec.name}: design key (${round(anchor[0])}, ${round(anchor[1])}) is off the 0.5 grid (ADR-014 D-03)`,
+          [spec.name],
         );
       }
     }
@@ -713,7 +743,10 @@ export function validateIcon(icon: IconDefinition): IconReport {
           `${a.name} and ${b.name} overlap partially; a hole must sit strictly inside an outer contour (ADR-014 D-01)`,
         );
       } else {
-        add("union.overlap", "info", `${a.name} and ${b.name} overlap: filled as a union (ADR-014 D-01)`);
+        add("union.overlap", "info", `${a.name} and ${b.name} overlap: filled as a union (ADR-014 D-01)`, [
+          a.name,
+          b.name,
+        ]);
       }
       continue;
     }
@@ -744,6 +777,7 @@ export function validateIcon(icon: IconDefinition): IconReport {
         "spacing.minimum",
         "warning",
         `${a.name} and ${b.name} are ${pair.distance.toFixed(2)} apart (spec §5.2 asks for >= ${MINIMUM_SPACING})`,
+        [a.name, b.name],
       );
     }
   }
@@ -760,6 +794,7 @@ export function validateIcon(icon: IconDefinition): IconReport {
         "detail.minimum",
         "warning",
         `${spec.name}: thinnest measured feature is ${width.toFixed(2)} (spec §2.2 asks for >= ${MINIMUM_FEATURE})`,
+        [spec.name],
       );
     }
   });
@@ -827,14 +862,130 @@ export function validateIcon(icon: IconDefinition): IconReport {
         "start.canonical",
         "warning",
         `${spec.name}: starts at (${round(first.to[0])}, ${round(first.to[1])}); the topmost-leftmost point is ${drift.toFixed(2)} away (ADR-014 D-04)`,
+        [spec.name],
       );
     }
   });
 
+  const waivers = applyWaivers(icon, new Set(contours.map((spec) => spec.name)), findings);
+  return reportOf(icon.id, waivers.findings, waivers.waived);
+}
+
+/** Counts and packages a finding list into a report. */
+function reportOf(id: string, findings: readonly Finding[], waived = 0): IconReport {
   const errors = findings.filter((finding) => finding.severity === "error").length;
   const warnings = findings.filter((finding) => finding.severity === "warning").length;
   const infos = findings.filter((finding) => finding.severity === "info").length;
-  return { id: icon.id, findings, errors, warnings, infos, ok: errors === 0 };
+  return { id, findings, errors, warnings, infos, ok: errors === 0, waived };
+}
+
+interface WaivedFindings {
+  readonly findings: readonly Finding[];
+  readonly waived: number;
+}
+
+/**
+ * Applies a definition's explicit waivers (ADR-014 §9).
+ *
+ * A waiver turns a `warning` into an `info` carrying the reason, so the report
+ * keeps the finding and the justification while the warning count drops to
+ * zero. The waiver list is validated in the same pass, because a stale or
+ * over-broad waiver is exactly the kind of noise this is meant to remove:
+ *
+ * - a rule outside `WAIVABLE_RULES` (i.e. anything that can be an error) is an
+ *   error, never a silent no-op;
+ * - a blank reason is an error;
+ * - an unknown `contour` name is an error;
+ * - a waiver that matches no finding is a warning.
+ *
+ * Only `warning` findings are ever demoted, so even a hand-written definition
+ * that managed to name an error rule cannot waive an error.
+ */
+function applyWaivers(
+  icon: IconDefinition,
+  contourNames: ReadonlySet<string>,
+  findings: readonly Finding[],
+): WaivedFindings {
+  const waivers: readonly Waiver[] = icon.waivers ?? [];
+  const invalid = new Set<number>();
+  const definitionFindings: Finding[] = [];
+
+  waivers.forEach((waiver, index) => {
+    if (!WAIVABLE_RULES.has(waiver.rule)) {
+      invalid.add(index);
+      definitionFindings.push({
+        rule: "waiver.rule",
+        severity: "error",
+        message: `waivers[${index}]: "${waiver.rule}" cannot be waived; only the advisory rules can (ADR-014 §9)`,
+      });
+      return;
+    }
+    if (waiver.reason.trim().length === 0) {
+      invalid.add(index);
+      definitionFindings.push({
+        rule: "waiver.reason",
+        severity: "error",
+        message: `waivers[${index}]: the reason must not be empty (ADR-014 §9)`,
+      });
+    }
+    if (waiver.contour !== undefined && !contourNames.has(waiver.contour)) {
+      invalid.add(index);
+      definitionFindings.push({
+        rule: "waiver.contour",
+        severity: "error",
+        message: `waivers[${index}]: no contour named "${waiver.contour}" (ADR-014 §9)`,
+      });
+    }
+  });
+
+  const used = new Set<Waiver>();
+  const resolved: Finding[] = [];
+  let waived = 0;
+
+  for (const finding of findings) {
+    let matched: Waiver | undefined;
+    if (finding.severity === "warning") {
+      for (let index = 0; index < waivers.length; index += 1) {
+        const candidate = waivers[index];
+        if (candidate === undefined || invalid.has(index)) {
+          continue;
+        }
+        if (candidate.rule !== finding.rule) {
+          continue;
+        }
+        if (candidate.contour !== undefined && finding.contours?.includes(candidate.contour) !== true) {
+          continue;
+        }
+        matched = candidate;
+        used.add(candidate);
+        break;
+      }
+    }
+    if (matched === undefined) {
+      resolved.push(finding);
+      continue;
+    }
+    waived += 1;
+    resolved.push({
+      ...finding,
+      severity: "info",
+      message: `${finding.message} [waived: ${matched.reason}]`,
+      waiver: { rule: matched.rule, reason: matched.reason },
+    });
+  }
+
+  waivers.forEach((waiver, index) => {
+    if (invalid.has(index) || used.has(waiver)) {
+      return;
+    }
+    definitionFindings.push({
+      rule: "waiver.unused",
+      severity: "warning",
+      message: `waivers[${index}] (${waiver.rule}${waiver.contour === undefined ? "" : ` on ${waiver.contour}`}) matches no finding`,
+    });
+  });
+
+  return { findings: [...resolved, ...definitionFindings], waived };
 }
 
 function round(value: number): string {

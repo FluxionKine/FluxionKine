@@ -62,3 +62,9 @@ input rather than a comment:
 
 The geometry itself did not change — the 24 icons, the six pairs and every
 committed SVG byte are the same as the pilot.
+
+The eighteen warnings the geometry cannot avoid (16 `start.canonical`, 2
+`spacing.minimum` on `eye`) are waived in the definitions themselves, each with a
+written reason (ADR-014 §9), and still appear in the report as infos marked
+`[waived: …]`. The validator report therefore contains **0 unwaived warnings**:
+any warning in it from now on is a new problem.

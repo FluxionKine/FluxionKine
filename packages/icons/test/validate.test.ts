@@ -473,6 +473,125 @@ function goodCross(): { contours: readonly ContourSpec[] } {
   };
 }
 
+describe("waivers", () => {
+  /**
+   * A 45-degree capsule whose start is the cap tangent, so the topmost point is
+   * 15.67 units away: exactly the deviation ADR-014 D-04 accepts.
+   */
+  function diagonalIcon(): IconDefinition {
+    // The explicit anchor keeps `grid.anchors` quiet: a 45-degree capsule's cap
+    // centres are irrational, so the declared design key is its centre.
+    return iconOf("diagonal", [
+      pill([6.7, 17.3], [17.3, 6.7], { name: "diagonal", anchors: [[12, 12]] }),
+    ]);
+  }
+
+  it("starts from a real warning that the test can see", () => {
+    const report = validateIcon(diagonalIcon());
+    expect(findingsFor(report, "start.canonical")[0]?.severity).toBe("warning");
+    expect(report.warnings).toBe(1);
+    expect(report.waived).toBe(0);
+  });
+
+  it("demotes a warning to info and keeps the reason", () => {
+    const icon: IconDefinition = {
+      ...diagonalIcon(),
+      waivers: [
+        {
+          rule: "start.canonical",
+          contour: "diagonal",
+          reason: "a diagonal capsule starts at its cap tangent",
+        },
+      ],
+    };
+    const report = validateIcon(icon);
+    expect(report.errors).toBe(0);
+    expect(report.warnings).toBe(0);
+    expect(report.waived).toBe(1);
+    expect(report.ok).toBe(true);
+
+    const finding = findingsFor(report, "start.canonical")[0];
+    expect(finding?.severity).toBe("info");
+    expect(finding?.waiver).toEqual({
+      rule: "start.canonical",
+      reason: "a diagonal capsule starts at its cap tangent",
+    });
+    expect(finding?.message).toContain("[waived: a diagonal capsule starts at its cap tangent]");
+  });
+
+  it("rejects a waiver on a rule that can be an error", () => {
+    const icon: IconDefinition = {
+      ...diagonalIcon(),
+      waivers: [{ rule: "path.self-intersection", reason: "looks fine to me" }],
+    };
+    const report = validateIcon(icon);
+    expect(findingsFor(report, "waiver.rule")[0]?.severity).toBe("error");
+    expect(report.ok).toBe(false);
+    // The warning it did not waive is still there.
+    expect(report.warnings).toBe(1);
+  });
+
+  it("cannot silence an error even when the rule looks waivable", () => {
+    // `bounds.canvas` is out of the waivable set, so the waiver is itself an
+    // error and the geometry error survives.
+    const outside = iconOf("outside", [pill([-4, 12], [12, 12], { name: "bar" })]);
+    const icon: IconDefinition = {
+      ...outside,
+      waivers: [{ rule: "bounds.canvas", reason: "intended to bleed" }],
+    };
+    const report = validateIcon(icon);
+    expect(findingsFor(report, "bounds.canvas")[0]?.severity).toBe("error");
+    expect(findingsFor(report, "waiver.rule")[0]?.severity).toBe("error");
+    expect(report.ok).toBe(false);
+  });
+
+  it("rejects a blank reason", () => {
+    const icon: IconDefinition = {
+      ...diagonalIcon(),
+      waivers: [{ rule: "start.canonical", reason: "   " }],
+    };
+    const report = validateIcon(icon);
+    expect(findingsFor(report, "waiver.reason")[0]?.severity).toBe("error");
+    expect(report.ok).toBe(false);
+  });
+
+  it("rejects an unknown contour name", () => {
+    const icon: IconDefinition = {
+      ...diagonalIcon(),
+      waivers: [{ rule: "start.canonical", contour: "no such contour", reason: "typo" }],
+    };
+    const report = validateIcon(icon);
+    expect(findingsFor(report, "waiver.contour")[0]?.severity).toBe("error");
+    expect(report.warnings).toBe(1);
+  });
+
+  it("flags a waiver that matches nothing", () => {
+    const icon: IconDefinition = {
+      ...diagonalIcon(),
+      waivers: [{ rule: "detail.minimum", reason: "cannot happen here" }],
+    };
+    const report = validateIcon(icon);
+    expect(findingsFor(report, "waiver.unused")[0]?.severity).toBe("warning");
+    expect(report.warnings).toBe(2);
+  });
+
+  it("a rule-only waiver covers every finding of that rule", () => {
+    const icon: IconDefinition = {
+      ...iconOf("two-diagonals", [
+        pill([6.7, 17.3], [17.3, 6.7], { name: "falling", anchors: [[12, 12]] }),
+        pill([6.7, 6.7], [17.3, 17.3], { name: "rising", anchors: [[12, 12]] }),
+      ]),
+      waivers: [{ rule: "start.canonical", reason: "both are diagonal capsules" }],
+    };
+    const report = validateIcon(icon);
+    expect(report.warnings).toBe(0);
+    expect(report.waived).toBeGreaterThanOrEqual(1);
+    for (const finding of findingsFor(report, "start.canonical")) {
+      expect(finding.severity).toBe("info");
+    }
+  });
+});
+
 describe("serialized output is what the validator reads", () => {
   it("writes and re-reads the same contour count", () => {
     const d = pathDataOf(GOOD);

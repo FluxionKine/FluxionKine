@@ -17,4 +17,12 @@ export const lock: IconDefinition = {
     frame({ x: 6, y: 10.5, width: 12, height: 7, radius: 2, name: "body" }),
     arcBand({ centre: [12, 10.5], radius: 4, startAngle: 180, endAngle: 360, name: "shackle" }),
   ).contours,
+  waivers: [
+    {
+      rule: "start.canonical",
+      contour: "shackle",
+      reason:
+        "The shackle band is swept from 180 degrees, so it starts at its left leg and its crown is the topmost point (ADR-014 D-04).",
+    },
+  ],
 };

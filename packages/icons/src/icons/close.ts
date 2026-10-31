@@ -31,4 +31,12 @@ export const close: IconDefinition = {
       anchors: [CENTRE],
     }),
   ],
+  waivers: [
+    {
+      rule: "start.canonical",
+      contour: "falling stroke",
+      reason:
+        "A 45-degree capsule has its topmost point at one end and its leftmost at the other, so no start point can be both; the construct starts at the cap tangent (ADR-014 D-04).",
+    },
+  ],
 };

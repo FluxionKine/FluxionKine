@@ -99,21 +99,25 @@ ships.
 
 ## Warnings that are structural, not accidental
 
-The validator reports 0 errors across all 24 icons. Eighteen warnings remain on
-14 icons; ten icons have none. Two classes, both fixed by geometry rather than by
-the rule:
+The validator reports 0 errors across all 24 icons, and **0 unwaived warnings**:
+the 18 findings it produces are waived in the definitions themselves, with a
+reason each (ADR-014 §9). Two classes, both fixed by geometry rather than by the
+rule — the waiver records the deviation, it does not pretend the rule passed:
 
-1. **Start point (16 findings).** A capsule begins at a cap tangent point and an
-   arc band begins at its start angle, so for vertical and diagonal strokes the
-   topmost point of the contour is the cap apex, up to a stroke weight away. That
-   is ADR-014 D-04's accepted deviation, now visible at scale rather than on one
-   icon. Moving the start to the apex would split a quarter arc into two pieces
-   and change the committed `menu` / `close` bytes.
+1. **Start point (16 findings, 14 icons).** A capsule begins at a cap tangent
+   point and an arc band begins at its start angle, so for vertical and diagonal
+   strokes the topmost point of the contour is the cap apex, up to a stroke
+   weight away. That is ADR-014 D-04's accepted deviation, visible at scale
+   rather than on one icon. Moving the start to the apex would split a quarter
+   arc into two pieces and change the committed `menu` / `close` bytes. On a
+   45° capsule the topmost point is at one end and the leftmost at the other, so
+   no start point can satisfy both — that is why the drift reads as 15 units
+   there, and why the waiver names the contour it belongs to.
 2. **Pupil clearance (2 findings, `eye` only).** The almond's opening is 6 units
    tall; the stroke takes 2 at each edge and the rule asks for 2 more on each
    side, which leaves no room for a pupil at all. The pupil is drawn at radius
    1.9 (down from 2.2 during the refinement pass) and the 1.1-unit gap is
-   reported. `eye-off` no longer warns: its slash intersects both lids and the
+   accepted. `eye-off` no longer warns: its slash intersects both lids and the
    pupil, so ADR-014's "joined through a third contour" exception applies.
 
 `matchContours` also disagrees with the declared table for `eye` → `eye-off`: the

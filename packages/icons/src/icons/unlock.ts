@@ -43,4 +43,12 @@ export const unlock: IconDefinition = {
     frame({ x: 6, y: 10.5, width: 12, height: 7, radius: 2, name: "body" }),
     swung,
   ).contours,
+  waivers: [
+    {
+      rule: "start.canonical",
+      contour: "shackle",
+      reason:
+        "The shackle is lock's band rotated 32 degrees about the hinge, so it inherits the rotated start point (ADR-014 D-04).",
+    },
+  ],
 };

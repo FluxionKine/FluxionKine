@@ -18,4 +18,12 @@ export const trash: IconDefinition = {
     pill([4, 7], [20, 7], { name: "lid" }),
     frame({ x: 6.5, y: 8.5, width: 11, height: 10.5, radius: 2, name: "body" }),
   ).contours,
+  waivers: [
+    {
+      rule: "start.canonical",
+      contour: "handle",
+      reason:
+        "The handle is an arc band swept from 180 degrees, so it starts at its left end rather than at the top of the arch (ADR-014 D-04).",
+    },
+  ],
 };

@@ -39,4 +39,12 @@ export const star: IconDefinition = {
       anchors: [CENTRE],
     }),
   ],
+  waivers: [
+    {
+      rule: "start.canonical",
+      contour: "star hole",
+      reason:
+        "The hole is the same ten-vertex star construction drawn clockwise, so it starts on that vertex rather than at the topmost point (ADR-014 D-04).",
+    },
+  ],
 };

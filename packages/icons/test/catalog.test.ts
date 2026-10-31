@@ -99,6 +99,23 @@ describe("the icon set", () => {
     expect(detail).toBe("");
   });
 
+  it("has zero unwaived warnings (ADR-014 §9)", () => {
+    const offenders = ICONS.map((icon) => validateIcon(icon))
+      .filter((report) => report.warnings > 0)
+      .map((report) => `${report.id}: ${String(report.warnings)}`);
+    expect(offenders).toEqual([]);
+    // And the waived ones are still reported, as infos, with their reason.
+    const waived = ICONS.map((icon) => validateIcon(icon)).flatMap((report) =>
+      report.findings.filter((finding) => finding.waiver !== undefined),
+    );
+    expect(waived.length).toBe(18);
+    for (const finding of waived) {
+      expect(finding.severity).toBe("info");
+      expect(finding.waiver?.reason.trim().length ?? 0).toBeGreaterThan(0);
+      expect(finding.message).toContain("[waived: ");
+    }
+  });
+
   it("declares complete morph pairs, both sides, exactly as the registry says", () => {
     // The manifest is generated, so this is the round-trip: whatever the
     // registry holds — including the three-state links of ADR-015 — is what a

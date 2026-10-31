@@ -187,6 +187,36 @@ npx vitest run packages/icons/test/generate.test.ts   # 防漂移比对
 
 规则 11 / 12 / 14 的 warning 不阻塞发布，但必须在评审包中逐条写明理由。
 
+### 9. D-06 显式豁免：warning 可以豁免，error 不可以
+
+试点收尾时 24 个图标共 18 条 warning：16 条 `start.canonical`（构件起笔点的约定，
+D-04）、2 条 `eye` 的 `spacing.minimum`（试点收尾第 3 项）。它们都有书面理由，却
+每次都出现在报告里，会把真正新出现的 warning 淹没。所以图标定义可以带一张豁免表：
+
+```ts
+waivers: [
+  { rule: "start.canonical", contour: "falling stroke", reason: "…" },
+  { rule: "spacing.minimum", contour: "pupil", reason: "…" },
+]
+```
+
+规则：
+
+- **只有 advisory 规则可以豁免**（`WAIVABLE_RULES`）：`grid.anchors`、
+  `spacing.minimum`、`detail.minimum`、`bounds.safe-area`、`start.canonical`。
+  这五条在 §8 里**永远**是 warning，从不升为 error。`complexity.*`、
+  `bounds.canvas`、`svg.*`、`path.*`、`winding.role`、`hole.containment`、
+  `morph.contour-map` 都可能在硬上限处变成 error，因此不开放。
+- **豁免不能作用于 error**：即使有人手写一条命中 error 规则的豁免，严重级别
+  也不会改变；豁免定义本身报 `waiver.rule` 错误。
+- 定义校验：`reason` 不能为空（`waiver.reason` 错误）；`contour` 必须是该图标的
+  轮廓名（`waiver.contour` 错误）；命中不到任何 finding 的豁免报 `waiver.unused`
+  warning —— 过期豁免本身是噪音，必须删掉。
+- 被豁免的 finding **保留在报告里**：级别降为 `info`，消息追加 `[waived: 理由]`，
+  `Finding.waiver` 带上规则与理由，`IconReport.waived` 计数。评审包仍然能看到
+  「这里有一条被接受的偏差」，而 warning 计数归零。
+- 目标：**0 个未豁免 warning**。此后报告里出现的任何 warning 都是新问题。
+
 ## Consequences
 
 - 校验器可以独立运行在浏览器里：`validateIcon(definition)` 只吃构造结果，
@@ -257,3 +287,9 @@ P4 结束时暴露出来的七个选择，owner 授权实现方决定。结论�
   - manifest 的 `contourMap` 改为三态（配对 / `to: null` 消失 / `from: null`
     出现），`play → pause` 补 `{ from: null, to: 1 }`、`eye → eye-off` 补
     `{ from: null, to: 3 }`。图标几何与 24 个 SVG 字节未变。
+- 2026-10-31（Q3，与 Q2 并行执行；Q2 的阈值修订见下一条）：新增 D-06 显式豁免
+  （§9）。18 条 warning 全部转为带理由的豁免 —— 16 条 `start.canonical`（14 个
+  图标）、`eye` 的 2 条 `spacing.minimum` —— 于是校验报告里 **0 个未豁免
+  warning**，被豁免的条目仍以 `info` 出现并写明理由。新增 `waiver.rule` /
+  `waiver.reason` / `waiver.contour` 三个 error 与 `waiver.unused` 一个 warning
+  来校验豁免表本身。图标几何与 24 个 SVG 字节未变。
