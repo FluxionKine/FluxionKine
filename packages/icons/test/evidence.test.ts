@@ -24,7 +24,7 @@ import { describe, expect, it } from "vitest";
 
 import { createMorphPlan } from "@fluxionkine/morph";
 
-import { MORPH_PAIRS, iconById } from "../src/catalog";
+import { ICONS, MORPH_PAIRS, iconById } from "../src/catalog";
 import { pathDataOf } from "../src/write";
 
 const packageRoot: string = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -41,6 +41,73 @@ interface Strip {
 
 function frameSvg(d: string): string {
   return `<svg viewBox="0 0 24 24" width="${FRAME_SIZE}" height="${FRAME_SIZE}" role="img" aria-hidden="true"><path d="${d}" fill="currentColor"/></svg>`;
+}
+
+/** One icon at a true CSS pixel size, for the overview sheet. */
+function specimenSvg(d: string, size: number): string {
+  return `<svg viewBox="0 0 24 24" width="${size}" height="${size}" role="img" aria-label="icon"><path d="${d}" fill="currentColor"/></svg>`;
+}
+
+function iconCell(d: string, id: string, size: number): string {
+  return `<figure class="icon"><div class="glyph" style="height:${String(Math.max(size, 24))}px">${specimenSvg(d, size)}</div><figcaption>${id}</figcaption></figure>`;
+}
+
+/**
+ * The 24 px overview: every icon on a light and a dark ground, labelled, plus a
+ * 16 px row because the owner is asked which icons do not survive there.
+ */
+function overview(strips: readonly { id: string; d: string }[]): string {
+  const row = (size: number): string =>
+    strips.map((icon) => iconCell(icon.d, icon.id, size)).join("\n");
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Icon set — overview</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 12px/1.4 ui-monospace, "SF Mono", "Cascadia Mono", Menlo, monospace; }
+  .sheet { display: flex; flex-direction: column; }
+  section { padding: 20px 24px 24px; }
+  section + section { border-top: 1px solid rgba(128,128,128,.35); }
+  h1 { margin: 0 0 4px; font-size: 11px; letter-spacing: .16em; text-transform: uppercase; font-weight: 500; opacity: .7; }
+  h2 { margin: 0 0 14px; font-size: 11px; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; opacity: .55; }
+  .grid { display: flex; flex-wrap: wrap; gap: 18px 22px; }
+  .icon { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 64px; }
+  .glyph { display: flex; align-items: center; justify-content: center; }
+  figcaption { font-size: 10px; letter-spacing: .02em; opacity: .62; white-space: nowrap; }
+  .light { background: #ffffff; color: #111114; }
+  .dark { background: #0b0b0c; color: #ececee; }
+</style>
+</head>
+<body>
+  <div class="sheet">
+    <section class="light">
+      <h1>FluxionKine icon set — 24 px overview</h1>
+      <h2>24 px · light ground</h2>
+      <div class="grid">
+${row(24)}
+      </div>
+      <h2 style="margin-top:22px">16 px · light ground</h2>
+      <div class="grid">
+${row(16)}
+      </div>
+    </section>
+    <section class="dark">
+      <h2>24 px · dark ground</h2>
+      <div class="grid">
+${row(24)}
+      </div>
+      <h2 style="margin-top:22px">16 px · dark ground</h2>
+      <div class="grid">
+${row(16)}
+      </div>
+    </section>
+  </div>
+</body>
+</html>
+`;
 }
 
 function sheet(pair: { from: string; to: string }, strips: readonly Strip[]): string {
@@ -122,6 +189,22 @@ describe("evidence sheets", () => {
     }
     if (writeMode) {
       process.stdout.write(`wrote ${String(written.length)} sheets into ${evidenceDirectory}\n`);
+    }
+  });
+
+  it("writes the 24 px overview sheet", () => {
+    const strips = ICONS.map((icon) => ({ id: icon.id, d: pathDataOf(icon) }));
+    const html = overview(strips);
+    if (writeMode) {
+      mkdirSync(evidenceDirectory, { recursive: true });
+      const target = join(evidenceDirectory, "overview.html");
+      writeFileSync(target, html, "utf8");
+      process.stdout.write(`wrote ${target}\n`);
+    }
+    expect(html).toContain('width="24"');
+    expect(html).toContain('width="16"');
+    for (const icon of ICONS) {
+      expect(html).toContain(`<figcaption>${icon.id}</figcaption>`);
     }
   });
 });

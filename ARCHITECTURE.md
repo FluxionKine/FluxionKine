@@ -85,12 +85,32 @@ createColorPlan(from: string, to: string): MotionPlan<string>          // rgba(�
 // @fluxionkine/morph — shape morphing
 createMorphPlan(from: MorphInput, to: MorphInput, options?: MorphOptions): MorphPlan
 clearMorphPlanCache(): void
+
+// @fluxionkine/icons — private workspace, not published (ADR-014)
+ICONS, MORPH_PAIRS                    // the registry and its declared pairs
+catalog(): readonly { path: string; content: string }[]
+svgById(id): string | undefined
+validateIcon(definition): IconReport
+validateSvgText(svg): Finding[]
 ```
 
 `MorphPlan` is `MotionPlan<string>`: the output is SVG path data, a polyline
 (`M x y L x y … Z`, ADR-009) or Catmull-Rom cubics (`output: "bezier"`, ADR-013).
 `MorphOptions` carries `samples` (default 64), `precision` (default 3, ADR-010),
-`sampling` (`"fixed"` | `"adaptive"`) and `output`.
+`sampling` (`"fixed"` | `"adaptive"`), `output` and — since
+[ADR-015](docs/adr/015-explicit-contour-correspondence.md) — an optional
+`correspondence: readonly ContourLink[]`: three-state links (`{ from, to }`,
+`{ from, to: null }`, `{ from: null, to }`) that say exactly what pairs up,
+disappears and appears. Passing a table skips automatic matching entirely, the
+output order becomes the table's order, and a table that is incomplete on either
+side throws a `RangeError` named `MorphCorrespondenceError`. Omitting it keeps
+the automatic matcher and reproduces the pre-ADR-015 bytes.
+
+`@fluxionkine/icons` is the one package with no publish target (ADR-014 §5): it
+turns construct parameters into SVG, validates the result, and hands the morph
+pairs' tables to the engine. Its `IconDefinition.waivers` (ADR-014 §9) record the
+warnings the geometry cannot avoid, so the validator report is expected to be
+free of unwaived warnings.
 
 **Plan ahead, not on the interaction.** `createMorphPlan` is the expensive half:
 real corpus icons take 4 ms median, 23 ms p95 and up to 34 ms to plan
@@ -170,14 +190,32 @@ space, so an outer contour is positive and a hole negative.
 | `@fluxionkine/geometry` | pure path math: parse, normalize, sample, match, align, measure | — | 8 KB |
 | `@fluxionkine/morph` | MorphPlanner → MorphPlan | geometry, core | 10 KB* |
 | `@fluxionkine/dom` | style / attribute / transform bindings | core | 4 KB |
+| `@fluxionkine/icons` | icon set: construct library, canonical writer, validator, manifest — **private**, no publish target (ADR-014 §5) | geometry, morph | — (not in `.size-limit.json`) |
 
 `*` revisited once the parser exists; correctness beats the number.
 Boundaries: [ADR-004](docs/adr/004-package-boundaries.md).
 
+Dependency direction (an arrow reads "depends on"; nothing depends on `icons`):
+
+```text
+@fluxionkine/icons ──► @fluxionkine/morph ──► @fluxionkine/geometry
+          │                     │
+          └─────────────────────┴──► @fluxionkine/core ◄── @fluxionkine/dom
+
+@fluxionkine/core/color — no dependencies (its own entry, ADR-012)
+```
+
+The two rules that keep it that way are in `.dependency-cruiser.cjs`:
+`icons-allowed-deps` (icons may use geometry and morph only, never core or dom)
+and `engine-does-not-depend-on-icons` (the four published packages stay unaware
+that the icon set exists).
+
 Measured after v0.2 (minified + gzip, `npm run size`): base core **3.29 kB**
 (**3.49 kB** after the 2026-10-31 review fixes, +0.2 kB for the drivable-value
 check and its error text),
-colour subpath **2.62 kB**, geometry **7.35 kB**, morph **2.06 kB**, dom **541 B**.
+colour subpath **2.62 kB**, geometry **7.35 kB**, morph **2.93 kB**
+(2.06 kB before the explicit correspondence table, ADR-015), dom **541 B**.
+`icons` is not measured: it is a private workspace with no publish target.
 `.size-limit.json` carries the current *limit* — ratcheted to the measured value
 plus headroom after each gate (3.8 / 2.7 / 7.8 / 10 / 4 KB today) — while the
 table above stays the architectural ceiling. Raising a limit needs a reason in
@@ -203,10 +241,13 @@ ceiling.
 | [006](docs/adr/006-scheduler.md) | One frame loop: phases, deferral, delta clamp, idle |
 | [007](docs/adr/007-spring.md) | Spring: analytic solution, explicit rest thresholds, defaults |
 | [008](docs/adr/008-easing.md) | Easing: CSS cubic-bezier, Newton + bisection, numerical velocity |
+| [009](docs/adr/009-morph-output.md) | Morph output is a polyline, not a fitted curve |
 | [010](docs/adr/010-number-serialization.md) | Number serialization: one formatter, two precision tiers |
 | [011](docs/adr/011-velocity-and-sample-into.md) | Public getVelocity(), allocation-free sampleInto() |
 | [012](docs/adr/012-color-subpath.md) | Colour ships as `@fluxionkine/core/color` |
 | [013](docs/adr/013-sampling-and-output.md) | Morph sampling and output are both optional |
+| [014](docs/adr/014-icon-set.md) | Icon set: construct model, package location, validation rules |
+| [015](docs/adr/015-explicit-contour-correspondence.md) | Explicit contour correspondence: the table is the plan |
 
 ## Resolved questions (v0.1 → v0.2)
 

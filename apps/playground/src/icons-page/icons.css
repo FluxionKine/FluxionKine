@@ -1282,6 +1282,22 @@
 /* ── Reduced motion ────────────────────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
+  /*
+   * The bench's Play button already jumps straight to t = 1 in script
+   * (`prefersReducedMotion()` in `shared/demo.ts`), and Demo D jumps to its
+   * target the same way. What is left is cosmetic motion — hover and focus
+   * transitions on cards, segmented buttons and the specimen panes — so the
+   * page stops animating entirely rather than animating a smaller amount.
+   */
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+    scroll-behavior: auto;
+  }
+
   .play:active:not(:disabled) {
     transform: none;
   }

@@ -69,6 +69,25 @@ paints a driver's first move in the same frame; drivers reject a hand-rolled
 `MotionValue` with a clear error; `MotionValue.set()` no longer allocates per
 notification.
 
+## Icon set (in progress)
+
+A morph-friendly icon set of our own, built from construct parameters rather than
+drawn path data ([ADR-014](docs/adr/014-icon-set.md)). It lives in the private
+`packages/icons` workspace and is not published, so it has no size budget.
+
+| Step | Scope | Status |
+|---|---|---|
+| Pilot | 24 icons (four families), 6 morph pairs, construct library, canonical writer, 16-rule validator, review workbench | ✅ 8 commits, `da7ff6f..ec8961b`; 0 errors |
+| Explicit correspondence | The manifest's contour table drives the engine instead of a matcher ([ADR-015](docs/adr/015-explicit-contour-correspondence.md)): three-state links, both sides complete, `menu → close` collapses the middle bar, `eye → eye-off` keeps its pupil | ✅ |
+| Quality gate | `inkRatio`, `selfIntersections`, `windingFlips`, `maxPointTravel` measured for 6 pairs × 4 modes, thresholds set from the measurements | ✅ `docs/evidence/icons/quality.md` |
+| Warning hygiene | 18 structural warnings waived with a written reason (ADR-014 §9), reporting 0 unwaived warnings | ✅ |
+| **Owner style review** | The STOP packet: 24 px overview on both grounds, before/after frame strips, quality table, five open questions | ⏳ **waiting on the owner** |
+| Wave 1 | ~60 icons and ~12 morph pairs, 12 icons per commit | ⛔ blocked by the review |
+
+Wave 1 does not start until the style review answers whether the 2-unit stroke,
+the {1, 2} corner radii, the 16 px legibility list, the Wave 1 icon list and a
+solid-variant question are settled.
+
 ## Later
 
 ```text
