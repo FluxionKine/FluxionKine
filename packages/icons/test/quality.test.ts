@@ -572,10 +572,12 @@ function qualityEvidenceMarkdown(measurements: readonly PairMeasurement[]): stri
     "  当前上限变成 `bookmark → bookmark-solid` 的 1.1327，余量只有 1.5 %。",
     "- `plus → minus` 的下限（0.8237）：消失轮廓按 ADR-015 §3 塌缩到自身质心，",
     "  面积按 (1-t)² 收缩，而门禁按面积线性插值比较，这段损失是机制固有的。",
-    "- 三个旋转探针自 A5 起声明 `rotation: \"auto\"`：`plus → close` 真的转了",
-    "  （θ ≈ −44.7°，角度误差 < 0.001°，inkRatio 1.0325–1.0994 → 0.9813–0.9943）；",
-    "  两个 chevron 是 **no-op**（θ ≈ 0.77°，低于 20° 阈值；两条臂全等且平行，",
-    "  几何上无法区分「滑过去」与「转过去」，ADR-016 §5），仍用显式表。",
+    "- `plus → close` 自 A5 起声明 `rotation: \"auto\"`：它真的转了",
+    "  （θ ≈ −44.7°，角度误差 < 0.001°，inkRatio 1.0376–1.1081 → 0.9837–1.0015）；",
+    "  两个 chevron 是 **平移，不是旋转**（θ ≈ 0.77°，低于 20° 阈值；两条臂全等且平行，",
+    "  几何上无法区分「滑过去」与「转过去」，ADR-016 §5）。STOP-2 起只保留",
+    "  `plus → close` 的 `rotation: \"auto\"`，chevron 对仍用显式表；整个 V 翻转半圈要等",
+    "  以后支持显式声明角度。",
     "- `refresh ↔ check` **移出 Wave 1**：三种对应都过不了门禁。最好的",
     "  arc → short 仍有 8 帧违例（1 次自交、位移 0.4668）；arc → long 有 18 帧、",
     "  2 次自交；arc → null 掉到 inkRatio 0.7013。等 refresh 重新设计或 ADR-016 后再进。",
@@ -647,11 +649,11 @@ describe("morph-quality gate (Q2)", () => {
     expect(ANGULAR_TOLERANCE_DEGREES).toBe(5);
   });
 
-  it("judges every rotation probe with angularMonotonicity", () => {
+  it("judges the one rotation probe with angularMonotonicity", () => {
     const rotationReports = allMeasurements()
       .filter((measurement) => measurement.pair.rotation === "auto")
       .map((measurement) => measurement.report);
-    expect(rotationReports).toHaveLength(3);
+    expect(rotationReports.map((report) => `${report.from}->${report.to}`)).toEqual(["plus->close"]);
     for (const report of rotationReports) {
       expect(report.angular.length, `${report.from} → ${report.to} has angular links`).toBeGreaterThan(0);
       for (const angular of report.angular) {
@@ -662,7 +664,8 @@ describe("morph-quality gate (Q2)", () => {
         ).toBeLessThanOrEqual(QUALITY_THRESHOLDS.angularToleranceDegrees);
       }
     }
-    // Non-rotation pairs are not judged (a shape morph is not a turn).
+    // Non-rotation pairs are not judged (a shape morph is not a turn), including
+    // the two chevron pairs: they translate, they do not rotate (STOP-2).
     for (const measurement of allMeasurements()) {
       if (measurement.pair.rotation !== "auto") {
         expect(measurement.report.angular).toEqual([]);
@@ -791,7 +794,7 @@ describe("quality evidence sheet", () => {
     for (const measurement of measurements) {
       expect(markdown).toContain(`### ${measurement.report.from} → ${measurement.report.to}`);
     }
-    // 6 pairs × 4 modes × 7 frames, plus the summary table.
+    // Every declared pair × 4 modes × 7 frames, plus the summary table.
     expect(markdown.match(/^\| (fixed|adaptive)\/(polyline|bezier) \|/gm)).toHaveLength(
       measurements.length * QUALITY_MODES.length * QUALITY_T_VALUES.length,
     );

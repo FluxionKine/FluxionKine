@@ -140,12 +140,12 @@ describe("the icon set", () => {
     const waived = ICONS.map((icon) => validateIcon(icon)).flatMap((report) =>
       report.findings.filter((finding) => finding.waiver !== undefined),
     );
-    // 18 pilot findings (16 start points + 2 pupil clearances) plus 30 from
-    // Wave 1: rotated / mirrored marks inherit their start points, and two
-    // geometric squeezes are documented (pencil point, refresh arc probe).
+    // 18 pilot findings (16 start points + 2 pupil clearances), 30 from Wave 1,
+    // and 5 from the STOP-2 decisions: one start point on the redesigned link
+    // plus four 1.5-unit clearances around the alert-triangle's restored dot.
     // A rule-level waiver covers every finding of that rule on the icon, so
     // this counts findings, not waiver entries.
-    expect(waived.length).toBe(48);
+    expect(waived.length).toBe(53);
     for (const finding of waived) {
       expect(finding.severity).toBe("info");
       expect(finding.waiver?.reason.trim().length ?? 0).toBeGreaterThan(0);
@@ -153,15 +153,48 @@ describe("the icon set", () => {
     }
   });
 
-  it("declares rotation only on the three rotation probes (ADR-016 A5)", () => {
+  it("pins the STOP-2 link and alert-triangle geometry", () => {
+    const link = iconById("link");
+    expect(link, "link is registered").toBeDefined();
+    expect(link?.contours).toHaveLength(2);
+    expect(link?.contours.every((spec) => spec.role === "outer")).toBe(true);
+    expect(link?.contours.map((spec) => spec.name)).toEqual(["upper link", "lower link"]);
+
+    const alertTriangle = iconById("alert-triangle");
+    expect(alertTriangle, "alert-triangle is registered").toBeDefined();
+    const dot = alertTriangle?.contours.find((spec) => spec.name === "dot");
+    expect(dot, "the exclamation dot exists").toBeDefined();
+    expect(dot?.role).toBe("outer");
+    expect(dot?.anchors).toEqual([[12, 17.5]]);
+
+    // The 1.5-unit clearances are a documented icon-level waiver, not a rule
+    // change: all four spacing findings are still produced and all are waived.
+    const spacing =
+      alertTriangle === undefined
+        ? []
+        : validateIcon(alertTriangle).findings.filter(
+            (finding) => finding.rule === "spacing.minimum",
+          );
+    expect(spacing).toHaveLength(4);
+    for (const finding of spacing) {
+      expect(finding.severity).toBe("info");
+      expect(finding.waiver?.rule).toBe("spacing.minimum");
+      expect(finding.waiver?.reason).toContain("没有点的感叹号读成竖线");
+    }
+  });
+
+  it("declares rotation only on the plus -> close probe (ADR-016, STOP-2)", () => {
     const probes = MORPH_PAIRS.filter((pair) => pair.rotation === "auto").map(
       (pair) => `${pair.from}->${pair.to}`,
     );
-    expect(probes).toEqual([
-      "plus->close",
-      "chevron-down->chevron-up",
-      "chevron-right->chevron-left",
-    ]);
+    expect(probes).toEqual(["plus->close"]);
+    const chevrons = MORPH_PAIRS.filter((pair) => pair.from.startsWith("chevron-"));
+    expect(chevrons).toHaveLength(2);
+    for (const pair of chevrons) {
+      // The chevron pairs are translations, not rotations; the whole-V half turn
+      // waits for an explicitly declared angle (ADR-016 Future work).
+      expect(pair.rotation).toBeUndefined();
+    }
     for (const pair of manifest().morphPairs) {
       expect(pair.rotation, `${pair.from}->${pair.to}`).toBe(
         MORPH_PAIRS.find((candidate) => candidate.from === pair.from && candidate.to === pair.to)

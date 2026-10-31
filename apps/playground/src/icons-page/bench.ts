@@ -16,7 +16,7 @@
  * - `auto` — automatic matching, linear interpolation (pre-ADR-015 behaviour);
  * - `table` — the manifest's declared table, linear interpolation;
  * - `table + rotation` — the declared table and `rotation: "auto"` (what ships
- *   for the three rotation probes; a no-op for pairs below the 20° threshold).
+ *   for plus → close; the chevron pairs are translations and do not declare it).
  */
 
 import type { MotionDriver } from "@fluxionkine/core";
@@ -152,7 +152,7 @@ export function mountBench(): void {
     modeSelect.disabled = !hasTable;
     modeSelect.value = mode;
     modeSelect.title = hasTable
-      ? "auto: automatic matching, linear; table: declared correspondence, linear; table + rotation: declared correspondence and ADR-016 rotation (what ships for the three probes)."
+      ? "auto: automatic matching, linear; table: declared correspondence, linear; table + rotation: declared correspondence and ADR-016 rotation (what ships for plus → close)."
       : "No morph pair is registered.";
   }
 

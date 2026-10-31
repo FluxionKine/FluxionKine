@@ -241,6 +241,10 @@ waivers: [
   `Finding.waiver` 带上规则与理由，`IconReport.waived` 计数。评审包仍然能看到
   「这里有一条被接受的偏差」，而 warning 计数归零。
 - 目标：**0 个未豁免 warning**。此后报告里出现的任何 warning 都是新问题。
+- 图标级的间距偏差也走这条通道：例如 `alert-triangle` 为了放下感叹号点，允许
+  竖、点、底边之间的净距降到 1.5 单位，就在该图标定义里写一条
+  `spacing.minimum` 豁免并给出理由。**`MINIMUM_SPACING` 仍是 2**，这不是全局
+  阈值改动，也不会为别的图标放行。
 
 ## Consequences
 
@@ -390,3 +394,24 @@ P4 结束时暴露出来的七个选择，owner 授权实现方决定。结论�
   ADR-016 §5），显式表继续作为回退。15 对 × 4 模式 × 7 帧 = 420 帧仍为
   0 违例；默认路径（不传 rotation）的 pilot 黄金摘要与 Wave 1 摘要均逐字节
   通过。
+- 2026-10-31（Wave 1 · STOP-2，owner 决定后的收尾）：七个问题的决定见
+  `docs/evidence/icons/wave1-review.md` §9，其中三处改变了实现：
+
+  - **`link` 重画为两段 270° 开口弧带**（半径 5、weight 2、圆帽，圆心 (8, 8) /
+    (16, 16)、缺口相对并沿对角错开，带在中腰重叠）。没有洞、没有互扣；覆盖
+    面积 80.94 → **100.53**，为本包 outline 中位数 88.94 的 1.13×（2× 线
+    177.88）。新增 1 条 `start.canonical` 豁免（上方弧带从缺口南端起笔）。
+  - **`alert-triangle` 补回感叹号点**：竖线缩短上移为 (12, 11.5)–(12, 14)，
+    点为 (12, 17.5)、r = 1 的 `disc`。竖/点/底边与竖/两侧内边净距 1.50 / 1.50 /
+    1.51，按 §9 的图标级 `spacing.minimum` 豁免记录，理由「没有点的感叹号读成
+    竖线」；`MINIMUM_SPACING` 仍为 2。覆盖面积 120.09 → **122.34**，新增 4 条
+    被豁免 finding。集合的被豁免 findings 48 → **53**，豁免条目 37 → **39**；
+    0 error、0 未豁免 warning。
+  - **旋转范围收窄**：`chevron-down → chevron-up` 与
+    `chevron-right → chevron-left` 删除 `rotation: "auto"`，只保留
+    `plus → close`（θ = −44.7096°、误差 0.0000°）。`angularMonotonicity` 门禁
+    随之只覆盖 **1 个探针、2 条配对轮廓**；两个 chevron 是**平移，不是旋转**，
+    整个 V 翻半圈要等 ADR-016 Future work 的显式角度。15 对 × 4 模式 × 7 帧
+    = 420 帧仍 0 违例，各质量阈值未改。
+  - 集合的 outline 覆盖面积中位数随两个新几何变为 **88.94**（原 82.80）；
+    `ink.outlier` 的 2× 因子不变。这是集合统计的移动，不是阈值放宽。

@@ -264,7 +264,7 @@
       "id": "link",
       "variant": "outline",
       "family": "action",
-      "concept": "A single chain link: a closed stadium-shaped loop drawn as a 2-unit stroke.",
+      "concept": "Two open chain links, each a 3/4 arc band, staggered along the diagonal.",
       "author": "FluxionKine icon tooling (packages/icons)",
       "date": "2026-10-31",
       "status": "draft",
@@ -364,11 +364,11 @@
       "id": "alert-triangle",
       "variant": "outline",
       "family": "status",
-      "concept": "A rounded triangle outline with a single vertical exclamation bar inside.",
+      "concept": "A rounded triangle outline enclosing a vertical exclamation stem and dot.",
       "author": "FluxionKine icon tooling (packages/icons)",
       "date": "2026-10-31",
       "status": "draft",
-      "contours": 4
+      "contours": 5
     },
     {
       "id": "alert-circle",
@@ -787,8 +787,7 @@
       "contourMap": [
         { "from": 0, "to": 1 },
         { "from": 1, "to": 0 }
-      ],
-      "rotation": "auto"
+      ]
     },
     {
       "from": "chevron-right",
@@ -796,8 +795,7 @@
       "contourMap": [
         { "from": 0, "to": 0 },
         { "from": 1, "to": 1 }
-      ],
-      "rotation": "auto"
+      ]
     }
   ]
 }

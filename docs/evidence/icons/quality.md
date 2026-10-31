@@ -60,10 +60,6 @@ npx vitest run packages/icons/test/quality.test.ts
 |---|---:|---:|---:|---:|---|
 | plus → close | 0 | -44.7096° | -44.7096° | 0.0000° | 是 |
 | plus → close | 1 | -44.7096° | -44.7096° | 0.0000° | 是 |
-| chevron-down → chevron-up | 0 | 0.7670° | 0.7670° | 0.0000° | 是 |
-| chevron-down → chevron-up | 1 | 0.7670° | 0.7670° | 0.0000° | 是 |
-| chevron-right → chevron-left | 0 | 0.0000° | 0.0000° | 0.0000° | 是 |
-| chevron-right → chevron-left | 1 | 0.0000° | 0.0000° | 0.0000° | 是 |
 
 
 ## 逐对逐帧
@@ -577,10 +573,12 @@ npx vitest run packages/icons/test/quality.test.ts
   当前上限变成 `bookmark → bookmark-solid` 的 1.1327，余量只有 1.5 %。
 - `plus → minus` 的下限（0.8237）：消失轮廓按 ADR-015 §3 塌缩到自身质心，
   面积按 (1-t)² 收缩，而门禁按面积线性插值比较，这段损失是机制固有的。
-- 三个旋转探针自 A5 起声明 `rotation: "auto"`：`plus → close` 真的转了
-  （θ ≈ −44.7°，角度误差 < 0.001°，inkRatio 1.0325–1.0994 → 0.9813–0.9943）；
-  两个 chevron 是 **no-op**（θ ≈ 0.77°，低于 20° 阈值；两条臂全等且平行，
-  几何上无法区分「滑过去」与「转过去」，ADR-016 §5），仍用显式表。
+- `plus → close` 自 A5 起声明 `rotation: "auto"`：它真的转了
+  （θ ≈ −44.7°，角度误差 < 0.001°，inkRatio 1.0376–1.1081 → 0.9837–1.0015）；
+  两个 chevron 是 **平移，不是旋转**（θ ≈ 0.77°，低于 20° 阈值；两条臂全等且平行，
+  几何上无法区分「滑过去」与「转过去」，ADR-016 §5）。STOP-2 起只保留
+  `plus → close` 的 `rotation: "auto"`，chevron 对仍用显式表；整个 V 翻转半圈要等
+  以后支持显式声明角度。
 - `refresh ↔ check` **移出 Wave 1**：三种对应都过不了门禁。最好的
   arc → short 仍有 8 帧违例（1 次自交、位移 0.4668）；arc → long 有 18 帧、
   2 次自交；arc → null 掉到 inkRatio 0.7013。等 refresh 重新设计或 ADR-016 后再进。

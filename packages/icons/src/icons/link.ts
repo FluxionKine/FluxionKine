@@ -1,19 +1,47 @@
 /**
- * link — a single chain link: one horizontal stadium ring.
+ * link — two open chain links, drawn as arc bands and staggered on the diagonal.
  *
- * The stroke is a `frame` whose centreline box is 16 x 6 with a 2-unit radius,
- * so the outer outline is 18 x 8 and the hole 14 x 4 — a closed loop with a
- * 2-unit band. Two interlocking loops cannot be drawn in a stroked set: the
+ * Each link is a 270° arc band of radius 5 with round caps, so it is a C rather
+ * than a closed ring: a stroked set cannot show two interlocking loops (the
  * second link's band would cross the first link's hole, which ADR-014 D-01
- * forbids, so the mark is one link, the smallest honest reading of the concept.
+ * forbids), and the previous single closed link read as an empty capsule at
+ * 16 px. The upper arc opens to the south-east, the lower one to the north-west:
+ * the two openings face each other along the diagonal, and the bands overlap in
+ * the waist, so the mark reads as two links rather than as a broken ring.
+ *
+ * Centres (8, 8) and (16, 16) with radius 5 put the outer edge exactly on the
+ * 2..22 safe area; every anchor is a design key on the 0.5 grid.
  */
 
-import { frame } from "../construct/index";
+import { arcBand, mergeShapes } from "../construct/index";
 import type { IconDefinition } from "../construct/types";
 
 export const link: IconDefinition = {
   id: "link",
   family: "action",
-  concept: "A single chain link: a closed stadium-shaped loop drawn as a 2-unit stroke.",
-  contours: frame({ x: 4, y: 9, width: 16, height: 6, radius: 2, name: "link" }),
+  concept: "Two open chain links, each a 3/4 arc band, staggered along the diagonal.",
+  contours: mergeShapes(
+    arcBand({
+      centre: [8, 8],
+      radius: 5,
+      startAngle: 90,
+      endAngle: 360,
+      name: "upper link",
+    }),
+    arcBand({
+      centre: [16, 16],
+      radius: 5,
+      startAngle: 270,
+      endAngle: 540,
+      name: "lower link",
+    }),
+  ).contours,
+  waivers: [
+    {
+      rule: "start.canonical",
+      contour: "upper link",
+      reason:
+        "The open link is swept from the south end of its gap, so it starts at the cap rather than at the topmost point of the arc (ADR-014 D-04). The lower link starts at its topmost point and needs no waiver.",
+    },
+  ],
 };

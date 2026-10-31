@@ -307,27 +307,24 @@ export const MORPH_PAIRS: readonly MorphPair[] = [
   {
     from: "chevron-down",
     to: "chevron-up",
-    // Rotation probe. The two arms are swapped explicitly; under ADR-016's
-    // rotation the pair is a no-op (the arms are congruent capsules, so the
-    // shortest motion wins and θ stays at 0.77°). Declared "auto" so the rule
-    // and the gate see it, as plan §3 requires.
+    // An explicit arm swap, not a turn: ADR-016's rotation is a no-op for two
+    // congruent parallel capsules (θ ≈ 0.77°, below the 20° threshold), and the
+    // chevron is a translation. Turning the whole V half a turn needs a declared
+    // angle (ADR-016 Future work), so this pair does not declare `rotation`.
     contourMap: [
       { from: 0, to: 1 },
       { from: 1, to: 0 },
     ],
-    rotation: "auto",
   },
   {
     from: "chevron-right",
     to: "chevron-left",
-    // Rotation probe. Unlike the down/up pair, the passing table is the
-    // identity: the two chevrons are mirror images, so arm i's counterpart is
-    // arm i, not the other one. Like the other chevron pair, ADR-016's rotation
-    // is a no-op here (θ ≈ 0.77°, below the 20° threshold).
+    // Unlike the down/up pair the passing table is the identity: the two
+    // chevrons are mirror images, so arm i's counterpart is arm i. Also a
+    // translation, not a rotation; same reason as the down/up pair.
     contourMap: [
       { from: 0, to: 0 },
       { from: 1, to: 1 },
     ],
-    rotation: "auto",
   },
 ];

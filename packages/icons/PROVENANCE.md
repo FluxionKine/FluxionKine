@@ -99,10 +99,12 @@ ships.
 
 ## Warnings that are structural, not accidental
 
-The validator reports 0 errors across all 24 icons, and **0 unwaived warnings**:
-the 18 findings it produces are waived in the definitions themselves, with a
-reason each (ADR-014 §9). Two classes, both fixed by geometry rather than by the
-rule — the waiver records the deviation, it does not pretend the rule passed:
+The validator reports 0 errors across all 24 pilot icons, and **0 unwaived
+warnings**: the 18 findings it produced at pilot close are waived in the
+definitions themselves, with a reason each (ADR-014 §9). (Wave 1 and STOP-2
+bring the whole-set total to 53 waived findings; see the Wave 1 section below.)
+Two classes, both fixed by geometry rather than by the rule — the waiver records
+the deviation, it does not pretend the rule passed:
 
 1. **Start point (16 findings, 14 icons).** A capsule begins at a cap tangent
    point and an arc band begins at its start angle, so for vertical and diagonal
@@ -160,13 +162,32 @@ Wave 1 (A0–A4) added 38 icons and the solid variant model:
   `ring({ solid })` and `polygon({ solid })`. The corner metadata
   (`CornerSpec`) records the interior angles so `corner.radius-range` can check
   fillets by construct type without guessing geometry.
-- **Warnings**: the set reports 0 errors and 0 unwaived warnings; 48 findings
+- **Warnings**: the set reports 0 errors and 0 unwaived warnings; 53 findings
   are waived with their reasons in the definitions (18 from the pilot, 30 from
-  Wave 1). The full list is in `docs/evidence/icons/wave1-review.md` §4.
+  Wave 1, 5 from the STOP-2 rework). The full list is in
+  `docs/evidence/icons/wave1-review.md` §4.
 - **Morph pairs**: 15 declared (6 pilot + 9 Wave 1), 420 measured frames at
   0.80 ≤ inkRatio ≤ 1.15, 0 self-intersections, 0 winding flips, travel ≤ 0.4162.
   `refresh ↔ check` is deliberately not declared (all three tables fail the
   gate); see the review packet.
+
+## STOP-2 rework (2026-10-31)
+
+The owner's decisions on the Wave 1 review questions changed three things:
+
+- **`link`** is no longer one closed stadium. It is two 270° `arcBand` links with
+  round caps, staggered on the diagonal and overlapping at the waist: no hole,
+  no interlocking (the stroked set cannot honestly interlock two loops, ADR-014
+  D-01). Coverage 80.94 → 100.53 u², still 1.13× the outline median.
+- **`alert-triangle`** has its exclamation dot back as a 2-unit disc below a
+  2.5-unit stem. The stem/dot/base and stem/side clearances are 1.5 units; one
+  icon-level `spacing.minimum` waiver records that choice with the reason "an
+  exclamation mark without its dot reads as a vertical line". `MINIMUM_SPACING`
+  stays 2 for every other icon.
+- **Rotation is declared only on `plus → close`.** The two chevron pairs are
+  translations, not rotations: their `rotation: "auto"` declarations were
+  removed and the angular gate now judges one probe (two paired contours). A
+  whole-V half turn waits for the explicit-angle future work in ADR-016.
 
 Everything remains original work built only from construct parameters; no
 reference file and no third-party icon set was opened while producing it.
