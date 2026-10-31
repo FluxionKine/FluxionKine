@@ -1,0 +1,98 @@
+# Icon provenance
+
+Every icon in this package is original work for FluxionKine. None of them was
+traced, converted, re-styled or derived from `references/icon300/` or from any
+other icon set (including permissively licensed ones such as Lucide or Tabler),
+and no reference file was opened while producing them. See
+[references/README.md](../../references/README.md) for the clean-room rules and
+[ADR-014](../../docs/adr/014-icon-set.md) for the decisions this package follows.
+
+## How the geometry is produced
+
+Nothing here is hand-typed path data. Each icon in `src/icons/<id>.ts` is a list
+of **design parameters** — capsule endpoints, arc centres and angles, box corners,
+polygon vertices — passed to the primitives in `src/construct/`:
+
+| Primitive | Shape | Used for |
+|---|---|---|
+| `pill` | stadium with semicircular caps | bars, strokes, handles |
+| `arcBand` | circular band with round caps | shackle, shoulders, dome |
+| `ring` | circle + reversed circle (hole) | lenses, heads, dots |
+| `frame` | rounded rectangle + reversed rectangle (hole) | boxes, bodies |
+| `polygon` | filled polygon with optional corner fillets | play, star, heart |
+| `compose` | rotate / mirror / translate on coordinates | variants |
+
+Generation is deterministic: same parameters, byte-identical SVG. No
+`Math.random`, no clock, no locale. `npm run generate -w @fluxionkine/icons`
+writes `svg/` and `manifest.json`; `npm test` compares them byte for byte.
+
+## The two migrated icons
+
+`menu` and `close` predate this package. They were produced by
+`tooling/icons/generate-demo-icons.mjs` (retired) with a hand-rolled capsule
+built from four quarter-circle cubics (`kappa = 0.5522847498`). The migration to
+`construct/pill.ts` reproduced both files **byte for byte**:
+
+| File | Bytes | SHA-256 (unchanged since the migration) |
+|---|---:|---|
+| `svg/menu.svg` | 462 | `fd2b66c060d247ad08e4ed2b325a0928c0f3b4e38048ad684713e34c0211614a` |
+| `svg/close.svg` | 450 | `5be8bfb62c85ad973c02e30fb338bbb0d2e6da316eddccddebb534341600af96` |
+
+`test/migration.test.ts` pins those digests, so a future change to the writer or
+to `pill` cannot silently alter the historical bytes.
+
+The only difference in the migrated **manifest** is the `author` field, which
+now reads `FluxionKine icon tooling (packages/icons)` instead of the retired
+script's path. That file is generated data, not geometry.
+
+### Start-point note (spec §4.6, now a warning per ADR-014 D-04)
+
+`menu` starts each bar at its top-left tangent point, which is also the bar's
+topmost-leftmost point, so it raises no warning. Both of `close`'s diagonal
+strokes start at a cap **tangent point** while their topmost point lies on the
+cap itself, 0.55 units away — the deviation the old provenance file recorded.
+Starting on the cap apex would split a quarter arc across the path start for a
+purely cosmetic convention, and `alignContours` enumerates cyclic offsets
+anyway, so the cost is planning time only. The validator reports it once per
+contour; it is the only warning the migrated pair produces.
+
+## Morph pair
+
+`menu` (3 contours) → `close` (2 contours), per ADR-005 and spec §5.1:
+
+```json
+"contourMap": [
+  { "from": 0, "to": 0 },      // top bar    -> rising stroke
+  { "from": 1, "to": null },   // middle bar -> collapses (M2-10 fallback)
+  { "from": 2, "to": 1 }       // bottom bar -> falling stroke
+]
+```
+
+### The table records intent, and it disagrees with the matcher
+
+`matchContours` pairs **both** of `close`'s arms with the **middle** bar. The
+reason is geometric, not a bug: both arms are centred on (12, 12), so the middle
+bar's centroid distance to either arm is 0 while the outer bars' is 6; with
+equal areas and a symmetric shape, the outer bars tie for the remaining slot and
+the surplus contour is whichever index the Hungarian solver leaves over (from 2).
+
+So the animation that `createMorphPlan` actually renders is: top bar → rising
+stroke, middle bar → falling stroke, **bottom** bar collapses — not the middle
+one. Spec §5.1 says the table carries the designer's intent and a conflict with
+the matcher must be surfaced in review rather than silently rewritten, so the
+table keeps the intended correspondence and `validateMorphPair` reports
+`morph.match-agreement` as a warning. Changing which bar collapses would need a
+matcher change, which ADR-004 keeps out of an icon task.
+
+The mid-frame strips in `docs/evidence/icons/` show what actually renders.
+
+## Editorial rules for new icons
+
+1. Pick the concept from general UI vocabulary; write one sentence for the
+   manifest's `concept`.
+2. Choose parameters on the 24-unit grid: capsules and boxes at half units,
+   weight 2, corner radii from `{1, 2}`.
+3. Never paste coordinates from another icon. If a contour looks nearly
+   identical to an icon you have seen elsewhere, redraw it.
+4. Regenerate and let the validator run; every warning needs a written reason
+   in the review packet.

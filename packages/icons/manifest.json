@@ -4,8 +4,8 @@
       "id": "menu",
       "family": "navigation",
       "concept": "Three equal horizontal bars, fully rounded ends, centred vertically.",
-      "author": "FluxionKine tooling (tooling/icons/generate-demo-icons.mjs)",
-      "date": "2026-10-30",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
       "status": "draft",
       "contours": 3
     },
@@ -13,8 +13,8 @@
       "id": "close",
       "family": "navigation",
       "concept": "Two bars crossing at the centre at plus and minus 45 degrees, fully rounded ends.",
-      "author": "FluxionKine tooling (tooling/icons/generate-demo-icons.mjs)",
-      "date": "2026-10-30",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
       "status": "draft",
       "contours": 2
     }

@@ -25,6 +25,13 @@ export interface PillOptions {
   readonly weight?: number;
   /** Name used in validation reports. Default `"pill"`. */
   readonly name?: string;
+  /**
+   * Design keys for the 0.5-grid check (ADR-014 D-03). Defaults to the two cap
+   * centres — what the author literally places. Pass the centre instead when the
+   * endpoints are derived from a polar construction: a 45° diagonal's cap
+   * centres are irrational, and the design key is then the centre it pivots on.
+   */
+  readonly anchors?: readonly Point[];
 }
 
 /**
@@ -72,6 +79,6 @@ export function pill(from: Point, to: Point, options?: PillOptions): ContourSpec
     role: "outer",
     name: options?.name ?? "pill",
     contour: closedContour(segments),
-    anchors: [from, to],
+    anchors: options?.anchors ?? [from, to],
   };
 }

@@ -11,6 +11,7 @@
   "dependencies": {
     "@fluxionkine/core": "*",
     "@fluxionkine/dom": "*",
+    "@fluxionkine/icons": "*",
     "@fluxionkine/morph": "*"
   },
   "devDependencies": {

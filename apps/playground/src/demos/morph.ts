@@ -5,25 +5,34 @@
  *   spring → MotionValue<number> (progress) → createMorphPlan → bind →
  *   MotionValue<string> (path data) → bindAttribute(path, "d")
  *
- * Both icons are original work drawn on our own 24×24 grid — see
- * `src/icons/PROVENANCE.md`. The plan is built once per mode; switching
- * sampling or output rebuilds it (which is why the LRU cache is keyed on both
- * options) and re-binds, so the current progress is applied immediately.
+ * Both icons come from `@fluxionkine/icons`, the single source of truth since
+ * the migration (ADR-014). They are original work drawn on our own 24×24 grid —
+ * see `packages/icons/PROVENANCE.md`. The plan is built once per mode;
+ * switching sampling or output rebuilds it (which is why the LRU cache is keyed
+ * on both options) and re-binds, so the current progress is applied immediately.
  */
 
 import type { MotionDriver } from "@fluxionkine/core";
 import { bind, getDefaultScheduler, motionValue, spring } from "@fluxionkine/core";
 import { bindAttribute } from "@fluxionkine/dom";
+import { iconById, pathDataOf } from "@fluxionkine/icons";
 import { createMorphPlan } from "@fluxionkine/morph";
-import closeSvg from "../icons/close.svg?raw";
-import menuSvg from "../icons/menu.svg?raw";
-import { createReadout, pathDataFromSvg, prefersReducedMotion, query } from "../shared/demo";
+import { createReadout, prefersReducedMotion, query } from "../shared/demo";
 
 const SPRING = { stiffness: 170, damping: 26, mass: 1 };
 const SAMPLES = 64;
 
 type Sampling = "fixed" | "adaptive";
 type Output = "polyline" | "bezier";
+
+/** Path data for one registered icon, failing loudly if the id is unknown. */
+function pathDataFor(id: string): string {
+  const icon = iconById(id);
+  if (icon === undefined) {
+    throw new Error(`@fluxionkine/icons has no icon "${id}"`);
+  }
+  return pathDataOf(icon);
+}
 
 export function mountDemoD(): void {
   const trigger = query<HTMLButtonElement>("#morph-trigger");
@@ -36,8 +45,8 @@ export function mountDemoD(): void {
   const outputButton = query<HTMLButtonElement>("#morph-output");
 
   const scheduler = getDefaultScheduler();
-  const menu = pathDataFromSvg(menuSvg);
-  const close = pathDataFromSvg(closeSvg);
+  const menu = pathDataFor("menu");
+  const close = pathDataFor("close");
 
   let sampling: Sampling = "fixed";
   let output: Output = "polyline";

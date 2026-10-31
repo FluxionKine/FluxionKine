@@ -55,12 +55,3 @@ export function query<T extends Element>(selector: string): T {
   }
   return element;
 }
-
-/** Extract the `d` attribute from an SVG file imported with `?raw`. */
-export function pathDataFromSvg(svg: string): string {
-  const match = /<path[^>]*\sd="([^"]+)"/.exec(svg);
-  if (match === null || match[1] === undefined) {
-    throw new Error("SVG has no <path d=...> to take geometry from");
-  }
-  return match[1];
-}

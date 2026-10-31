@@ -1,0 +1,112 @@
+/**
+ * Catalog and set-level invariants.
+ *
+ * This is the file that grows with the icon set: it re-validates every icon and
+ * every morph pair through the public API, so a new icon that breaks a rule
+ * fails here even if nobody reruns the preview page. Warnings are allowed (the
+ * review packet explains them) but errors are not.
+ */
+
+import { parsePathData } from "@fluxionkine/geometry";
+import { describe, expect, it } from "vitest";
+
+import { ICONS, MORPH_PAIRS, catalog, iconById, manifestJson, svgById } from "../src/catalog";
+import { validateIcon, validateMorphPair } from "../src/validate";
+
+interface ManifestIcon {
+  readonly id: string;
+  readonly family: string;
+  readonly concept: string;
+  readonly author: string;
+  readonly date: string;
+  readonly status: string;
+  readonly contours: number;
+}
+
+interface Manifest {
+  readonly icons: readonly ManifestIcon[];
+  readonly morphPairs: readonly {
+    readonly from: string;
+    readonly to: string;
+    readonly contourMap: readonly { readonly from: number; readonly to: number | null }[];
+  }[];
+}
+
+function manifest(): Manifest {
+  return JSON.parse(manifestJson()) as Manifest;
+}
+
+describe("manifest.json", () => {
+  it("lists every registered icon in registry order", () => {
+    expect(manifest().icons.map((icon) => icon.id)).toEqual(ICONS.map((icon) => icon.id));
+  });
+
+  it("carries the fields spec §8.2 requires", () => {
+    for (const icon of manifest().icons) {
+      expect(icon.id).toMatch(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/);
+      expect(icon.family.length).toBeGreaterThan(0);
+      expect(icon.concept.length).toBeGreaterThan(10);
+      expect(icon.author.length).toBeGreaterThan(0);
+      expect(icon.date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(["draft", "review", "approved"]).toContain(icon.status);
+    }
+  });
+
+  it("declares the contour count the path really has", () => {
+    for (const icon of manifest().icons) {
+      const svg = svgById(icon.id);
+      expect(svg).toBeDefined();
+      const d = /d="([^"]+)"/.exec(svg ?? "")?.[1] ?? "";
+      expect(parsePathData(d).contours.length, `${icon.id} contour count`).toBe(icon.contours);
+    }
+  });
+
+  it("is stable across calls (no clock, no randomness)", () => {
+    expect(manifestJson()).toBe(manifestJson());
+  });
+});
+
+describe("catalog", () => {
+  it("holds one SVG per icon plus the manifest, in a stable order", () => {
+    const files = catalog();
+    expect(files.map((file) => file.path)).toEqual([
+      ...ICONS.map((icon) => `svg/${icon.id}.svg`),
+      "manifest.json",
+    ]);
+  });
+
+  it("resolves ids uniquely", () => {
+    const ids = ICONS.map((icon) => icon.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids) {
+      expect(iconById(id)).toBeDefined();
+      expect(svgById(id)).toBeDefined();
+    }
+    expect(iconById("no-such-icon")).toBeUndefined();
+  });
+});
+
+describe("the icon set", () => {
+  it("has no validation errors", () => {
+    const failures = ICONS.map((icon) => validateIcon(icon)).filter((report) => !report.ok);
+    const detail = failures
+      .map((report) => `${report.id}: ${report.findings.filter((finding) => finding.severity === "error").map((finding) => finding.message).join("; ")}`)
+      .join("\n");
+    expect(detail).toBe("");
+  });
+
+  it("declares complete morph pairs that the matcher does not contradict", () => {
+    for (const pair of MORPH_PAIRS) {
+      const from = iconById(pair.from);
+      const to = iconById(pair.to);
+      expect(from, `${pair.from} is registered`).toBeDefined();
+      expect(to, `${pair.to} is registered`).toBeDefined();
+      if (from === undefined || to === undefined) {
+        continue;
+      }
+      const findings = validateMorphPair(pair, from, to);
+      const errors = findings.filter((finding) => finding.severity === "error");
+      expect(errors, `${pair.from} -> ${pair.to}`).toEqual([]);
+    }
+  });
+});

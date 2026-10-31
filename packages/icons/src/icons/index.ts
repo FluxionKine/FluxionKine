@@ -8,9 +8,21 @@
 
 import type { IconDefinition } from "../construct/types";
 import type { MorphPair } from "../validate";
+import { close } from "./close";
+import { menu } from "./menu";
 
 /** Every pilot icon, in manifest order. */
-export const ICONS: readonly IconDefinition[] = [];
+export const ICONS: readonly IconDefinition[] = [menu, close];
 
 /** Declared morph pairs (spec §5.1). */
-export const MORPH_PAIRS: readonly MorphPair[] = [];
+export const MORPH_PAIRS: readonly MorphPair[] = [
+  {
+    from: "menu",
+    to: "close",
+    contourMap: [
+      { from: 0, to: 0 },
+      { from: 1, to: null },
+      { from: 2, to: 1 },
+    ],
+  },
+];

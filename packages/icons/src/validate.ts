@@ -79,6 +79,9 @@ export const MINIMUM_FEATURE: number = 2;
 /** Sampling used by the geometric rules. */
 const SAMPLES: number = 64;
 
+/** Sampling used to locate a contour's topmost point (an extremum, not a vertex). */
+const START_SAMPLES: number = 256;
+
 /** Slop for "equal enough" comparisons of coordinates and distances. */
 const EPSILON: number = 1e-9;
 const SPACING_TOLERANCE: number = 0.02;
@@ -550,17 +553,16 @@ export function validateIcon(icon: IconDefinition): IconReport {
   const shape = geometryShapeOf(icon) as Shape;
   const contours = icon.contours;
 
-  // Rule 4: anchors on the 0.5 grid.
+  // Rule 4: anchors on the 0.5 grid. One finding per anchor, not per coordinate.
   for (const spec of contours) {
     for (const anchor of spec.anchors) {
-      for (const value of anchor) {
-        if (Math.abs(value * 2 - Math.round(value * 2)) > 1e-6) {
-          add(
-            "grid.anchors",
-            "warning",
-            `${spec.name}: design key (${anchor[0]}, ${anchor[1]}) is off the 0.5 grid (ADR-014 D-03)`,
-          );
-        }
+      const onGrid = anchor.every((value) => Math.abs(value * 2 - Math.round(value * 2)) <= 1e-6);
+      if (!onGrid) {
+        add(
+          "grid.anchors",
+          "warning",
+          `${spec.name}: design key (${round(anchor[0])}, ${round(anchor[1])}) is off the 0.5 grid (ADR-014 D-03)`,
+        );
       }
     }
   }
@@ -743,10 +745,11 @@ export function validateIcon(icon: IconDefinition): IconReport {
     add("bounds.safe-area", "info", "sharp corners use the 0.5 safe-area allowance (spec §2.2)");
   }
 
-  // Rule 14: canonical start point.
+  // Rule 14: canonical start point. Measured on a denser resample than the
+  // other rules, because the answer is an extremum (a cap apex, not a vertex).
   contours.forEach((spec) => {
-    const poly = polyOf(spec.contour);
-    const canonical = canonicalStart(poly);
+    const dense = resampleContour(spec.contour, { samples: START_SAMPLES });
+    const canonical = canonicalStart(dense.points);
     const first = spec.contour.segments[0];
     if (first === undefined || first.type !== "M" || canonical === null) {
       return;
@@ -756,7 +759,7 @@ export function validateIcon(icon: IconDefinition): IconReport {
       add(
         "start.canonical",
         "warning",
-        `${spec.name}: starts at (${round(first.to[0])}, ${round(first.to[1])}) but the canonical start is (${round(canonical[0])}, ${round(canonical[1])}) (ADR-014 D-04)`,
+        `${spec.name}: starts at (${round(first.to[0])}, ${round(first.to[1])}); the topmost-leftmost point is ${drift.toFixed(2)} away (ADR-014 D-04)`,
       );
     }
   });
@@ -772,12 +775,13 @@ function round(value: number): string {
 }
 
 /** Topmost point of the sampled contour, leftmost on ties. */
-function canonicalStart(poly: Poly): readonly [number, number] | null {
+function canonicalStart(points: Float64Array): readonly [number, number] | null {
+  const count = Math.floor(points.length / 2);
   let bestY = Number.POSITIVE_INFINITY;
   let bestX = Number.POSITIVE_INFINITY;
-  for (let index = 0; index < poly.count; index += 1) {
-    const x = px(poly, index);
-    const y = py(poly, index);
+  for (let index = 0; index < count; index += 1) {
+    const x = points[index * 2] ?? 0;
+    const y = points[index * 2 + 1] ?? 0;
     if (y < bestY - 1e-9 || (Math.abs(y - bestY) <= 1e-9 && x < bestX)) {
       bestY = y;
       bestX = x;
