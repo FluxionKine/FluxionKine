@@ -1,0 +1,901 @@
+/**
+ * Icon validator (ADR-014 §8).
+ *
+ * Sixteen rules, three severities. Two entry points on purpose:
+ *
+ * - `validateSvgText(text)` reads the serialized file and checks structure,
+ *   commands and numbers. It trusts nothing: a hand-edited SVG must fail it.
+ * - `validateIcon(icon)` runs the geometry rules using the construct metadata
+ *   (each contour's declared role and its design anchors), then folds in the
+ *   text rules. Roles come from metadata, not from `classifyContours`, because
+ *   an overlapping union — the two arms of ✕ — has a representative point
+ *   inside the other arm and would be classified as a hole (ADR-014 D-01).
+ *
+ * Everything here is pure: no `fs`, no DOM. The preview page runs the same code
+ * in the browser, which is the point of keeping the writing to the test file.
+ */
+
+import {
+  matchContours,
+  parsePathData,
+  pointInPolygon,
+  resampleContour,
+  shapeBoundingBox,
+  signedArea,
+  tokenizePathData,
+} from "@fluxionkine/geometry";
+import type { Contour, Shape } from "@fluxionkine/geometry";
+import { formatNumber } from "@fluxionkine/morph";
+
+import type { ComposedShape, ContourSpec, IconDefinition } from "./construct/types";
+import { SOURCE_PRECISION, geometryShapeOf, svgOf } from "./write";
+
+export type Severity = "error" | "warning" | "info";
+
+export interface Finding {
+  /** Stable rule id, e.g. `"spacing.minimum"`. Tests and reports key on it. */
+  readonly rule: string;
+  readonly severity: Severity;
+  readonly message: string;
+}
+
+export interface IconReport {
+  readonly id: string;
+  readonly findings: readonly Finding[];
+  readonly errors: number;
+  readonly warnings: number;
+  readonly infos: number;
+  /** No errors. Warnings never block (ADR-014 §8). */
+  readonly ok: boolean;
+}
+
+export interface MorphContourLink {
+  readonly from: number;
+  readonly to: number | null;
+}
+
+export interface MorphPair {
+  readonly from: string;
+  readonly to: string;
+  readonly contourMap: readonly MorphContourLink[];
+}
+
+// ── Budgets (spec §4.3) ─────────────────────────────────────────────────────
+
+export const BUDGETS: {
+  readonly contours: { readonly target: number; readonly limit: number };
+  readonly cubicsPerContour: { readonly target: number; readonly limit: number };
+  readonly segmentsTotal: { readonly target: number; readonly limit: number };
+} = {
+  contours: { target: 6, limit: 10 },
+  cubicsPerContour: { target: 12, limit: 24 },
+  segmentsTotal: { target: 60, limit: 120 },
+};
+
+/** Weight, minimum spacing and minimum feature size in user units (spec §2.2). */
+export const MINIMUM_SPACING: number = 2;
+export const MINIMUM_FEATURE: number = 2;
+
+/** Sampling used by the geometric rules. */
+const SAMPLES: number = 64;
+
+/** Slop for "equal enough" comparisons of coordinates and distances. */
+const EPSILON: number = 1e-9;
+const SPACING_TOLERANCE: number = 0.02;
+const FEATURE_TOLERANCE: number = 0.02;
+
+// ── Small polygon helpers ───────────────────────────────────────────────────
+
+interface Poly {
+  readonly points: Float64Array;
+  readonly count: number;
+}
+
+function polyOf(contour: Contour): Poly {
+  const sampled = resampleContour(contour, { samples: SAMPLES });
+  return { points: sampled.points, count: SAMPLES };
+}
+
+function px(poly: Poly, index: number): number {
+  return poly.points[index * 2] ?? 0;
+}
+
+function py(poly: Poly, index: number): number {
+  return poly.points[index * 2 + 1] ?? 0;
+}
+
+function orientation(ax: number, ay: number, bx: number, by: number, cx: number, cy: number): number {
+  return (bx - ax) * (cy - ay) - (by - ay) * (cx - ax);
+}
+
+function onSegment(ax: number, ay: number, bx: number, by: number, pxv: number, pyv: number): boolean {
+  return (
+    Math.min(ax, bx) - EPSILON <= pxv &&
+    pxv <= Math.max(ax, bx) + EPSILON &&
+    Math.min(ay, by) - EPSILON <= pyv &&
+    pyv <= Math.max(ay, by) + EPSILON
+  );
+}
+
+/** `true` when the two segments share at least one point. */
+function segmentsTouch(
+  a0x: number,
+  a0y: number,
+  a1x: number,
+  a1y: number,
+  b0x: number,
+  b0y: number,
+  b1x: number,
+  b1y: number,
+): boolean {
+  const d1 = orientation(a0x, a0y, a1x, a1y, b0x, b0y);
+  const d2 = orientation(a0x, a0y, a1x, a1y, b1x, b1y);
+  const d3 = orientation(b0x, b0y, b1x, b1y, a0x, a0y);
+  const d4 = orientation(b0x, b0y, b1x, b1y, a1x, a1y);
+
+  if (((d1 > EPSILON && d2 < -EPSILON) || (d1 < -EPSILON && d2 > EPSILON)) &&
+      ((d3 > EPSILON && d4 < -EPSILON) || (d3 < -EPSILON && d4 > EPSILON))) {
+    return true;
+  }
+  if (Math.abs(d1) <= EPSILON && onSegment(a0x, a0y, a1x, a1y, b0x, b0y)) {
+    return true;
+  }
+  if (Math.abs(d2) <= EPSILON && onSegment(a0x, a0y, a1x, a1y, b1x, b1y)) {
+    return true;
+  }
+  if (Math.abs(d3) <= EPSILON && onSegment(b0x, b0y, b1x, b1y, a0x, a0y)) {
+    return true;
+  }
+  if (Math.abs(d4) <= EPSILON && onSegment(b0x, b0y, b1x, b1y, a1x, a1y)) {
+    return true;
+  }
+  return false;
+}
+
+/** Minimum distance between a point and a segment. */
+function pointSegmentDistance(
+  pxv: number,
+  pyv: number,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+): number {
+  const dx = bx - ax;
+  const dy = by - ay;
+  const lengthSquared = dx * dx + dy * dy;
+  if (!(lengthSquared > 0)) {
+    return Math.hypot(pxv - ax, pyv - ay);
+  }
+  const t = Math.min(1, Math.max(0, ((pxv - ax) * dx + (pyv - ay) * dy) / lengthSquared));
+  return Math.hypot(pxv - (ax + dx * t), pyv - (ay + dy * t));
+}
+
+/** Minimum distance between two closed polylines. */
+function polylineDistance(a: Poly, b: Poly): number {
+  let best = Number.POSITIVE_INFINITY;
+  for (let i = 0; i < a.count; i += 1) {
+    const ax = px(a, i);
+    const ay = py(a, i);
+    for (let j = 0; j < b.count; j += 1) {
+      const k = (j + 1) % b.count;
+      best = Math.min(best, pointSegmentDistance(ax, ay, px(b, j), py(b, j), px(b, k), py(b, k)));
+    }
+  }
+  for (let j = 0; j < b.count; j += 1) {
+    const bx = px(b, j);
+    const by = py(b, j);
+    for (let i = 0; i < a.count; i += 1) {
+      const k = (i + 1) % a.count;
+      best = Math.min(best, pointSegmentDistance(bx, by, px(a, i), py(a, i), px(a, k), py(a, k)));
+    }
+  }
+  return best;
+}
+
+/** `true` when any edge of one polyline meets any edge of the other. */
+function polylinesIntersect(a: Poly, b: Poly): boolean {
+  for (let i = 0; i < a.count; i += 1) {
+    const i2 = (i + 1) % a.count;
+    for (let j = 0; j < b.count; j += 1) {
+      const j2 = (j + 1) % b.count;
+      if (
+        segmentsTouch(
+          px(a, i),
+          py(a, i),
+          px(a, i2),
+          py(a, i2),
+          px(b, j),
+          py(b, j),
+          px(b, j2),
+          py(b, j2),
+        )
+      ) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/** `true` when a polyline crosses itself. Adjacent edges are not compared. */
+function selfIntersects(poly: Poly): boolean {
+  for (let i = 0; i < poly.count; i += 1) {
+    const i2 = (i + 1) % poly.count;
+    for (let j = i + 1; j < poly.count; j += 1) {
+      const j2 = (j + 1) % poly.count;
+      const adjacent = i2 === j || j2 === i || i === j;
+      if (adjacent) {
+        continue;
+      }
+      if (
+        segmentsTouch(
+          px(poly, i),
+          py(poly, i),
+          px(poly, i2),
+          py(poly, i2),
+          px(poly, j),
+          py(poly, j),
+          px(poly, j2),
+          py(poly, j2),
+        )
+      ) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+/** Every vertex of `inner` lies inside `outer`'s polygon. */
+function containsPolyline(outer: Poly, inner: Poly): boolean {
+  for (let index = 0; index < inner.count; index += 1) {
+    if (!pointInPolygon(px(inner, index), py(inner, index), outer.points)) {
+      return false;
+    }
+  }
+  return true;
+}
+
+/**
+ * Local width at a boundary point, measured inward along the normal.
+ *
+ * The first boundary crossing along the inward normal is the local thickness:
+ * 2 for a 2-unit stroke, smaller for a sliver, larger across the body of a solid
+ * shape. Sharp convex corners make this small by construction — that is the
+ * "protrusion thinner than 2" the spec §2.2 forbids, so it is reported, once per
+ * contour, with the measured value.
+ */
+function minimumLocalWidth(spec: ContourSpec, poly: Poly): number {
+  const inwardSign = spec.role === "outer" ? 1 : -1;
+  let best = Number.POSITIVE_INFINITY;
+  for (let index = 0; index < poly.count; index += 1) {
+    const previous = (index + poly.count - 1) % poly.count;
+    const next = (index + 1) % poly.count;
+    const tangentX = px(poly, next) - px(poly, previous);
+    const tangentY = py(poly, next) - py(poly, previous);
+    const length = Math.hypot(tangentX, tangentY);
+    if (!(length > 0)) {
+      continue;
+    }
+    // Clockwise outer contours keep the interior on their right.
+    const normalX = (-tangentY / length) * inwardSign;
+    const normalY = (tangentX / length) * inwardSign;
+    const originX = px(poly, index);
+    const originY = py(poly, index);
+
+    for (let edge = 0; edge < poly.count; edge += 1) {
+      if (edge === index || edge === previous) {
+        continue;
+      }
+      const edgeEnd = (edge + 1) % poly.count;
+      const ax = px(poly, edge);
+      const ay = py(poly, edge);
+      const bx = px(poly, edgeEnd);
+      const by = py(poly, edgeEnd);
+      const hit = raySegmentDistance(originX, originY, normalX, normalY, ax, ay, bx, by);
+      if (hit !== null && hit < best) {
+        best = hit;
+      }
+    }
+  }
+  return best;
+}
+
+/** Distance along a unit ray to its first intersection with a segment. */
+function raySegmentDistance(
+  originX: number,
+  originY: number,
+  dirX: number,
+  dirY: number,
+  ax: number,
+  ay: number,
+  bx: number,
+  by: number,
+): number | null {
+  const edgeX = bx - ax;
+  const edgeY = by - ay;
+  const denominator = dirX * edgeY - dirY * edgeX;
+  if (Math.abs(denominator) < 1e-12) {
+    return null;
+  }
+  const t = ((ax - originX) * edgeY - (ay - originY) * edgeX) / denominator;
+  const u = ((ax - originX) * dirY - (ay - originY) * dirX) / denominator;
+  if (t <= 1e-6 || u < -1e-9 || u > 1 + 1e-9) {
+    return null;
+  }
+  return t;
+}
+
+// ── SVG document checks (rules 1–3) ────────────────────────────────────────
+
+const SVG_NAMESPACE: string = "http://www.w3.org/2000/svg";
+const VIEW_BOX: string = "0 0 24 24";
+const ROOT_ATTRIBUTES: ReadonlySet<string> = new Set(["xmlns", "viewBox", "role", "aria-hidden"]);
+const PATH_ATTRIBUTES: ReadonlySet<string> = new Set(["fill", "d"]);
+const ALLOWED_ELEMENTS: ReadonlySet<string> = new Set(["svg", "title", "path"]);
+
+interface Tag {
+  readonly name: string;
+  readonly attributes: Record<string, string>;
+  readonly selfClosing: boolean;
+  readonly closing: boolean;
+}
+
+const TAG_PATTERN: RegExp =
+  /<(\/?)([A-Za-z][A-Za-z0-9:_-]*)((?:\s+[A-Za-z_:][A-Za-z0-9_.:-]*\s*=\s*"[^"]*")*)\s*(\/?)>/g;
+const ATTRIBUTE_PATTERN: RegExp = /([A-Za-z_:][A-Za-z0-9_.:-]*)\s*=\s*"([^"]*)"/g;
+
+function parseTags(text: string): Tag[] {
+  const tags: Tag[] = [];
+  TAG_PATTERN.lastIndex = 0;
+  let match = TAG_PATTERN.exec(text);
+  while (match !== null) {
+    const attributes: Record<string, string> = {};
+    const attributeText = match[3] ?? "";
+    ATTRIBUTE_PATTERN.lastIndex = 0;
+    let attribute = ATTRIBUTE_PATTERN.exec(attributeText);
+    while (attribute !== null) {
+      attributes[attribute[1] ?? ""] = attribute[2] ?? "";
+      attribute = ATTRIBUTE_PATTERN.exec(attributeText);
+    }
+    tags.push({
+      name: match[2] ?? "",
+      attributes,
+      selfClosing: (match[4] ?? "") === "/",
+      closing: (match[1] ?? "") === "/",
+    });
+    match = TAG_PATTERN.exec(text);
+  }
+  return tags;
+}
+
+/** Rules 1–3: root element, allowed children and attributes, commands, numbers. */
+export function validateSvgText(svg: string): Finding[] {
+  const findings: Finding[] = [];
+  const error = (rule: string, message: string): void => {
+    findings.push({ rule, severity: "error", message });
+  };
+
+  if (/<!--/.test(svg)) {
+    error("svg.document", "comments are not allowed (spec §3.2)");
+  }
+  if (/<!DOCTYPE/i.test(svg) || /<\?xml/i.test(svg)) {
+    error("svg.document", "XML declaration / DOCTYPE are not allowed (spec §3.2)");
+  }
+
+  const tags = parseTags(svg);
+  const first = tags[0];
+  if (first === undefined || first.name !== "svg" || first.closing) {
+    error("svg.document", "the root element must be <svg>");
+    return findings;
+  }
+  if (tags.length < 2 || tags[tags.length - 1]?.name !== "svg" || tags[tags.length - 1]?.closing !== true) {
+    error("svg.document", "the root element is not closed");
+  }
+
+  for (const tag of tags) {
+    if (!ALLOWED_ELEMENTS.has(tag.name)) {
+      error("svg.elements", `element <${tag.name}> is not allowed (spec §3.1)`);
+    }
+  }
+
+  for (const [name, value] of Object.entries(first.attributes)) {
+    if (!ROOT_ATTRIBUTES.has(name)) {
+      error("svg.attributes", `<svg> may not carry "${name}" (spec §3.1)`);
+    }
+    if (name === "viewBox" && value !== VIEW_BOX) {
+      error("svg.attributes", `viewBox must be "${VIEW_BOX}", found "${value}"`);
+    }
+    if (name === "xmlns" && value !== SVG_NAMESPACE) {
+      error("svg.attributes", `xmlns must be "${SVG_NAMESPACE}", found "${value}"`);
+    }
+  }
+  if (first.attributes["viewBox"] === undefined) {
+    error("svg.attributes", 'missing viewBox="0 0 24 24"');
+  }
+  if (first.attributes["xmlns"] === undefined) {
+    error("svg.attributes", "missing xmlns");
+  }
+
+  const paths = tags.filter((tag) => tag.name === "path" && !tag.closing);
+  if (paths.length !== 1) {
+    error("svg.attributes", `expected exactly one <path>, found ${paths.length} (spec §3.1)`);
+  }
+  const titles = tags.filter((tag) => tag.name === "title" && !tag.closing);
+  if (titles.length > 1) {
+    error("svg.attributes", `expected at most one <title>, found ${titles.length}`);
+  }
+
+  const body = paths[0];
+  const d = body?.attributes["d"];
+  if (body !== undefined) {
+    for (const [name, value] of Object.entries(body.attributes)) {
+      if (!PATH_ATTRIBUTES.has(name)) {
+        error("svg.attributes", `<path> may not carry "${name}" (spec §3.2)`);
+      }
+      if (name === "fill" && value !== "currentColor") {
+        error("svg.attributes", `<path fill> must be "currentColor", found "${value}"`);
+      }
+    }
+    if (body.attributes["fill"] === undefined) {
+      error("svg.attributes", '<path> is missing fill="currentColor"');
+    }
+  }
+  if (d === undefined || d.length === 0) {
+    error("svg.attributes", "<path> has no d attribute");
+    return findings;
+  }
+
+  findings.push(...validatePathDataText(d));
+  return findings;
+}
+
+/** Rules 2–3 on a bare `d` string. */
+export function validatePathDataText(d: string): Finding[] {
+  const findings: Finding[] = [];
+  const tokens = tokenizePathData(d);
+
+  for (const token of tokens) {
+    if (token.kind !== "command") {
+      continue;
+    }
+    if (token.command !== token.command.toUpperCase()) {
+      findings.push({
+        rule: "path.commands",
+        severity: "error",
+        message: `relative command "${token.command}" (only absolute M L C Z are written, ADR-014 D-02)`,
+      });
+    } else if (!"MLCZ".includes(token.command)) {
+      findings.push({
+        rule: "path.commands",
+        severity: "error",
+        message: `command "${token.command}" is not emitted (only M L C Z, ADR-014 D-02)`,
+      });
+    }
+  }
+
+  for (let index = 0; index < tokens.length; index += 1) {
+    const token = tokens[index];
+    if (token === undefined || token.kind !== "number") {
+      continue;
+    }
+    const raw = rawNumberOf(d, token.position);
+    const canonical = formatNumber(token.value, SOURCE_PRECISION);
+    if (raw !== canonical) {
+      findings.push({
+        rule: "path.precision",
+        severity: "error",
+        message: `"${raw}" is not the canonical source-tier form (expected "${canonical}", ADR-010 §2)`,
+      });
+    }
+  }
+
+  return findings;
+}
+
+/** The source text of the number that starts at `position`. */
+function rawNumberOf(d: string, position: number): string {
+  const slice = d.slice(position);
+  const match = /^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/.exec(slice);
+  return match === null ? "" : match[0];
+}
+
+// ── Geometry checks (rules 4–14) ───────────────────────────────────────────
+
+interface Pairing {
+  readonly a: number;
+  readonly b: number;
+  readonly intersect: boolean;
+  readonly distance: number;
+}
+
+function analysePairs(contours: readonly ContourSpec[], polys: readonly Poly[]): Pairing[] {
+  const pairs: Pairing[] = [];
+  for (let a = 0; a < contours.length; a += 1) {
+    for (let b = a + 1; b < contours.length; b += 1) {
+      const polyA = polys[a];
+      const polyB = polys[b];
+      if (polyA === undefined || polyB === undefined) {
+        continue;
+      }
+      const intersect = polylinesIntersect(polyA, polyB);
+      pairs.push({
+        a,
+        b,
+        intersect,
+        distance: intersect ? 0 : polylineDistance(polyA, polyB),
+      });
+    }
+  }
+  return pairs;
+}
+
+/**
+ * Every rule that needs the construct metadata plus the generated SVG.
+ *
+ * @param icon a complete icon definition (contours, roles, anchors, id)
+ * @throws {RangeError} when the geometry is unparsable — that would make every
+ *   later rule meaningless, so it is a throw, not a finding.
+ */
+export function validateIcon(icon: IconDefinition): IconReport {
+  const findings: Finding[] = [];
+  const add = (rule: string, severity: Severity, message: string): void => {
+    findings.push({ rule, severity, message });
+  };
+
+  const svg = svgOf(icon);
+  findings.push(...validateSvgText(svg));
+
+  const shape = geometryShapeOf(icon) as Shape;
+  const contours = icon.contours;
+
+  // Rule 4: anchors on the 0.5 grid.
+  for (const spec of contours) {
+    for (const anchor of spec.anchors) {
+      for (const value of anchor) {
+        if (Math.abs(value * 2 - Math.round(value * 2)) > 1e-6) {
+          add(
+            "grid.anchors",
+            "warning",
+            `${spec.name}: design key (${anchor[0]}, ${anchor[1]}) is off the 0.5 grid (ADR-014 D-03)`,
+          );
+        }
+      }
+    }
+  }
+
+  // Rules 5–6: closure, zero-length segments, winding versus role.
+  contours.forEach((spec) => {
+    const contour = spec.contour;
+    if (!contour.closed) {
+      add("path.closure", "error", `${spec.name}: sub-path is not closed`);
+    }
+    if (contour.degenerate) {
+      add("path.closure", "error", `${spec.name}: sub-path carries no drawable geometry`);
+    }
+    let previous: readonly [number, number] | null = null;
+    contour.segments.forEach((segment, segmentIndex) => {
+      if (segment.type === "Z") {
+        return;
+      }
+      const sameEndpoint =
+        previous !== null && segment.to[0] === previous[0] && segment.to[1] === previous[1];
+      if (sameEndpoint) {
+        const flatCubic =
+          segment.type === "C" &&
+          segment.c1[0] === segment.to[0] &&
+          segment.c1[1] === segment.to[1] &&
+          segment.c2[0] === segment.to[0] &&
+          segment.c2[1] === segment.to[1];
+        if (segment.type === "L" || flatCubic) {
+          add(
+            "path.duplicate",
+            "error",
+            `${spec.name}: zero-length segment at index ${segmentIndex}`,
+          );
+        }
+      }
+      previous = segment.to;
+    });
+
+    const area = signedArea(contour);
+    if (spec.role === "outer" && !(area > 0)) {
+      add(
+        "winding.role",
+        "error",
+        `${spec.name}: declared outer but signedArea is ${area.toFixed(3)} (must be > 0)`,
+      );
+    }
+    if (spec.role === "hole" && !(area < 0)) {
+      add(
+        "winding.role",
+        "error",
+        `${spec.name}: declared hole but signedArea is ${area.toFixed(3)} (must be < 0)`,
+      );
+    }
+  });
+
+  // Rule 7: no self-intersection within one contour.
+  const polys = contours.map((spec) => polyOf(spec.contour));
+  contours.forEach((spec, index) => {
+    const poly = polys[index];
+    if (poly !== undefined && selfIntersects(poly)) {
+      add("path.self-intersection", "error", `${spec.name}: contour crosses itself (spec §5.3)`);
+    }
+  });
+
+  const pairs = analysePairs(contours, polys);
+
+  // Rules 8–10: hole containment, union overlaps, minimum spacing.
+  for (const pair of pairs) {
+    const a = contours[pair.a];
+    const b = contours[pair.b];
+    const polyA = polys[pair.a];
+    const polyB = polys[pair.b];
+    if (a === undefined || b === undefined || polyA === undefined || polyB === undefined) {
+      continue;
+    }
+    if (pair.intersect) {
+      if (a.role === "hole" || b.role === "hole") {
+        add(
+          "hole.containment",
+          "error",
+          `${a.name} and ${b.name} overlap partially; a hole must sit strictly inside an outer contour (ADR-014 D-01)`,
+        );
+      } else {
+        add("union.overlap", "info", `${a.name} and ${b.name} overlap: filled as a union (ADR-014 D-01)`);
+      }
+      continue;
+    }
+    if (pair.distance < MINIMUM_SPACING - SPACING_TOLERANCE) {
+      add(
+        "spacing.minimum",
+        "warning",
+        `${a.name} and ${b.name} are ${pair.distance.toFixed(2)} apart (spec §5.2 asks for >= ${MINIMUM_SPACING})`,
+      );
+    }
+  }
+
+  for (const [index, spec] of contours.entries()) {
+    if (spec.role !== "hole") {
+      continue;
+    }
+    const poly = polys[index];
+    if (poly === undefined) {
+      continue;
+    }
+    const parent = contours.findIndex((candidate, other) => {
+      const candidatePoly = polys[other];
+      return (
+        other !== index &&
+        candidate.role === "outer" &&
+        candidatePoly !== undefined &&
+        containsPolyline(candidatePoly, poly)
+      );
+    });
+    if (parent < 0) {
+      add("hole.containment", "error", `${spec.name}: hole is not inside any outer contour (ADR-014 D-01)`);
+    }
+  }
+
+  // Rule 11: minimum feature width.
+  contours.forEach((spec, index) => {
+    const poly = polys[index];
+    if (poly === undefined) {
+      return;
+    }
+    const width = minimumLocalWidth(spec, poly);
+    if (Number.isFinite(width) && width < MINIMUM_FEATURE - FEATURE_TOLERANCE) {
+      add(
+        "detail.minimum",
+        "warning",
+        `${spec.name}: thinnest measured feature is ${width.toFixed(2)} (spec §2.2 asks for >= ${MINIMUM_FEATURE})`,
+      );
+    }
+  });
+
+  // Rule 12: complexity budgets.
+  if (contours.length > BUDGETS.contours.limit) {
+    add("complexity.contours", "error", `${contours.length} contours exceeds the hard limit of ${BUDGETS.contours.limit}`);
+  } else if (contours.length > BUDGETS.contours.target) {
+    add("complexity.contours", "warning", `${contours.length} contours exceeds the target of ${BUDGETS.contours.target}`);
+  }
+
+  let totalSegments = 0;
+  for (const spec of contours) {
+    let cubics = 0;
+    for (const segment of spec.contour.segments) {
+      if (segment.type === "C") {
+        cubics += 1;
+      }
+    }
+    totalSegments += spec.contour.segments.length;
+    if (cubics > BUDGETS.cubicsPerContour.limit) {
+      add("complexity.cubics", "error", `${spec.name}: ${cubics} cubics exceeds the hard limit of ${BUDGETS.cubicsPerContour.limit}`);
+    } else if (cubics > BUDGETS.cubicsPerContour.target) {
+      add("complexity.cubics", "warning", `${spec.name}: ${cubics} cubics exceeds the target of ${BUDGETS.cubicsPerContour.target}`);
+    }
+  }
+  if (totalSegments > BUDGETS.segmentsTotal.limit) {
+    add("complexity.segments", "error", `${totalSegments} segments exceeds the hard limit of ${BUDGETS.segmentsTotal.limit}`);
+  } else if (totalSegments > BUDGETS.segmentsTotal.target) {
+    add("complexity.segments", "warning", `${totalSegments} segments exceeds the target of ${BUDGETS.segmentsTotal.target}`);
+  }
+
+  // Rule 13: canvas and safe area.
+  const box = shapeBoundingBox(shape);
+  const outsideCanvas = box.minX < 0 || box.minY < 0 || box.maxX > 24 || box.maxY > 24;
+  const outsideSafe = box.minX < 1.5 || box.minY < 1.5 || box.maxX > 22.5 || box.maxY > 22.5;
+  if (outsideCanvas) {
+    add(
+      "bounds.canvas",
+      "error",
+      `bounding box [${box.minX.toFixed(2)}, ${box.minY.toFixed(2)}, ${box.maxX.toFixed(2)}, ${box.maxY.toFixed(2)}] leaves the 24x24 canvas`,
+    );
+  } else if (outsideSafe) {
+    add(
+      "bounds.safe-area",
+      "warning",
+      `bounding box [${box.minX.toFixed(2)}, ${box.minY.toFixed(2)}, ${box.maxX.toFixed(2)}, ${box.maxY.toFixed(2)}] leaves the 2..22 safe area by more than the 0.5 sharp-corner allowance`,
+    );
+  } else if (box.minX < 2 || box.minY < 2 || box.maxX > 22 || box.maxY > 22) {
+    add("bounds.safe-area", "info", "sharp corners use the 0.5 safe-area allowance (spec §2.2)");
+  }
+
+  // Rule 14: canonical start point.
+  contours.forEach((spec) => {
+    const poly = polyOf(spec.contour);
+    const canonical = canonicalStart(poly);
+    const first = spec.contour.segments[0];
+    if (first === undefined || first.type !== "M" || canonical === null) {
+      return;
+    }
+    const drift = Math.hypot(first.to[0] - canonical[0], first.to[1] - canonical[1]);
+    if (drift > 0.25) {
+      add(
+        "start.canonical",
+        "warning",
+        `${spec.name}: starts at (${round(first.to[0])}, ${round(first.to[1])}) but the canonical start is (${round(canonical[0])}, ${round(canonical[1])}) (ADR-014 D-04)`,
+      );
+    }
+  });
+
+  const errors = findings.filter((finding) => finding.severity === "error").length;
+  const warnings = findings.filter((finding) => finding.severity === "warning").length;
+  const infos = findings.filter((finding) => finding.severity === "info").length;
+  return { id: icon.id, findings, errors, warnings, infos, ok: errors === 0 };
+}
+
+function round(value: number): string {
+  return formatNumber(value, SOURCE_PRECISION);
+}
+
+/** Topmost point of the sampled contour, leftmost on ties. */
+function canonicalStart(poly: Poly): readonly [number, number] | null {
+  let bestY = Number.POSITIVE_INFINITY;
+  let bestX = Number.POSITIVE_INFINITY;
+  for (let index = 0; index < poly.count; index += 1) {
+    const x = px(poly, index);
+    const y = py(poly, index);
+    if (y < bestY - 1e-9 || (Math.abs(y - bestY) <= 1e-9 && x < bestX)) {
+      bestY = y;
+      bestX = x;
+    }
+  }
+  return Number.isFinite(bestY) ? [bestX, bestY] : null;
+}
+
+// ── Morph pairs (rules 15–16) ──────────────────────────────────────────────
+
+/**
+ * Rule 15: the correspondence table is complete; rule 16: it agrees with what
+ * `matchContours` actually pairs. Disagreement is a warning, because the table
+ * is design intent and the matcher is a heuristic (spec §5.1).
+ */
+export function validateMorphPair(
+  pair: MorphPair,
+  from: IconDefinition,
+  to: IconDefinition,
+): Finding[] {
+  const findings: Finding[] = [];
+  const add = (rule: string, severity: Severity, message: string): void => {
+    findings.push({ rule, severity, message });
+  };
+
+  const seenFrom = new Set<number>();
+  const seenTo = new Set<number>();
+  for (const link of pair.contourMap) {
+    if (!Number.isInteger(link.from) || link.from < 0 || link.from >= from.contours.length) {
+      add("morph.contour-map", "error", `${pair.from} -> ${pair.to}: from index ${link.from} is out of range`);
+      continue;
+    }
+    if (seenFrom.has(link.from)) {
+      add("morph.contour-map", "error", `${pair.from} -> ${pair.to}: contour ${link.from} is mapped twice`);
+    }
+    seenFrom.add(link.from);
+    if (link.to === null) {
+      continue;
+    }
+    if (!Number.isInteger(link.to) || link.to < 0 || link.to >= to.contours.length) {
+      add("morph.contour-map", "error", `${pair.from} -> ${pair.to}: to index ${link.to} is out of range`);
+      continue;
+    }
+    if (seenTo.has(link.to)) {
+      add("morph.contour-map", "error", `${pair.from} -> ${pair.to}: target ${link.to} is claimed twice`);
+    }
+    seenTo.add(link.to);
+  }
+  for (let index = 0; index < from.contours.length; index += 1) {
+    if (!seenFrom.has(index)) {
+      add(
+        "morph.contour-map",
+        "error",
+        `${pair.from} -> ${pair.to}: contour ${index} has no entry (spec §5.1)`,
+      );
+    }
+  }
+
+  const result = matchContours(geometryShapeOf(from) as Shape, geometryShapeOf(to) as Shape);
+  const expected = new Map<number, number | null>();
+  for (let index = 0; index < from.contours.length; index += 1) {
+    expected.set(index, null);
+  }
+  for (const match of result.matches) {
+    expected.set(match.from, match.to);
+  }
+  const declared = new Map<number, number | null>();
+  for (const link of pair.contourMap) {
+    declared.set(link.from, link.to);
+  }
+  const conflicts: string[] = [];
+  for (const [fromIndex, expectedTo] of expected) {
+    const declaredTo = declared.get(fromIndex) ?? null;
+    if (declaredTo !== expectedTo) {
+      conflicts.push(`#${fromIndex}: declared ${declaredTo ?? "null"}, matched ${expectedTo ?? "null"}`);
+    }
+  }
+  if (conflicts.length > 0) {
+    add(
+      "morph.match-agreement",
+      "warning",
+      `${pair.from} -> ${pair.to}: contourMap disagrees with matchContours (${conflicts.join("; ")})`,
+    );
+  }
+
+  return findings;
+}
+
+/** Convenience for reports: validate a whole set plus its morph pairs. */
+export function validateSet(
+  icons: readonly IconDefinition[],
+  pairs: readonly MorphPair[],
+): { readonly reports: readonly IconReport[]; readonly pairFindings: readonly Finding[] } {
+  const reports = icons.map((icon) => validateIcon(icon));
+  const byId = new Map(icons.map((icon) => [icon.id, icon]));
+  const pairFindings: Finding[] = [];
+  for (const pair of pairs) {
+    const from = byId.get(pair.from);
+    const to = byId.get(pair.to);
+    if (from === undefined || to === undefined) {
+      pairFindings.push({
+        rule: "morph.contour-map",
+        severity: "error",
+        message: `${pair.from} -> ${pair.to}: unknown icon id`,
+      });
+      continue;
+    }
+    pairFindings.push(...validateMorphPair(pair, from, to));
+  }
+  return { reports, pairFindings };
+}
+
+/** Re-exported so callers can build overlays without importing geometry. */
+export function sampledPoints(shape: ComposedShape): Float64Array[] {
+  return shape.contours.map((spec) => resampleContour(spec.contour, { samples: SAMPLES }).points);
+}
+
+/** Parses a generated `d` back into a shape (used by the preview page). */
+export function parseD(d: string): Shape {
+  return parsePathData(d);
+}

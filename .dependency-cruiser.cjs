@@ -1,8 +1,10 @@
 /**
- * Package boundary rules — see docs/adr/004-package-boundaries.md
+ * Package boundary rules — see docs/adr/004-package-boundaries.md and
+ * docs/adr/014-icon-set.md
  *
  *   geometry → (nothing)      core → (nothing)
  *   morph    → geometry, core dom  → core
+ *   icons    → geometry, morph
  */
 /** @type {import('dependency-cruiser').IConfiguration} */
 module.exports = {
@@ -40,6 +42,22 @@ module.exports = {
       severity: "error",
       from: { path: "^packages/dom/" },
       to: { path: "^packages/(?!dom/|core/)" },
+    },
+    {
+      name: "icons-allowed-deps",
+      comment:
+        "icons may use geometry and morph only: it is a leaf, not an engine package (ADR-014 §6).",
+      severity: "error",
+      from: { path: "^packages/icons/" },
+      to: { path: "^packages/(?!icons/|geometry/|morph/)" },
+    },
+    {
+      name: "engine-does-not-depend-on-icons",
+      comment:
+        "core / geometry / morph / dom never import the icon set; only apps/ may (ADR-014 §6).",
+      severity: "error",
+      from: { path: "^packages/(core|geometry|morph|dom)/" },
+      to: { path: "^packages/icons/" },
     },
     {
       name: "no-runtime-third-party",
