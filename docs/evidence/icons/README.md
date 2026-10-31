@@ -11,6 +11,7 @@ is generated from `packages/icons`; nothing is drawn twice.
 | `morph-<from>-to-<to>.png` | the HTML sheet above, screenshotted at 1440 × 900 |
 | `preview-390.png`, `preview-768.png`, `preview-1440.png` | `apps/playground/icons.html` at three widths, full page |
 | `grid-specimen-1440.png` | the first row of the specimen grid, cropped from `preview-1440.png`: 16 / 20 / 24 / 32 px on light and dark grounds side by side |
+| `grid-refined-1440.png`, `grid-bell-trash-1440.png` | the rows containing the four icons the 96 px refinement pass rebuilt (`settings`, `bell`, `trash`, `eye`) |
 | `construction-1440.png` | the construction overlay on `search` (2 outer contours + 1 dashed hole, 3 start dots and direction arrows, 4 anchors) |
 
 Regenerate the strips with the command above; regenerate the screenshots from the
@@ -52,9 +53,10 @@ Three of them show up in this packet:
 - `menu → close` keeps the *intended* correspondence (middle bar collapses) and
   reports a `morph.match-agreement` warning, because the matcher pairs both arms
   with the middle bar. What the strips show is the truth; the table is intent.
-- `eye` / `eye-off` keep a pupil at radius 2.2 and therefore carry the two
-  clearance warnings each: no pupil fits a 6-unit opening with a 2-unit stroke
-  and 2 units of clearance.
+- `eye` / `eye-off` keep a pupil at radius 1.9 and `eye` therefore carries its two
+  clearance warnings: no pupil fits a 6-unit opening with a 2-unit stroke and 2
+  units of clearance. `eye-off` is clean because its slash joins the lids and the
+  pupil into one silhouette.
 - Capsule and arc constructs keep their own start points, which is the source of
   the 16 start-point warnings. Moving them to the cap apex would split a quarter
   arc and change the committed `menu` / `close` bytes.

@@ -93,7 +93,7 @@
     {
       "id": "settings",
       "family": "action",
-      "concept": "A cog: a six-lobed gear outline around a round hub.",
+      "concept": "A cog: an eight-tooth gear outline around a round hub.",
       "author": "FluxionKine icon tooling (packages/icons)",
       "date": "2026-10-31",
       "status": "draft",
@@ -111,7 +111,7 @@
     {
       "id": "bell",
       "family": "social",
-      "concept": "A bell: a rounded dome over a wide lip bar with a small clapper below.",
+      "concept": "A bell: a flared body over a lip, with a clapper hanging below.",
       "author": "FluxionKine icon tooling (packages/icons)",
       "date": "2026-10-31",
       "status": "draft",

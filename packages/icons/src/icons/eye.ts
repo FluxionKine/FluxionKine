@@ -1,5 +1,5 @@
-/**
- * eye — two lid bands meeting at the corners, plus a pupil.
+﻿/**
+ * eye 鈥?two lid bands meeting at the corners, plus a pupil.
  *
  * Each lid is an arc band of radius 10 whose centreline runs exactly through its
  * two corner points, so `arcBandThrough` derives the angles and the caps land on
@@ -27,5 +27,5 @@ export const eye: IconDefinition = {
   id: "eye",
   family: "action",
   concept: "An almond-shaped lid outline around a round pupil.",
-  contours: mergeShapes(eyeLids, [disc({ centre: [12, 12], radius: 2.2, name: "pupil" })]).contours,
+  contours: mergeShapes(eyeLids, [disc({ centre: [12, 12], radius: 1.9, name: "pupil" })]).contours,
 };

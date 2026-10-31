@@ -1,9 +1,9 @@
 /**
- * trash — a lid bar with a handle, over a tapered body.
+ * trash — a lid bar with a handle above it, over a body.
  *
- * The handle is a half ring sitting on the lid, the lid is one wide bar, and the
- * body is a 11 x 10.5 centreline frame whose top edge runs through the lid. All
- * three joins are unions.
+ * The handle sits high enough to show two units above the lid (it used to be
+ * swallowed by it, which turned the icon into "a box with a thick lid"), and its
+ * caps still land inside the lid so the join is a union rather than a gap.
  */
 
 import { arcBand, frame, mergeShapes, pill } from "../construct/index";
@@ -14,7 +14,7 @@ export const trash: IconDefinition = {
   family: "action",
   concept: "A bin: a handle above a wide lid bar, over a hollow rectangular body.",
   contours: mergeShapes(
-    arcBand({ centre: [12, 8], radius: 2.5, startAngle: 180, endAngle: 360, name: "handle" }),
+    arcBand({ centre: [12, 6.5], radius: 2.5, startAngle: 180, endAngle: 360, name: "handle" }),
     pill([4, 7], [20, 7], { name: "lid" }),
     frame({ x: 6.5, y: 8.5, width: 11, height: 10.5, radius: 2, name: "body" }),
   ).contours,

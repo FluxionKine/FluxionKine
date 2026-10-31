@@ -98,28 +98,40 @@ The mid-frame strips in `docs/evidence/icons/` show what actually renders.
 
 ## Warnings that are structural, not accidental
 
-The validator reports 0 errors across all 24 icons. Twenty warnings remain on 14
-icons; ten icons have none. Two classes are worth naming, because neither can be
-fixed without changing a construct or a rule:
+The validator reports 0 errors across all 24 icons. Eighteen warnings remain on
+14 icons; ten icons have none. Two classes, both fixed by geometry rather than by
+the rule:
 
-1. **Start point (18 findings).** A capsule begins at a cap tangent point and an
+1. **Start point (16 findings).** A capsule begins at a cap tangent point and an
    arc band begins at its start angle, so for vertical and diagonal strokes the
    topmost point of the contour is the cap apex, up to a stroke weight away. That
    is ADR-014 D-04's accepted deviation, now visible at scale rather than on one
    icon. Moving the start to the apex would split a quarter arc into two pieces
    and change the committed `menu` / `close` bytes.
-2. **Pupil clearance (4 findings, `eye` and `eye-off`).** The almond's opening is
-   6 units tall; the stroke takes 2 at each edge and the rule asks for 2 more on
-   each side, which leaves no room for a pupil at all. The pupil is drawn at
-   radius 2.2 instead of shrinking to a dot, and the 0.8-unit gap is reported.
-   The alternative — a hole instead of two lid bands — measures the same distance
-   and produces the same warning, so the simpler construction stays.
+2. **Pupil clearance (2 findings, `eye` only).** The almond's opening is 6 units
+   tall; the stroke takes 2 at each edge and the rule asks for 2 more on each
+   side, which leaves no room for a pupil at all. The pupil is drawn at radius
+   1.9 (down from 2.2 during the refinement pass) and the 1.1-unit gap is
+   reported. `eye-off` no longer warns: its slash intersects both lids and the
+   pupil, so ADR-014's "joined through a third contour" exception applies.
 
 `matchContours` also disagrees with the decoded table for `eye` → `eye-off`: the
 slash covers the pupil, so the pupil's representative point falls inside the
 slash and the pupil is classified as a hole group member with no partner. The
 animation therefore fades the pupil out while the slash grows in, rather than
 morphing pupil to pupil. The declared table still records the intent.
+
+## What the refinement pass changed
+
+A 96 px visual review of the whole set found four icons that did not survive
+enlargement; all four were rebuilt from parameters, none were nudged:
+
+| Icon | Was | Is |
+|---|---|---|
+| `bell` | a dome as wide as its lip, with the clapper swallowed by the bar: it read as a hat | body is an arc band swept 220° so its ends flare outward, lip overhangs by one unit, clapper hangs 2.5 units clear |
+| `settings` | six deep lobes: it read as a flower | eight shallow teeth (9.5 / 7.6) with only the tips filleted — eight cubics, back inside the per-contour target |
+| `trash` | handle buried in the lid: a box with a thick lid | handle raised to show two units above the lid, still overlapping it |
+| `eye` / `eye-off` | pupil at radius 2.2, 0.8 units from each lid | pupil at 1.9, 1.1 units clear |
 
 ## Editorial rules for new icons
 

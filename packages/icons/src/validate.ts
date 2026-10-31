@@ -96,6 +96,25 @@ function pairKey(a: number, b: number): string {
   return a < b ? `${a}:${b}` : `${b}:${a}`;
 }
 
+/**
+ * `true` when both contours intersect some third contour.
+ *
+ * That means they are already one silhouette through a connecting stroke, so
+ * their mutual distance is the connecting stroke's width rather than a gap a
+ * viewer could see (ADR-014 §8 rule 10).
+ */
+function joinedThrough(a: number, b: number, count: number, touching: ReadonlySet<string>): boolean {
+  for (let index = 0; index < count; index += 1) {
+    if (index === a || index === b) {
+      continue;
+    }
+    if (touching.has(pairKey(a, index)) && touching.has(pairKey(b, index))) {
+      return true;
+    }
+  }
+  return false;
+}
+
 // ── Small polygon helpers ───────────────────────────────────────────────────
 
 interface Poly {
@@ -700,6 +719,14 @@ export function validateIcon(icon: IconDefinition): IconReport {
       if (parent >= 0 && (other === parent || touching.has(pairKey(parent, other)))) {
         continue;
       }
+    }
+
+    // Same idea one step out: two contours that both merge into a third are one
+    // silhouette (handle → lid → body on `trash`, dome → lip → clapper on
+    // `bell`). Measuring across the connecting stroke reports the stroke width,
+    // not a gap.
+    if (joinedThrough(pair.a, pair.b, contours.length, touching)) {
+      continue;
     }
 
     if (pair.distance < MINIMUM_SPACING - SPACING_TOLERANCE) {

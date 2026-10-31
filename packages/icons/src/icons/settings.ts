@@ -1,11 +1,14 @@
-/**
- * settings — a six-lobed cog with a counter-clockwise hub.
+﻿/**
+ * settings 鈥?an eight-tooth cog with a round hub.
  *
- * This is the set's stress test (ADR-014 §8, rule 12): twelve vertices, six
- * rounded tips and six sharp valleys. The tips turn 120°, so each fillet needs
- * two cubics — twelve in total, exactly the per-contour target. The valleys stay
- * sharp by construction (`polygon` leaves reflex corners alone), which keeps the
- * count inside the budget without lowering the tooth count.
+ * Eight shallow teeth (9.5 tips, 7.2 valleys) read as a gear; the six deep lobes
+ * this started with read as a flower. Only the tips are filleted, so the tooth
+ * faces stay straight and the count stays at eight cubics 鈥?the valley corners
+ * are reflex and `polygon` leaves them as drawn.
+ *
+ * This is still the set's complexity probe (ADR-014 搂8 rule 12): the most
+ * vertices of any icon, and the reason the total-segment budget was worth
+ * measuring rather than assuming.
  */
 
 import { disc, polar, polygon } from "../construct/index";
@@ -13,16 +16,16 @@ import type { Point } from "@fluxionkine/geometry";
 import type { IconDefinition } from "../construct/types";
 
 const CENTRE: Point = [12, 12];
-const TEETH = 6;
+const TEETH = 8;
 const TIP_RADIUS = 9.5;
-const VALLEY_RADIUS = 6.2;
+const VALLEY_RADIUS = 7.6;
 
 const vertices: Point[] = [];
 const fillets: number[] = [];
 for (let index = 0; index < TEETH; index += 1) {
   const tipAngle = -90 + index * (360 / TEETH);
   vertices.push(polar(CENTRE, tipAngle, TIP_RADIUS));
-  fillets.push(1);
+  fillets.push(0.5);
   vertices.push(polar(CENTRE, tipAngle + 180 / TEETH, VALLEY_RADIUS));
   fillets.push(0);
 }
@@ -30,7 +33,7 @@ for (let index = 0; index < TEETH; index += 1) {
 export const settings: IconDefinition = {
   id: "settings",
   family: "action",
-  concept: "A cog: a six-lobed gear outline around a round hub.",
+  concept: "A cog: an eight-tooth gear outline around a round hub.",
   contours: [
     polygon({
       name: "gear",
