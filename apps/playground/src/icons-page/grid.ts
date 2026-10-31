@@ -196,7 +196,8 @@ function iconCard(
   card.setAttribute("aria-labelledby", title.id);
   const concept = el("p", "icon-concept", icon.concept);
   concept.title = icon.concept;
-  ident.append(title, el("p", "icon-family", icon.family), concept);
+  const variant = icon.variant ?? "outline";
+  ident.append(title, el("p", "icon-family", `${icon.family} · ${variant}`), concept);
   head.append(specimen, ident);
 
   const { strip, summary, chips } = contourStrip(icon);

@@ -231,4 +231,96 @@ export const MORPH_PAIRS: readonly MorphPair[] = [
       { from: 2, to: 2 },
     ],
   },
+  // ── Wave 1 (A4) ──────────────────────────────────────────────────────────
+  {
+    from: "check-circle",
+    to: "x-circle",
+    // The ring is identical on both sides, so only the inner strokes are remade:
+    // the check's short and long strokes become the two crossing strokes.
+    contourMap: [
+      { from: 0, to: 0 },
+      { from: 1, to: 1 },
+      { from: 2, to: 2 },
+      { from: 3, to: 3 },
+    ],
+  },
+  {
+    from: "plus-circle",
+    to: "minus-circle",
+    // The ring survives; the vertical bar collapses into its own centre, the
+    // same mechanism as plus -> minus.
+    contourMap: [
+      { from: 0, to: 0 },
+      { from: 1, to: 1 },
+      { from: 2, to: 2 },
+      { from: 3, to: null },
+    ],
+  },
+  {
+    from: "play",
+    to: "stop-solid",
+    // Plan A4 asked for 1 → 1 ("triangle becomes square"). The hollow stop
+    // outline is a frame (2 contours), which measures 1.24x ink at t = 0.5 and
+    // fails; the solid stop is the 1-contour mark the row describes.
+    contourMap: [{ from: 0, to: 0 }],
+  },
+  {
+    from: "volume",
+    to: "volume-off",
+    // The speaker is identical on both sides; the inner wave becomes the slash
+    // and the outer wave collapses in place.
+    contourMap: [
+      { from: 0, to: 0 },
+      { from: 1, to: 1 },
+      { from: 2, to: null },
+    ],
+  },
+  {
+    from: "heart",
+    to: "heart-solid",
+    // The solid heart is the outline without its hole: the hole collapses to
+    // its own centroid (ADR-015 §3), the outer contour stays paired.
+    contourMap: [
+      { from: 0, to: 0 },
+      { from: 1, to: null },
+    ],
+  },
+  {
+    from: "star",
+    to: "star-solid",
+    contourMap: [
+      { from: 0, to: 0 },
+      { from: 1, to: null },
+    ],
+  },
+  {
+    from: "bookmark",
+    to: "bookmark-solid",
+    contourMap: [
+      { from: 0, to: 0 },
+      { from: 1, to: null },
+    ],
+  },
+  {
+    from: "chevron-down",
+    to: "chevron-up",
+    // Rotation probe. The two arms are swapped explicitly: without ADR-016 this
+    // is the only correspondence that passes the ink gate for a half turn.
+    contourMap: [
+      { from: 0, to: 1 },
+      { from: 1, to: 0 },
+    ],
+  },
+  {
+    from: "chevron-right",
+    to: "chevron-left",
+    // Rotation probe. Unlike the down/up pair, the passing table is the
+    // identity: the two chevrons are mirror images, so arm i's counterpart is
+    // arm i, not the other one. The swapped table is rejected (28 breaches,
+    // ink up to 1.54x) — see the review packet.
+    contourMap: [
+      { from: 0, to: 0 },
+      { from: 1, to: 1 },
+    ],
+  },
 ];

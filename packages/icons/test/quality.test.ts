@@ -416,10 +416,10 @@ function qualityEvidenceMarkdown(measurements: readonly PairMeasurement[]): stri
   const frameCount = measurements.length * QUALITY_MODES.length * QUALITY_T_VALUES.length;
 
   const lines: string[] = [
-    "# 形变质量实测（Q2 门禁）",
+    "# 形变质量实测（Q2 门禁 + Wave 1）",
     "",
     "全部数字由 `packages/icons/src/quality.ts` 在真实规划器产出的帧上测得：",
-    `6 个形变对 × 4 种模式 × t ∈ {0.125, 0.25, …, 0.875}，共 ${frameCount} 帧。`,
+    `${String(measurements.length)} 个形变对 × 4 种模式 × t ∈ {0.125, 0.25, …, 0.875}，共 ${frameCount} 帧。`,
     "形变使用 manifest 的**显式对应表**（ADR-015），即预览页与 Demo 实际渲染的",
     "路径；没有手写数字，也没有目测。",
     "",
@@ -490,8 +490,15 @@ function qualityEvidenceMarkdown(measurements: readonly PairMeasurement[]): stri
     "  Future work 的候选问题。",
     "- `plus → minus` 的下限（0.8237）：消失轮廓按 ADR-015 §3 塌缩到自身质心，",
     "  面积按 (1-t)² 收缩，而门禁按面积线性插值比较，这段损失是机制固有的。",
-    "- 大于 90° 的旋转形变（例如未来的 chevron-down ↔ chevron-up）会在中间帧塌向",
-    "  中心，`inkRatio` 会远低于 0.80；这类形变需要旋转插值，不在本阶段范围。",
+    "- 两个 180° 旋转探针仍用**显式表**，不是旋转插值：`chevron-down ↔ chevron-up`",
+    "  用两臂互换，`chevron-right ↔ chevron-left` 用恒等对应（两枚是镜像关系，",
+    "  互换表在门禁里 28 帧超上限、inkRatio 最高 1.54）。它们的中间帧是「翻过去」，",
+    "  inkRatio 近 1 但看起来不是转动；ADR-016 合入后切换为旋转并重测。",
+    "- `refresh ↔ check` **移出 Wave 1**：三种对应都过不了门禁。最好的",
+    "  arc → short 仍有 8 帧违例（1 次自交、位移 0.4668）；arc → long 有 18 帧、",
+    "  2 次自交；arc → null 掉到 inkRatio 0.7013。等 refresh 重新设计或 ADR-016 后再进。",
+    "- `play ↔ stop` 用 `stop-solid`：描边版 stop 是 2 条轮廓，1 → 2 在 t = 0.5 的",
+    "  inkRatio 是 1.236（超 1.15）；计划里的「1 → 1，三角变方」只有实心变体成立。",
     "",
   );
 
