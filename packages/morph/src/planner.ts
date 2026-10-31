@@ -1,23 +1,34 @@
 /**
  * Morph planning pipeline (M3-01).
  *
- * Everything expensive happens here, once: sample both shapes at a fixed count,
- * match contours (outer with outer, hole with hole), align each matched pair's
- * start point and winding, and give every surplus contour a collapsed partner
- * (M2-10's fallback). The result is two flat coordinate arrays per contour pair,
- * which `sample(t)` only interpolates.
+ * Everything expensive happens here, once: sample both shapes, match contours
+ * (outer with outer, hole with hole), align each matched pair's start point and
+ * winding, and give every surplus contour a collapsed partner (M2-10's
+ * fallback). The result is two flat coordinate arrays per contour pair, which
+ * `sample(t)` only interpolates.
+ *
+ * ## Sampling modes
+ *
+ * - `"fixed"` samples every contour at `samples` points.
+ * - `"adaptive"` asks geometry's `adaptiveSampleCount` per contour
+ *   (curvature-aware, v0.2) and uses `max(countFrom, countTo)` for each matched
+ *   pair. One count per pair is the invariant the interpolator needs: the aligned
+ *   arrays are indexed together, so a length mismatch would corrupt the morph.
  *
  * ADR-005 scope: closed filled contours including holes. Inputs are already
  * normalized shapes by the time they reach here — the caller parses path data.
  */
 
 import {
+  adaptiveSampleCount,
   alignContours,
   collapseSurplus,
   matchContours,
-  resampleShape,
+  resampleContour,
 } from "@fluxionkine/geometry";
 import type { Contour, Shape } from "@fluxionkine/geometry";
+
+import type { MorphSampling } from "./types";
 
 /** One aligned contour pair; both arrays hold the same number of points. */
 export interface PreparedPair {
@@ -27,7 +38,12 @@ export interface PreparedPair {
 
 export interface PreparedMorph {
   readonly pairs: readonly PreparedPair[];
+}
+
+/** Everything the planner needs from the resolved options. */
+export interface PrepareOptions {
   readonly samples: number;
+  readonly sampling: MorphSampling;
 }
 
 /**
@@ -48,13 +64,16 @@ function pickTargets(all: readonly Contour[], sameKind: readonly Contour[]): Con
  * Deterministic: contour order is matched pairs (ascending `from` index), then
  * surplus `from` contours, then surplus `to` contours (both ascending).
  */
-export function prepareMorph(from: Shape, to: Shape, samples: number): PreparedMorph {
-  const fromSamples = resampleShape(from, { samples });
-  const toSamples = resampleShape(to, { samples });
+export function prepareMorph(from: Shape, to: Shape, options: PrepareOptions): PreparedMorph {
+  const { samples, sampling } = options;
+  const adaptive = sampling === "adaptive";
 
   // Classification samples are independent of the morph sample count: the
   // matcher only needs a coarse polygon to decide outer versus hole.
   const match = matchContours(from, to);
+
+  const countFor = (contour: Contour): number =>
+    adaptive ? adaptiveSampleCount(contour) : samples;
 
   const pairs: PreparedPair[] = [];
   const matchedFrom: Contour[] = [];
@@ -65,16 +84,18 @@ export function prepareMorph(from: Shape, to: Shape, samples: number): PreparedM
   const matchedToHole: Contour[] = [];
 
   for (const pair of match.matches) {
-    const fromSample = fromSamples[pair.from];
-    const toSample = toSamples[pair.to];
     const fromContour = from.contours[pair.from];
     const toContour = to.contours[pair.to];
-    if (fromSample === undefined || toSample === undefined) {
-      continue;
-    }
     if (fromContour === undefined || toContour === undefined) {
       continue;
     }
+
+    // One count for the pair, so both aligned arrays are indexed together.
+    const count = adaptive
+      ? Math.max(adaptiveSampleCount(fromContour), adaptiveSampleCount(toContour))
+      : samples;
+    const fromSample = resampleContour(fromContour, { samples: count });
+    const toSample = resampleContour(toContour, { samples: count });
 
     // `from` is the anchor; `to` is rotated/reversed onto it.
     const aligned = alignContours(fromSample, toSample);
@@ -97,12 +118,13 @@ export function prepareMorph(from: Shape, to: Shape, samples: number): PreparedM
   // Surplus `from` contours fade out towards the nearest matched target.
   for (const index of match.unmatchedFrom) {
     const contour = from.contours[index];
-    const sample = fromSamples[index];
-    if (contour === undefined || sample === undefined) {
+    if (contour === undefined) {
       continue;
     }
+    const count = countFor(contour);
+    const sample = resampleContour(contour, { samples: count });
     const sameKind = match.fromNesting[index]?.isHole === true ? matchedToHole : matchedToOuter;
-    const collapsed = collapseSurplus([contour], pickTargets(matchedTo, sameKind), { samples })[0];
+    const collapsed = collapseSurplus([contour], pickTargets(matchedTo, sameKind), { samples: count })[0];
     if (collapsed === undefined) {
       continue;
     }
@@ -112,17 +134,18 @@ export function prepareMorph(from: Shape, to: Shape, samples: number): PreparedM
   // Surplus `to` contours fade in from the nearest matched source.
   for (const index of match.unmatchedTo) {
     const contour = to.contours[index];
-    const sample = toSamples[index];
-    if (contour === undefined || sample === undefined) {
+    if (contour === undefined) {
       continue;
     }
+    const count = countFor(contour);
+    const sample = resampleContour(contour, { samples: count });
     const sameKind = match.toNesting[index]?.isHole === true ? matchedFromHole : matchedFromOuter;
-    const collapsed = collapseSurplus([contour], pickTargets(matchedFrom, sameKind), { samples })[0];
+    const collapsed = collapseSurplus([contour], pickTargets(matchedFrom, sameKind), { samples: count })[0];
     if (collapsed === undefined) {
       continue;
     }
     pairs.push({ from: collapsed.points, to: sample.points });
   }
 
-  return { pairs, samples };
+  return { pairs };
 }

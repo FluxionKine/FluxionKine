@@ -15,10 +15,10 @@
 import { parsePathData } from "@fluxionkine/geometry";
 
 import { LruCache } from "./cache";
-import { resolvePrecision, resolveSamples } from "./options";
+import { resolveOutput, resolvePrecision, resolveSamples, resolveSampling } from "./options";
 import { prepareMorph } from "./planner";
-import { serializeMorph } from "./serialize";
-import type { MorphInput, MorphOptions, MorphPlan } from "./types";
+import { serializeMorph, serializeMorphBezier } from "./serialize";
+import type { MorphInput, MorphOptions, MorphOutput, MorphPlan, MorphSampling } from "./types";
 
 /** Number of cached plans (task card M3-01). */
 const CACHE_CAPACITY: number = 64;
@@ -35,33 +35,51 @@ export function morphPlanCacheSize(): number {
   return planCache.size;
 }
 
-function cacheKey(from: string, to: string, samples: number, precision: number): string {
+interface ResolvedOptions {
+  readonly samples: number;
+  readonly precision: number;
+  readonly sampling: MorphSampling;
+  readonly output: MorphOutput;
+}
+
+function cacheKey(from: string, to: string, options: ResolvedOptions): string {
   // \u0000 cannot appear in path data, so the key is unambiguous.
-  return `${samples}\u0000${precision}\u0000${from}\u0000${to}`;
+  return [
+    options.samples,
+    options.precision,
+    options.sampling,
+    options.output,
+    from,
+    to,
+  ].join("\u0000");
 }
 
 /**
  * Creates a plan that morphs `from` into `to`.
  *
  * Accepts path data (parsed here, so geometry's typed errors surface at planning
- * time) or an already parsed shape. `options.samples` defaults to 64 and
- * `options.precision` to 3 (ADR-010's runtime tier).
+ * time) or an already parsed shape. Defaults: 64 points per contour, 3 decimals
+ * (ADR-010's runtime tier), fixed sampling, polyline output.
  *
  * @throws {import("@fluxionkine/geometry").UnsupportedPathCommandError} for arcs.
  * @throws {import("@fluxionkine/geometry").PathSyntaxError} for malformed path
  *   data.
- * @throws {RangeError} for invalid `samples` / `precision`.
+ * @throws {RangeError} for invalid `samples` / `precision` / `sampling` / `output`.
  */
 export function createMorphPlan(
   from: MorphInput,
   to: MorphInput,
   options?: MorphOptions,
 ): MorphPlan {
-  const samples = resolveSamples(options?.samples);
-  const precision = resolvePrecision(options?.precision);
+  const resolved: ResolvedOptions = {
+    samples: resolveSamples(options?.samples),
+    precision: resolvePrecision(options?.precision),
+    sampling: resolveSampling(options?.sampling),
+    output: resolveOutput(options?.output),
+  };
 
   const cacheable = typeof from === "string" && typeof to === "string";
-  const key = cacheable ? cacheKey(from, to, samples, precision) : "";
+  const key = cacheable ? cacheKey(from, to, resolved) : "";
   if (cacheable) {
     const cached = planCache.get(key);
     if (cached !== undefined) {
@@ -71,7 +89,18 @@ export function createMorphPlan(
 
   const fromShape = typeof from === "string" ? parsePathData(from) : from;
   const toShape = typeof to === "string" ? parsePathData(to) : to;
-  const prepared = prepareMorph(fromShape, toShape, samples);
+  const prepared = prepareMorph(fromShape, toShape, {
+    samples: resolved.samples,
+    sampling: resolved.sampling,
+  });
+
+  const bezier = resolved.output === "bezier";
+  // One scratch buffer for the largest pair, reused every frame.
+  let largest = 0;
+  for (const pair of prepared.pairs) {
+    largest = Math.max(largest, pair.from.length);
+  }
+  const scratch = bezier ? new Float64Array(largest) : undefined;
 
   const plan: MorphPlan = {
     sample: (t: number): string => {
@@ -80,7 +109,9 @@ export function createMorphPlan(
         // instead of emitting `NaN` coordinates into a path string.
         throw new RangeError(`MorphPlan.sample expects a finite progress, received ${String(t)}`);
       }
-      return serializeMorph(prepared.pairs, t, precision);
+      return bezier
+        ? serializeMorphBezier(prepared.pairs, t, resolved.precision, scratch)
+        : serializeMorph(prepared.pairs, t, resolved.precision);
     },
   };
 

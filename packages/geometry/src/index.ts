@@ -47,3 +47,10 @@ export type { ContourMatch, MatchOptions, MatchResult, MatchSolver, MatchStrateg
 // ── Sample ──────────────────────────────────────────────────────────────────
 export { ARC_LENGTH_TOLERANCE, DEFAULT_SAMPLES, resampleContour, resampleShape } from "./sample/resample";
 export type { ResampleOptions } from "./sample/resample";
+export {
+  DEFAULT_ADAPTIVE_MAX_SAMPLES,
+  DEFAULT_ADAPTIVE_MIN_SAMPLES,
+  DEFAULT_ADAPTIVE_TOLERANCE,
+  adaptiveSampleCount,
+} from "./sample/adaptive";
+export type { AdaptiveSamplingOptions } from "./sample/adaptive";

@@ -13,14 +13,37 @@ import type { Shape } from "@fluxionkine/geometry";
 /** SVG path data string, or an already parsed shape. */
 export type MorphInput = string | Shape;
 
+/**
+ * How each contour pair's point count is chosen.
+ *
+ * - `"fixed"` (default): `samples` points per contour, identical everywhere.
+ * - `"adaptive"`: `samples` is ignored; each contour gets
+ *   `adaptiveSampleCount(contour)` from geometry, and each matched pair uses
+ *   `max(countFrom, countTo)` so both sides still have the same count.
+ */
+export type MorphSampling = "fixed" | "adaptive";
+
+/**
+ * How the interpolated contour is written out.
+ *
+ * - `"polyline"` (default): `M … L … Z`, one vertex per sample.
+ * - `"bezier"`: `M … C … Z`, a uniform Catmull-Rom spline through the same
+ *   sample points, converted to cubics locally at fixed tension.
+ */
+export type MorphOutput = "polyline" | "bezier";
+
 export interface MorphOptions {
-  /** Points per contour. Fixed sampling in v0.1. Default 64. */
+  /** Points per contour in `"fixed"` sampling. Default 64. Ignored when adaptive. */
   readonly samples?: number;
   /**
    * Decimals per coordinate in `sample(t)`'s output (ADR-010 runtime tier).
    * Default 3; 0..12.
    */
   readonly precision?: number;
+  /** Point-count strategy. Default `"fixed"`. */
+  readonly sampling?: MorphSampling;
+  /** Output segment type. Default `"polyline"`. */
+  readonly output?: MorphOutput;
 }
 
 /** Output is SVG path data, ready for an attribute binding. */

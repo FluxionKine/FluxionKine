@@ -1,18 +1,24 @@
 /**
- * Path-string emission for `MorphPlan.sample(t)` (M3-02).
+ * Path-string emission for `MorphPlan.sample(t)` (M3-02, v0.2 item 5).
  *
- * Every contour is emitted as `M x y L x y … Z` — a polygon through the sampled
- * points, closed implicitly (ADR-009 records the polyline-versus-bezier
- * trade-off). Contours are separated by a single space and the whole string is
- * one line: no newlines, no comments.
+ * Two output styles, same interpolated points:
+ *
+ * - `"polyline"`: `M x y L x y … Z` — a polygon through the sampled points.
+ * - `"bezier"`: `M x y C … Z` — a uniform Catmull-Rom spline through the same
+ *   points, converted to cubic segments with a fixed tension of 1/2:
+ *   `c1 = p1 + (p2 − p0)/6`, `c2 = p2 − (p3 − p1)/6` for the segment `p1 → p2`
+ *   (indices wrap, so the seam is tangent-continuous by construction).
+ *
+ * The Catmull-Rom conversion is purely local and linear in the point count —
+ * no fitting solve, no iteration, no randomness — so it is deterministic and
+ * stays cheap per frame.
  *
  * Interpolation uses the form the task card mandates,
  * `p(t) = p_from·(1 - t) + p_to·t`, because both endpoints are then exact:
  * `t = 0` gives `p_from·1 + p_to·0` and `t = 1` gives `p_from·0 + p_to·1`,
  * whereas `p_from + (p_to - p_from)·t` can drift by one ulp.
  *
- * Values are interpolated and formatted in one pass, so a frame allocates the
- * output string and nothing else.
+ * Contours are separated by a single space and the whole string is one line.
  */
 
 import { formatNumber } from "./format";
@@ -76,6 +82,83 @@ export function serializeMorph(
       parts.push(formatNumber(x, precision));
       parts.push(formatNumber(y, precision));
     }
+    parts.push("Z");
+    contours.push(parts.join(" "));
+  }
+
+  return contours.join(" ");
+}
+
+/**
+ * Serializes the interpolated contour as cubic segments through the same points.
+ *
+ * The spline is the standard uniform Catmull-Rom (tension 1/2) converted to
+ * Bézier form; the conversion is exact, so the curve passes through every
+ * sampled point. `scratch` is reused across calls when it is large enough, which
+ * keeps the per-frame allocation to the output string.
+ */
+export function serializeMorphBezier(
+  pairs: readonly InterpolatedPair[],
+  t: number,
+  precision: number,
+  scratch?: Float64Array,
+): string {
+  const complement = 1 - t;
+  const contours: string[] = [];
+
+  for (const pair of pairs) {
+    const count = pair.from.length / 2;
+    if (count === 0) {
+      continue;
+    }
+    if (count < 3) {
+      // Too few points for a smooth ring; the polyline form is the honest one.
+      contours.push(serializeMorph([pair], t, precision));
+      continue;
+    }
+
+    const points = scratch !== undefined && scratch.length >= count * 2
+      ? scratch
+      : new Float64Array(count * 2);
+    for (let index = 0; index < count; index += 1) {
+      points[index * 2] = (pair.from[index * 2] ?? 0) * complement + (pair.to[index * 2] ?? 0) * t;
+      points[index * 2 + 1] =
+        (pair.from[index * 2 + 1] ?? 0) * complement + (pair.to[index * 2 + 1] ?? 0) * t;
+    }
+
+    const parts: string[] = [
+      "M",
+      formatNumber(points[0] ?? 0, precision),
+      formatNumber(points[1] ?? 0, precision),
+    ];
+
+    for (let index = 0; index < count; index += 1) {
+      const previous = (index + count - 1) % count;
+      const next = (index + 1) % count;
+      const after = (index + 2) % count;
+
+      const startX = points[index * 2] ?? 0;
+      const startY = points[index * 2 + 1] ?? 0;
+      const endX = points[next * 2] ?? 0;
+      const endY = points[next * 2 + 1] ?? 0;
+
+      // Catmull-Rom tangents (tension 1/2) expressed as Bézier controls.
+      const control1X = startX + ((endX - (points[previous * 2] ?? 0)) / 6);
+      const control1Y = startY + ((endY - (points[previous * 2 + 1] ?? 0)) / 6);
+      const control2X = endX - (((points[after * 2] ?? 0) - startX) / 6);
+      const control2Y = endY - (((points[after * 2 + 1] ?? 0) - startY) / 6);
+
+      parts.push(
+        "C",
+        formatNumber(control1X, precision),
+        formatNumber(control1Y, precision),
+        formatNumber(control2X, precision),
+        formatNumber(control2Y, precision),
+        formatNumber(endX, precision),
+        formatNumber(endY, precision),
+      );
+    }
+
     parts.push("Z");
     contours.push(parts.join(" "));
   }

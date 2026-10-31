@@ -1,13 +1,20 @@
 /**
  * Option resolution shared by the planner and the plan cache (M3-01).
  *
- * Validation happens once, at planning time, so the options are plain numbers by
+ * Validation happens once, at planning time, so the options are plain values by
  * the time a frame calls `sample(t)`.
  */
 
 import { DEFAULT_SAMPLES } from "@fluxionkine/geometry";
 
 import { DEFAULT_PRECISION, MAX_PRECISION } from "./format";
+import type { MorphOutput, MorphSampling } from "./types";
+
+/** Point-count strategy used when `options.sampling` is omitted. */
+export const DEFAULT_SAMPLING: MorphSampling = "fixed";
+
+/** Output segment type used when `options.output` is omitted. */
+export const DEFAULT_OUTPUT: MorphOutput = "polyline";
 
 /**
  * `options.samples`, defaulting to the geometry package's default (64).
@@ -35,6 +42,36 @@ export function resolvePrecision(value: number | undefined): number {
   }
   if (!Number.isInteger(value) || value < 0 || value > MAX_PRECISION) {
     throw new RangeError(`precision must be an integer in 0..${MAX_PRECISION}, received ${value}`);
+  }
+  return value;
+}
+
+/**
+ * `options.sampling`, defaulting to `"fixed"` so existing plans are unchanged.
+ *
+ * @throws {RangeError} for anything but `"fixed"` / `"adaptive"` (JS callers).
+ */
+export function resolveSampling(value: MorphSampling | undefined): MorphSampling {
+  if (value === undefined) {
+    return DEFAULT_SAMPLING;
+  }
+  if (value !== "fixed" && value !== "adaptive") {
+    throw new RangeError(`sampling must be "fixed" or "adaptive", received ${String(value)}`);
+  }
+  return value;
+}
+
+/**
+ * `options.output`, defaulting to `"polyline"`.
+ *
+ * @throws {RangeError} for anything but `"polyline"` / `"bezier"` (JS callers).
+ */
+export function resolveOutput(value: MorphOutput | undefined): MorphOutput {
+  if (value === undefined) {
+    return DEFAULT_OUTPUT;
+  }
+  if (value !== "polyline" && value !== "bezier") {
+    throw new RangeError(`output must be "polyline" or "bezier", received ${String(value)}`);
   }
   return value;
 }
