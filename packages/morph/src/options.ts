@@ -8,13 +8,16 @@
 import { DEFAULT_SAMPLES } from "@fluxionkine/geometry";
 
 import { DEFAULT_PRECISION, MAX_PRECISION } from "./format";
-import type { MorphOutput, MorphSampling } from "./types";
+import type { MorphOutput, MorphRotation, MorphSampling } from "./types";
 
 /** Point-count strategy used when `options.sampling` is omitted. */
 export const DEFAULT_SAMPLING: MorphSampling = "fixed";
 
 /** Output segment type used when `options.output` is omitted. */
 export const DEFAULT_OUTPUT: MorphOutput = "polyline";
+
+/** Rotation mode used when `options.rotation` is omitted. */
+export const DEFAULT_ROTATION: MorphRotation = "none";
 
 /**
  * `options.samples`, defaulting to the geometry package's default (64).
@@ -72,6 +75,21 @@ export function resolveOutput(value: MorphOutput | undefined): MorphOutput {
   }
   if (value !== "polyline" && value !== "bezier") {
     throw new RangeError(`output must be "polyline" or "bezier", received ${String(value)}`);
+  }
+  return value;
+}
+
+/**
+ * `options.rotation`, defaulting to `"none"` so existing plans are unchanged.
+ *
+ * @throws {RangeError} for anything but `"none"` / `"auto"` (JS callers).
+ */
+export function resolveRotation(value: MorphRotation | undefined): MorphRotation {
+  if (value === undefined) {
+    return DEFAULT_ROTATION;
+  }
+  if (value !== "none" && value !== "auto") {
+    throw new RangeError(`rotation must be "none" or "auto", received ${String(value)}`);
   }
   return value;
 }

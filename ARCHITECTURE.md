@@ -106,6 +106,16 @@ output order becomes the table's order, and a table that is incomplete on either
 side throws a `RangeError` named `MorphCorrespondenceError`. Omitting it keeps
 the automatic matcher and reproduces the pre-ADR-015 bytes.
 
+Since [ADR-016](docs/adr/016-rotation-interpolation.md) it also carries
+`rotation` (`"none"` | `"auto"`, default `"none"`). `"auto"` gives every matched
+pair a rigid decomposition — the centroid moves linearly, the residual
+interpolates linearly, and the frame turns by `θ·t` about that centroid — but
+only when the fitted angle reaches the 20° threshold; pairs below it, and every
+plan without the option, keep the straight-line path and the pre-ADR-016 bytes.
+The pairing still comes first (`correspondence` decides who morphs into whom),
+and a disappearing or appearing contour never rotates. `"none"` and `"auto"`
+are distinct cache entries; omitting the option shares the `"none"` entry.
+
 `@fluxionkine/icons` is the one package with no publish target (ADR-014 §5): it
 turns construct parameters into SVG, validates the result, and hands the morph
 pairs' tables to the engine. Its `IconDefinition.waivers` (ADR-014 §9) record the
@@ -213,8 +223,9 @@ that the icon set exists).
 Measured after v0.2 (minified + gzip, `npm run size`): base core **3.29 kB**
 (**3.49 kB** after the 2026-10-31 review fixes, +0.2 kB for the drivable-value
 check and its error text),
-colour subpath **2.62 kB**, geometry **7.35 kB**, morph **2.93 kB**
-(2.06 kB before the explicit correspondence table, ADR-015), dom **541 B**.
+colour subpath **2.62 kB**, geometry **7.35 kB**, morph **4.00 kB**
+(2.06 kB before the explicit correspondence table, ADR-015; 2.93 kB before
+rotation, ADR-016), dom **541 B**.
 `icons` is not measured: it is a private workspace with no publish target.
 `.size-limit.json` carries the current *limit* — ratcheted to the measured value
 plus headroom after each gate (3.8 / 2.7 / 7.8 / 10 / 4 KB today) — while the
@@ -248,6 +259,7 @@ ceiling.
 | [013](docs/adr/013-sampling-and-output.md) | Morph sampling and output are both optional |
 | [014](docs/adr/014-icon-set.md) | Icon set: construct model, package location, validation rules |
 | [015](docs/adr/015-explicit-contour-correspondence.md) | Explicit contour correspondence: the table is the plan |
+| [016](docs/adr/016-rotation-interpolation.md) | Rotation interpolation: optional, thresholded, per-contour rigid fit |
 
 ## Resolved questions (v0.1 → v0.2)
 

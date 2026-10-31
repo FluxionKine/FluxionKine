@@ -31,12 +31,21 @@ import {
 import type { Contour, Shape } from "@fluxionkine/geometry";
 
 import type { CorrespondenceEntry } from "./correspondence";
-import type { MorphSampling } from "./types";
+import { fitRotatedPair } from "./rotation";
+import type { PairRotation } from "./rotation";
+import type { MorphRotation, MorphSampling } from "./types";
 
 /** One aligned contour pair; both arrays hold the same number of points. */
 export interface PreparedPair {
   readonly from: Float64Array;
   readonly to: Float64Array;
+  /**
+   * The rigid motion of this pair (ADR-016), present only when
+   * `rotation: "auto"` found a turn above the threshold. `from` and `to` are
+   * then the rings the fit was computed on; `sample(t)` rotates `to`'s
+   * residual instead of interpolating the two points directly.
+   */
+  readonly rotation?: PairRotation;
 }
 
 export interface PreparedMorph {
@@ -47,11 +56,41 @@ export interface PreparedMorph {
 export interface PrepareOptions {
   readonly samples: number;
   readonly sampling: MorphSampling;
+  /** `"auto"` fits and applies a rigid rotation per matched pair (ADR-016). */
+  readonly rotation?: MorphRotation;
   /**
    * Explicit correspondence entries (ADR-015), already validated against both
    * shapes. When present, automatic matching is skipped entirely.
    */
   readonly correspondence?: readonly CorrespondenceEntry[];
+}
+
+/**
+ * Resamples one matched pair and aligns it.
+ *
+ * The two paths differ only here: with rotation on, the alignment is searched
+ * for the smallest rigid residual and the fit comes back with it; otherwise
+ * `alignContours` keeps the translation-optimal alignment, exactly as before.
+ */
+function preparePair(
+  fromContour: Contour,
+  toContour: Contour,
+  count: number,
+  rotate: boolean,
+): PreparedPair {
+  const fromSample = resampleContour(fromContour, { samples: count });
+  const toSample = resampleContour(toContour, { samples: count });
+
+  if (rotate) {
+    const rotated = fitRotatedPair(fromSample.points, toSample.points);
+    if (rotated !== undefined) {
+      return { from: fromSample.points, to: rotated.points, rotation: rotated.rotation };
+    }
+  }
+
+  // `from` is the anchor; `to` is rotated/reversed onto it.
+  const aligned = alignContours(fromSample, toSample);
+  return { from: fromSample.points, to: aligned.points };
 }
 
 /**
@@ -81,13 +120,18 @@ function pickTargets(all: readonly Contour[], sameKind: readonly Contour[]): Con
  * Deterministic either way: contour order is the table order in explicit mode,
  * and matched pairs (ascending `from` index), then surplus `from` contours, then
  * surplus `to` contours (both ascending) in automatic mode.
+ *
+ * With `rotation: "auto"` (ADR-016) each *matched* pair is additionally fitted
+ * against a rigid motion in `preparePair`; surplus contours and the explicit
+ * vanish / appear entries stay linear, so a contour fading out never turns.
  */
 export function prepareMorph(from: Shape, to: Shape, options: PrepareOptions): PreparedMorph {
   const { samples, sampling, correspondence } = options;
   const adaptive = sampling === "adaptive";
+  const rotate = options.rotation === "auto";
 
   if (correspondence !== undefined) {
-    return { pairs: prepareExplicit(from, to, correspondence, { samples, sampling }) };
+    return { pairs: prepareExplicit(from, to, correspondence, { samples, sampling, rotate }) };
   }
 
   // Classification samples are independent of the morph sample count: the
@@ -116,12 +160,7 @@ export function prepareMorph(from: Shape, to: Shape, options: PrepareOptions): P
     const count = adaptive
       ? Math.max(adaptiveSampleCount(fromContour), adaptiveSampleCount(toContour))
       : samples;
-    const fromSample = resampleContour(fromContour, { samples: count });
-    const toSample = resampleContour(toContour, { samples: count });
-
-    // `from` is the anchor; `to` is rotated/reversed onto it.
-    const aligned = alignContours(fromSample, toSample);
-    pairs.push({ from: fromSample.points, to: aligned.points });
+    pairs.push(preparePair(fromContour, toContour, count, rotate));
 
     matchedFrom.push(fromContour);
     matchedTo.push(toContour);
@@ -188,9 +227,9 @@ function prepareExplicit(
   from: Shape,
   to: Shape,
   entries: readonly CorrespondenceEntry[],
-  options: { readonly samples: number; readonly sampling: MorphSampling },
+  options: { readonly samples: number; readonly sampling: MorphSampling; readonly rotate: boolean },
 ): PreparedPair[] {
-  const { samples, sampling } = options;
+  const { samples, sampling, rotate } = options;
   const adaptive = sampling === "adaptive";
   const countFor = (contour: Contour): number => (adaptive ? adaptiveSampleCount(contour) : samples);
   const pairs: PreparedPair[] = [];
@@ -205,10 +244,7 @@ function prepareExplicit(
       const count = adaptive
         ? Math.max(adaptiveSampleCount(fromContour), adaptiveSampleCount(toContour))
         : samples;
-      const fromSample = resampleContour(fromContour, { samples: count });
-      const toSample = resampleContour(toContour, { samples: count });
-      const aligned = alignContours(fromSample, toSample);
-      pairs.push({ from: fromSample.points, to: aligned.points });
+      pairs.push(preparePair(fromContour, toContour, count, rotate));
       continue;
     }
 

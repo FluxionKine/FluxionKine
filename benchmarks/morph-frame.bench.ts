@@ -10,7 +10,7 @@ import { test } from "vitest";
 
 import { createMorphPlan } from "@fluxionkine/morph";
 
-import { ICON_A, ICON_B } from "./fixtures";
+import { ICON_A, ICON_B, TURNED_B } from "./fixtures";
 import { reportBenchmark } from "./record";
 
 let sink = 0;
@@ -23,6 +23,8 @@ function nextProgress(): number {
 
 const coarse = createMorphPlan(ICON_A, ICON_B);
 const fine = createMorphPlan(ICON_A, ICON_B, { precision: 6 });
+// Seven pairs, every one turning 45 degrees: the ADR-016 frame path.
+const turning = createMorphPlan(ICON_A, TURNED_B, { rotation: "auto" });
 
 test("MorphPlan.sample", async ({ bench }) => {
   reportBenchmark(
@@ -36,6 +38,13 @@ test("MorphPlan.sample", async ({ bench }) => {
     "MorphPlan.sample, precision 6",
     await bench("sample(t), 7 contours × 64 points, precision 6", () => {
       sink += fine.sample(nextProgress()).length;
+    }).run(),
+  );
+
+  reportBenchmark(
+    "MorphPlan.sample, rotation auto",
+    await bench("sample(t), 7 rotated contours × 64 points (rotation: auto)", () => {
+      sink += turning.sample(nextProgress()).length;
     }).run(),
   );
 });

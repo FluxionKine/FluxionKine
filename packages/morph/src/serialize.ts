@@ -22,6 +22,7 @@
  */
 
 import { formatNumber } from "./format";
+import type { PairRotation } from "./rotation";
 
 /**
  * Serializes one ring (`M … L … Z`) at the given precision.
@@ -49,6 +50,31 @@ export function serializePolygon(points: Float64Array, precision: number): strin
 export interface InterpolatedPair {
   readonly from: Float64Array;
   readonly to: Float64Array;
+  /** Present when the pair rotates (ADR-016); see `planner.PreparedPair`. */
+  readonly rotation?: PairRotation;
+}
+
+/**
+ * Reads one rotated sample point into `[x, y]` terms.
+ *
+ * `p(t) = lerp(centre) + R(theta*t) * lerp(from - fromCentre, residual)`: the
+ * centroid moves linearly, the residual is interpolated linearly, and the whole
+ * thing is turned by `theta*t`. One sin/cos pair per contour and six multiplies
+ * per point - no allocation.
+ */
+function rotationTerms(rotation: PairRotation, t: number): {
+  readonly cos: number;
+  readonly sin: number;
+  readonly pivotX: number;
+  readonly pivotY: number;
+} {
+  const angle = rotation.theta * t;
+  return {
+    cos: Math.cos(angle),
+    sin: Math.sin(angle),
+    pivotX: rotation.fromCentre[0] + (rotation.toCentre[0] - rotation.fromCentre[0]) * t,
+    pivotY: rotation.fromCentre[1] + (rotation.toCentre[1] - rotation.fromCentre[1]) * t,
+  };
 }
 
 /**
@@ -56,6 +82,10 @@ export interface InterpolatedPair {
  *
  * `t` may be any finite number; values outside [0, 1] extrapolate linearly
  * (ADR-002, so an under-damped spring's overshoot still renders).
+ *
+ * A pair carrying a `rotation` (ADR-016) is turned instead of interpolated
+ * point-wise; the straight-line arithmetic below is untouched, so an unrotated
+ * plan emits exactly the bytes it always did.
  */
 export function serializeMorph(
   pairs: readonly InterpolatedPair[],
@@ -73,15 +103,35 @@ export function serializeMorph(
     const parts: string[] = ["M"];
     const from = pair.from;
     const to = pair.to;
-    for (let index = 0; index < count; index += 1) {
-      if (index > 0) {
-        parts.push("L");
+
+    if (pair.rotation === undefined) {
+      for (let index = 0; index < count; index += 1) {
+        if (index > 0) {
+          parts.push("L");
+        }
+        const x = (from[index * 2] ?? 0) * complement + (to[index * 2] ?? 0) * t;
+        const y = (from[index * 2 + 1] ?? 0) * complement + (to[index * 2 + 1] ?? 0) * t;
+        parts.push(formatNumber(x, precision));
+        parts.push(formatNumber(y, precision));
       }
-      const x = (from[index * 2] ?? 0) * complement + (to[index * 2] ?? 0) * t;
-      const y = (from[index * 2 + 1] ?? 0) * complement + (to[index * 2 + 1] ?? 0) * t;
-      parts.push(formatNumber(x, precision));
-      parts.push(formatNumber(y, precision));
+    } else {
+      const rotation = pair.rotation;
+      const { cos, sin, pivotX, pivotY } = rotationTerms(rotation, t);
+      for (let index = 0; index < count; index += 1) {
+        if (index > 0) {
+          parts.push("L");
+        }
+        const rx =
+          ((from[index * 2] ?? 0) - rotation.fromCentre[0]) * complement +
+          (rotation.residual[index * 2] ?? 0) * t;
+        const ry =
+          ((from[index * 2 + 1] ?? 0) - rotation.fromCentre[1]) * complement +
+          (rotation.residual[index * 2 + 1] ?? 0) * t;
+        parts.push(formatNumber(pivotX + rx * cos - ry * sin, precision));
+        parts.push(formatNumber(pivotY + rx * sin + ry * cos, precision));
+      }
     }
+
     parts.push("Z");
     contours.push(parts.join(" "));
   }
@@ -120,10 +170,25 @@ export function serializeMorphBezier(
     const points = scratch !== undefined && scratch.length >= count * 2
       ? scratch
       : new Float64Array(count * 2);
-    for (let index = 0; index < count; index += 1) {
-      points[index * 2] = (pair.from[index * 2] ?? 0) * complement + (pair.to[index * 2] ?? 0) * t;
-      points[index * 2 + 1] =
-        (pair.from[index * 2 + 1] ?? 0) * complement + (pair.to[index * 2 + 1] ?? 0) * t;
+    if (pair.rotation === undefined) {
+      for (let index = 0; index < count; index += 1) {
+        points[index * 2] = (pair.from[index * 2] ?? 0) * complement + (pair.to[index * 2] ?? 0) * t;
+        points[index * 2 + 1] =
+          (pair.from[index * 2 + 1] ?? 0) * complement + (pair.to[index * 2 + 1] ?? 0) * t;
+      }
+    } else {
+      const rotation = pair.rotation;
+      const { cos, sin, pivotX, pivotY } = rotationTerms(rotation, t);
+      for (let index = 0; index < count; index += 1) {
+        const rx =
+          ((pair.from[index * 2] ?? 0) - rotation.fromCentre[0]) * complement +
+          (rotation.residual[index * 2] ?? 0) * t;
+        const ry =
+          ((pair.from[index * 2 + 1] ?? 0) - rotation.fromCentre[1]) * complement +
+          (rotation.residual[index * 2 + 1] ?? 0) * t;
+        points[index * 2] = pivotX + rx * cos - ry * sin;
+        points[index * 2 + 1] = pivotY + rx * sin + ry * cos;
+      }
     }
 
     const parts: string[] = [

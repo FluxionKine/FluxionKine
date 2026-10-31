@@ -18,10 +18,23 @@ import { parsePathData } from "@fluxionkine/geometry";
 import { LruCache } from "./cache";
 import { normalizeCorrespondence, resolveCorrespondence } from "./correspondence";
 import type { CorrespondenceTable } from "./correspondence";
-import { resolveOutput, resolvePrecision, resolveSamples, resolveSampling } from "./options";
+import {
+  resolveOutput,
+  resolvePrecision,
+  resolveRotation,
+  resolveSamples,
+  resolveSampling,
+} from "./options";
 import { prepareMorph } from "./planner";
 import { serializeMorph, serializeMorphBezier } from "./serialize";
-import type { MorphInput, MorphOptions, MorphOutput, MorphPlan, MorphSampling } from "./types";
+import type {
+  MorphInput,
+  MorphOptions,
+  MorphOutput,
+  MorphPlan,
+  MorphRotation,
+  MorphSampling,
+} from "./types";
 
 /** Number of cached plans (task card M3-01). */
 const CACHE_CAPACITY: number = 64;
@@ -43,6 +56,7 @@ interface ResolvedOptions {
   readonly precision: number;
   readonly sampling: MorphSampling;
   readonly output: MorphOutput;
+  readonly rotation: MorphRotation;
 }
 
 function cacheKey(
@@ -57,6 +71,9 @@ function cacheKey(
     options.precision,
     options.sampling,
     options.output,
+    // ADR-016: the rotation mode changes the planned frames, so it is part of
+    // the identity of a plan; `"none"` never collides with `"auto"`.
+    options.rotation,
     // `-` marks "no table"; a table's own key is a `from>to` list (ADR-015 §7).
     correspondence ?? "-",
     from,
@@ -76,12 +93,19 @@ function cacheKey(
  * planned, and its normalized form joins the cache key; omitting it keeps the
  * automatic matcher and reproduces the pre-ADR-015 output byte for byte.
  *
+ * Pass `rotation: "auto"` to turn matched contours instead of sliding them
+ * (ADR-016). A pair rotates only when its best rigid fit exceeds the threshold,
+ * so pairs below it - and every pair without the option - keep the straight-line
+ * path and the pre-ADR-016 bytes. The mode joins the cache key, so `"none"` and
+ * `"auto"` never share a plan.
+ *
  * @throws {import("@fluxionkine/geometry").UnsupportedPathCommandError} for arcs.
  * @throws {import("@fluxionkine/geometry").PathSyntaxError} for malformed path
  *   data.
- * @throws {RangeError} for invalid `samples` / `precision` / `sampling` / `output`,
- *   and for an incomplete, duplicated or out-of-range `correspondence` table
- *   (a `RangeError` named `"MorphCorrespondenceError"`; see ADR-015 §4).
+ * @throws {RangeError} for invalid `samples` / `precision` / `sampling` /
+ *   `output` / `rotation`, and for an incomplete, duplicated or out-of-range
+ *   `correspondence` table (a `RangeError` named `"MorphCorrespondenceError"`;
+ *   see ADR-015 §4).
  */
 export function createMorphPlan(
   from: MorphInput,
@@ -93,6 +117,7 @@ export function createMorphPlan(
     precision: resolvePrecision(options?.precision),
     sampling: resolveSampling(options?.sampling),
     output: resolveOutput(options?.output),
+    rotation: resolveRotation(options?.rotation),
   };
 
   // Structural validation does not need geometry, so a malformed table is
@@ -115,6 +140,7 @@ export function createMorphPlan(
   const prepared = prepareMorph(fromShape, toShape, {
     samples: resolved.samples,
     sampling: resolved.sampling,
+    rotation: resolved.rotation,
     // `exactOptionalPropertyTypes`: omit the key rather than pass `undefined`.
     ...(entries === undefined ? {} : { correspondence: entries }),
   });

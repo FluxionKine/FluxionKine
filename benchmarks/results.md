@@ -78,6 +78,38 @@ Reading these:
   output sample count (7 × 64), so the 22× difference between 0.12 ms and 2.7 ms is the
   arc-length refinement loop over cubic segments.
 
+## Results — rotation interpolation (ADR-016, measured 2026-10-31)
+
+The same two benchmark files, re-run after the optional rotation path landed. The
+first six rows are the *default* path — the option omitted — so they are a regression
+check, not a new feature measurement; the last two rows are what `rotation: "auto"`
+costs when it is asked for.
+
+| Benchmark | median before | median after | delta |
+|---|---:|---:|---:|
+| `createMorphPlan`, line-edge icon, 64 samples | 0.1227 ms | 0.1169 ms | −4.7 % |
+| `createMorphPlan`, line-edge icon, 32 samples | 0.1015 ms | 0.0992 ms | −2.3 % |
+| `createMorphPlan`, cache hit (string inputs) | 0.0008 ms | 0.0010 ms | noise (sub-µs) |
+| `createMorphPlan`, curve-heavy icon, 7 × 48 cubics | 2.663 ms | 2.486 ms | −6.6 % |
+| `MorphPlan.sample(t)`, 7 × 64 points, precision 3 | 0.1320 ms | 0.1312 ms | **−0.6 %** |
+| `MorphPlan.sample(t)`, 7 × 64 points, precision 6 | 0.1372 ms | 0.1349 ms | −1.7 % |
+| `createMorphPlan`, rotation auto (7 pairs, 45° each) | — | **0.1842 ms** | +0.067 ms over the 64-sample plan |
+| `MorphPlan.sample(t)`, rotation auto (7 × 64, all turning) | — | **0.1628 ms** | +24 % over the same plan, none |
+
+Reading these:
+
+- **The fixed sampling path did not get slower.** 0.1312 ms against the recorded
+  0.1320 ms is −0.6 %, far inside the 10 % budget the plan set. The other default-path
+  rows moved down with the machine's run-to-run noise; planning is untouched by the
+  option (a pair below the threshold is planned exactly as before).
+- **`auto` costs 0.067 ms per plan** for seven matched pairs: the rigid alignment
+  search is `2 × 64` placements per pair, each `O(points)`, and it runs once, at
+  planning time. A cache hit is still 1 µs.
+- **`auto` costs 24 % more per frame** on the worst case — every one of the seven
+  contours turning. 0.163 ms against 0.131 ms is ~1 % of a 60 fps frame budget, so
+  an animation may rotate all its contours at once. A plan with only a few turning
+  pairs pays proportionally less; the straight-line pairs keep the old loop.
+
 ## Corpus cross-check (M3-04)
 
 The opt-in corpus scan (`packages/morph/test/corpus.test.ts`, gated on

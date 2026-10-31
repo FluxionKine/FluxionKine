@@ -33,6 +33,18 @@ export type MorphSampling = "fixed" | "adaptive";
 export type MorphOutput = "polyline" | "bezier";
 
 /**
+ * Whether matched contours may turn while they morph (ADR-016).
+ *
+ * - `"none"` (default): every sample point travels in a straight line, which is
+ *   the pre-ADR-016 behaviour and stays byte-identical.
+ * - `"auto"`: a matched pair whose best rigid fit turns by at least
+ *   `ROTATION_THRESHOLD` (20 degrees) rotates about its moving centroid and
+ *   interpolates only the residual linearly. Pairs below the threshold, and
+ *   pairs with a collapsed side, keep the straight-line path.
+ */
+export type MorphRotation = "none" | "auto";
+
+/**
  * One link of an explicit contour correspondence table (ADR-015).
  *
  * Every link is exactly one of three states:
@@ -63,6 +75,13 @@ export interface MorphOptions {
   readonly sampling?: MorphSampling;
   /** Output segment type. Default `"polyline"`. */
   readonly output?: MorphOutput;
+  /**
+   * Rotation interpolation (ADR-016). Default `"none"`, which is the
+   * straight-line morph. `"auto"` rotates each matched pair that turns by more
+   * than the threshold; it composes with `correspondence` (pairing first, then
+   * rotation) and never sees a disappearing or appearing contour.
+   */
+  readonly rotation?: MorphRotation;
   /**
    * Explicit contour correspondence (ADR-015). When present, `matchContours` is
    * not called: the table decides every pairing, disappearance and appearance.

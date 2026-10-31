@@ -13,6 +13,8 @@
  * Output is either a polyline (`M … L … Z`, the default) or a cubic spline
  * (`M … C … Z`, `output: "bezier"`); ADR-009 records that trade-off. Sampling
  * is fixed by default and curvature-aware with `sampling: "adaptive"`.
+ * `correspondence` states the pairing (ADR-015) and `rotation: "auto"` turns
+ * matched contours instead of sliding them (ADR-016).
  */
 
 export type {
@@ -21,8 +23,9 @@ export type {
   MorphOptions,
   MorphOutput,
   MorphPlan,
+  MorphRotation,
   MorphSampling,
 } from "./types";
 export { createMorphPlan, clearMorphPlanCache, morphPlanCacheSize } from "./plan";
 export { DEFAULT_PRECISION, MAX_PRECISION, formatNumber } from "./format";
-export { DEFAULT_OUTPUT, DEFAULT_SAMPLING } from "./options";
+export { DEFAULT_OUTPUT, DEFAULT_ROTATION, DEFAULT_SAMPLING } from "./options";

@@ -100,3 +100,30 @@ export const DENSE_A: string = denseIcon(48, 8);
 
 /** Curve-heavy icon "to": slightly larger. */
 export const DENSE_B: string = denseIcon(52, 9);
+
+/**
+ * Counter-clockwise diamond (a square turned 45 degrees), centred on `x, y`.
+ *
+ * Written as a hole, like `hole()` above: up, left, down, right is
+ * counter-clockwise in SVG's y-down space.
+ */
+function diamond(x: number, y: number, half: number): string {
+  return `M${x} ${y - half} L${x - half} ${y} L${x} ${y + half} L${x + half} ${y} Z`;
+}
+
+/**
+ * The same 7-contour layout as `ICON_A`, turned 45 degrees.
+ *
+ * Every matched pair is then a pure 45-degree rotation with no shape change, so
+ * this is the fixture that makes `rotation: "auto"` (ADR-016) actually rotate,
+ * for both the planning and the per-frame benchmark.
+ */
+export const TURNED_B: string = [
+  diamond(50, 50, 50),
+  diamond(20, 20, 10),
+  diamond(50, 20, 10),
+  diamond(80, 20, 10),
+  diamond(20, 50, 10),
+  diamond(50, 50, 10),
+  diamond(80, 50, 10),
+].join(" ");
