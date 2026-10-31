@@ -11,13 +11,10 @@
  */
 
 import type { MotionDriver } from "@fluxionkine/core";
-import {
-  bind,
-  createColorPlan,
-  getDefaultScheduler,
-  motionValue,
-  tween,
-} from "@fluxionkine/core";
+import { bind, getDefaultScheduler, motionValue, tween } from "@fluxionkine/core";
+// Colour parsing ships on its own subpath so the base bundle does not pay for it
+// (ADR-012).
+import { createColorPlan } from "@fluxionkine/core/color";
 import { bindStyle } from "@fluxionkine/dom";
 import { createReadout, prefersReducedMotion, query } from "../shared/demo";
 
