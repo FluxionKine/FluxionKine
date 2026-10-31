@@ -74,17 +74,27 @@ v0.1 只有两个图标（☰ / ×），由一个一次性脚本
 - 构件自己决定起点，规则写进构件文档：胶囊从起端切点开始，圆环从顶点开始，
   框从左上圆角起点开始，弧带从起始角开始。
 
-### 5. D-05 包位置：私有工作区 `packages/icons`
+### 5. D-05 包位置：可发布的 `@fluxionkine/icons`
 
-`packages/icons` 是 private 工作区（`private: true`、`version 0.0.0`），没有
-发布产物，因此**不进 `.size-limit.json`**、不参与 `npm run size` 的预算。
-完整图标集是否发布成包，等试点通过 owner 视觉评审后另行决定。
+`packages/icons` 是图标集的唯一真源，也是本仓库第一个发布包：**`@fluxionkine/icons@0.1.0`，
+MIT，`publishConfig.access: "public"`**。发布物由 `tsdown` 生成到 `dist/`，根导出与
+`manifest.json` / `svg/*` 子路径都指向发布物；`files` 只带 `dist`、`svg`、`manifest.json`、
+`README.md`、`PROVENANCE.md`、`LICENSE`。
+
+`geometry` / `morph` 在源码里仍是依赖（依赖规则不变），但**构建时打进 icons 的
+`dist`**，因此 npm 消费者只装一个包，不会去解析两个未发布的工作区包。`package.json`
+把这两个包放在 `devDependencies`（本地构建/类型检查用），运行时不安装它们。
+
+发布包纳入尺寸预算：`@fluxionkine/icons (bundled)` 26 KB gzip。实际发布仍要求
+npm 账号拥有 `@fluxionkine` scope；ADR 只记录包形态，不记录上传动作。
 
 ### 6. 包结构与依赖规则
 
 ```text
-packages/icons/                   private: true, version 0.0.0
-├── package.json                  依赖: @fluxionkine/geometry, @fluxionkine/morph
+packages/icons/                   publishable, version 0.1.0, MIT
+├── package.json                  源码依赖 geometry / morph；两者构建时打包
+├── tsdown.config.ts              dist 构建（ESM + d.ts，bundle 工作区依赖）
+├── README.md / LICENSE           发布页与许可证
 ├── tsconfig.json                 lib: ES2022（无 DOM）
 ├── src/
 │   ├── construct/                纯函数构件库：无 fs、无 DOM、无时间、无随机
@@ -108,6 +118,7 @@ packages/icons/                   private: true, version 0.0.0
 ├── svg/<id>-solid.svg            solid 变体生成物（与 outline 同目录、同格式）
 ├── manifest.json                生成物，入库；条目带 variant / baseId 分组
 ├── PROVENANCE.md                 来源与偏差记录
+├── dist/                         发布物：index.js + index.d.ts（git-ignored）
 └── test/                         vitest
 ```
 
@@ -250,13 +261,16 @@ waivers: [
 
 - 校验器可以独立运行在浏览器里：`validateIcon(definition)` 只吃构造结果，
   `validateSvg(text)` 只吃字符串，两者都不碰文件系统。
-- `packages/icons` 成为 SVG 的唯一真源；playground 通过 `@fluxionkine/icons`
-  的 `catalog()` 取内容，不再有第二份 SVG 副本。
+- `packages/icons` 成为 SVG 的唯一真源；本地评审工作台（`apps/playground`，
+  不入库、不是 workspace）通过 `@fluxionkine/icons` 的 `catalog()` 取内容，
+  不再有第二份 SVG 副本。
 - `tooling/icons/generate-demo-icons.mjs` 退役，它的 `pill` 逻辑由
   `construct/pill.ts` 承接；menu / close 的生成结果必须与已入库文件逐字节
   一致（由 `test/generate.test.ts` 守住）。
-- 因为 icons 不进 `.size-limit.json`，`npm run size` 的预算表不变。
-- 完整图标集仍待 owner 视觉评审；本 ADR 只覆盖 24 个试点图标与 6 个形变对。
+- 试点时 icons 不进 `.size-limit.json`；2026-10-31 打包后以 26 KB gzip 进入
+  预算表（`@fluxionkine/icons (bundled)`）。
+- 完整图标集已通过 Wave 1 与 STOP-2 评审；本 ADR 记录的 24 个试点图标、6 个
+  形变对和后续 66 个 mark 都以 `packages/icons` 为唯一真源。
 
 ## 试点收尾时由实现方定下的问题
 
@@ -270,7 +284,7 @@ P4 结束时暴露出来的七个选择，owner 授权实现方决定。结论�
 | 4 | 起点规则（规则 14）是否继续放宽 | **不动** | 阈值 2 单位已经只对「起点落在轮廓另一端」的情况报警；端帽顶点那类偏移（≤ 2 单位）不会再报。其余 16 条是真实偏差，按计划「warning 逐条写理由」处理，不放宽上限 |
 | 5 | `frame` 的框体语义 | **中心线框**（边框厚 = weight） | 与 `ring` 的半径同构；P4 修掉的「边框只有 1 单位」是缺陷不是风格。已写进 `frame.ts` 与本 ADR §6 |
 | 6 | 斜向胶囊把圆心作为锚点 | **接受** | 45° 端帽中心是无理数，作者真正放的是圆心与角度；构件允许显式声明锚点集合（规则 4 的「派生锚点」），斜向胶囊、星形、心形、需要旋转的弧带都这样声明 |
-| 7 | 是否发布成包 | **保持 private**，不进 `.size-limit.json` | 试点没有发布产物；等完整集通过视觉评审再定发布形态（可能需要新 ADR） |
+| 7 | 是否发布成包 | 试点保持 private；**2026-10-31 改为可发布** | 试点没有发布产物；完成 Wave 1 + STOP-2 后 owner 决定作为 `@fluxionkine/icons@0.1.0` 打包（见 Revision log） |
 
 ## Open questions carried over (不阻塞)
 
@@ -291,8 +305,9 @@ P4 结束时暴露出来的七个选择，owner 授权实现方决定。结论�
   与 ADR-005 的「轮廓数相等或显式声明对应」相冲突。
 - **把图标放进 `apps/playground`**：无法被其他包引用，也无法在 Node 里测试
   校验器；且 Demo D 与预览页会各存一份 SVG。
-- **给 icons 加 tsdown 构建产物并纳入体积极限**：试点阶段没有发布产物，
-  预算只会变成噪音；等图标集定型再决定发布形态。
+- **给 icons 加 tsdown 构建产物并纳入体积极限**（试点阶段的判断）：当时没有
+  发布产物，预算只会变成噪音。2026-10-31 打包后已加 tsdown 与 26 KB gzip
+  预算，见 Revision log。
 
 ## Revision log
 
@@ -415,3 +430,22 @@ P4 结束时暴露出来的七个选择，owner 授权实现方决定。结论�
     = 420 帧仍 0 违例，各质量阈值未改。
   - 集合的 outline 覆盖面积中位数随两个新几何变为 **88.94**（原 82.80）；
     `ink.outlier` 的 2× 因子不变。这是集合统计的移动，不是阈值放宽。
+- 2026-10-31（打包 `@fluxionkine/icons@0.1.0`，发布准备）：owner 决定把图标集
+  作为 npm 包发布，D-05 从「私有工作区」改为「可发布包」。决定与落地：
+
+  - **包身份**：`@fluxionkine/icons`、`0.1.0`、MIT（许可证文件放在
+    `packages/icons/LICENSE`，不改变仓库里仍未授权引擎包的许可状态）、
+    `publishConfig.access: "public"`、仓库/主页/issue 字段。
+  - **构建**：`tsdown` 生成 `dist/index.js` + `dist/index.d.ts`；根导出和
+    `manifest.json` / `svg/*` / `package.json` 子路径都指向发布物，`prepack`
+    先构建。
+  - **自包含**：`geometry` / `morph` 的源码依赖不变，但 `deps.alwaysBundle`
+    把工作区依赖打进 icons 的 `dist`；发布包的 `devDependencies` 只服务本地
+    构建，npm 消费者不需要另外安装两个未发布包。
+  - **发布内容**：`dist`、66 个 `svg/*.svg`、`manifest.json`、`README.md`、
+    `PROVENANCE.md`、`LICENSE`。`npm pack` 共 73 个文件、84.3 kB tarball。
+  - **尺寸预算**：`@fluxionkine/icons (bundled)` 26 KB gzip（实测 23.85 kB）。
+  - **本地评审工作台**：`apps/playground` 不再入库、不再是 workspace；它只
+    作为本地消费方保留在磁盘上。发布包不依赖它。
+  - 实际 `npm publish` 仍需 npm 账号拥有 `@fluxionkine` scope；本轮只做
+    package 形态与 `npm pack` 验证，不执行上传。

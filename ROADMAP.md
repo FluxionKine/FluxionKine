@@ -4,9 +4,10 @@
 
 Goal: prove the engine architecture. Pass = four demos on one shared core.
 
-"Complete" means the milestone gate passed. Nothing is on npm: LICENSE, the
-npm scope and the remote repository are still undecided, and every package is
-`0.0.0` / `private`.
+"Complete" means the milestone gate passed. The engine packages are still
+`0.0.0` / `private`; the icon set is the first publishable package
+(`@fluxionkine/icons@0.1.0`, publish-ready, see ADR-014 §5). The npm scope,
+actual upload and the remaining package licenses are still owner decisions.
 
 | Milestone | Scope | Status |
 |---|---|---|
@@ -16,7 +17,7 @@ npm scope and the remote repository are still undecided, and every package is
 | **M3 Morph** | MorphPlanner, MorphPlan, LRU cache; ColorPlan, TransformPlan; benchmarks | ✅ [gate](docs/reports/m3-gate.md) |
 | **M4 DOM + Playground** | attribute / transform bindings, playground with four demos | ✅ [gate](docs/reports/v0.1-release-gate.md) |
 
-### Demos (all live in `apps/playground`, hash `#a`..`#d`)
+### Demos (local-only `apps/playground`, hash `#a`..`#d`; not tracked)
 
 - **A Spring** — SpringDriver → MotionValue → `bindStyle` (click to toggle, interruptible)
 - **B Colour** — TweenDriver → progress → ColorPlan → `bindStyle(backgroundColor)`
@@ -69,20 +70,23 @@ paints a driver's first move in the same frame; drivers reject a hand-rolled
 `MotionValue` with a clear error; `MotionValue.set()` no longer allocates per
 notification.
 
-## Icon set (in progress)
+## Icon set — npm package (publish-ready)
 
 A morph-friendly icon set of our own, built from construct parameters rather than
-drawn path data ([ADR-014](docs/adr/014-icon-set.md)). It lives in the private
-`packages/icons` workspace and is not published, so it has no size budget.
+drawn path data ([ADR-014](docs/adr/014-icon-set.md)). It ships as
+**`@fluxionkine/icons@0.1.0`** (MIT, publish-ready) from `packages/icons`; the
+published `dist` bundles geometry and morph, so the package is self-contained.
+It has a 26 KB gzip budget in `.size-limit.json`.
 
 | Step | Scope | Status |
 |---|---|---|
 | Pilot | 24 icons (four families), 6 morph pairs, construct library, canonical writer, 16-rule validator, review workbench | ✅ 8 commits, `da7ff6f..ec8961b`; 0 errors |
 | Explicit correspondence | The manifest's contour table drives the engine instead of a matcher ([ADR-015](docs/adr/015-explicit-contour-correspondence.md)): three-state links, both sides complete, `menu → close` collapses the middle bar, `eye → eye-off` keeps its pupil | ✅ |
 | Quality gate | `inkRatio`, `selfIntersections`, `windingFlips`, `maxPointTravel` measured for the declared pairs, thresholds set from the measurements | ✅ `docs/evidence/icons/quality.md` |
-| Warning hygiene | 48 structural findings waived with a written reason (ADR-014 §9); 0 unwaived warnings | ✅ |
+| Warning hygiene | 53 structural findings waived with a written reason (ADR-014 §9); 0 unwaived warnings | ✅ |
 | Owner style review | Five answers recorded in `de7a3d6`; the one technical correction (the >90° rotation claim) is in the Wave 1 plan | ✅ answered |
 | **Wave 1** | +38 icons → **62 outline**; 6 solid variants (4 files + play/pause `solidSameAsOutline`); `settings` reworked to a stroke gear (192.50 → 105.44); `corner.radius-range` + `ink.outlier`; 9 new morph pairs → **15 pairs / 420 frames, 0 violations** | ✅ `8b1aff1`, `e98f3c2`; STOP-2 packet `docs/evidence/icons/wave1-review.md` |
+| **npm package** | `@fluxionkine/icons@0.1.0` MIT, tsdown dist, self-contained bundle, raw `svg/` + `manifest.json`, 26 KB gzip budget, `npm pack` verified (73 files / 84 kB) | ✅ publish-ready; upload needs the `@fluxionkine` npm scope |
 | Rotation interpolation | ADR-016 on the engine line: switch the three rotation probes to `rotation: "auto"`, add `angularMonotonicity`, re-measure | ✅ engine `efa3d45`; A 线 merge in the Wave 1 packet: `plus → close` ink max 1.1081 → 1.0015, angle error 0.0000°; chevrons below the 20° threshold (no-op) |
 | Next review | Owner reads the STOP-2 packet (§8 has the seven questions); then `refresh ↔ check` (out of Wave 1) and the Wave 2 list | ⏳ waiting on the owner |
 

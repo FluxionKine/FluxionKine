@@ -35,5 +35,11 @@
     ],
     "limit": "4 KB",
     "gzip": true
+  },
+  {
+    "name": "@fluxionkine/icons (bundled)",
+    "path": "packages/icons/dist/index.js",
+    "limit": "26 KB",
+    "gzip": true
   }
 ]

@@ -86,7 +86,7 @@ createColorPlan(from: string, to: string): MotionPlan<string>          // rgba(�
 createMorphPlan(from: MorphInput, to: MorphInput, options?: MorphOptions): MorphPlan
 clearMorphPlanCache(): void
 
-// @fluxionkine/icons — private workspace, not published (ADR-014)
+// @fluxionkine/icons — npm package, 0.1.0 (ADR-014 §5)
 ICONS, MORPH_PAIRS                    // the registry and its declared pairs
 catalog(): readonly { path: string; content: string }[]
 svgById(id): string | undefined
@@ -116,11 +116,13 @@ The pairing still comes first (`correspondence` decides who morphs into whom),
 and a disappearing or appearing contour never rotates. `"none"` and `"auto"`
 are distinct cache entries; omitting the option shares the `"none"` entry.
 
-`@fluxionkine/icons` is the one package with no publish target (ADR-014 §5): it
-turns construct parameters into SVG, validates the result, and hands the morph
-pairs' tables to the engine. Its `IconDefinition.waivers` (ADR-014 §9) record the
-warnings the geometry cannot avoid, so the validator report is expected to be
-free of unwaived warnings.
+`@fluxionkine/icons` is the packaged leaf (ADR-014 §5): it turns construct
+parameters into SVG, validates the result, and hands the morph pairs' tables to
+the engine. Its `IconDefinition.waivers` (ADR-014 §9) record the warnings the
+geometry cannot avoid, so the validator report is expected to be free of
+unwaived warnings. The package bundles `geometry` and `morph` into its own
+`dist` so an npm consumer installs one self-contained package; the source-level
+dependency direction is unchanged.
 
 **Plan ahead, not on the interaction.** `createMorphPlan` is the expensive half:
 real corpus icons take 4 ms median, 23 ms p95 and up to 34 ms to plan
@@ -200,7 +202,7 @@ space, so an outer contour is positive and a hole negative.
 | `@fluxionkine/geometry` | pure path math: parse, normalize, sample, match, align, measure | — | 8 KB |
 | `@fluxionkine/morph` | MorphPlanner → MorphPlan | geometry, core | 10 KB* |
 | `@fluxionkine/dom` | style / attribute / transform bindings | core | 4 KB |
-| `@fluxionkine/icons` | icon set: construct library, canonical writer, validator, manifest — **private**, no publish target (ADR-014 §5) | geometry, morph | — (not in `.size-limit.json`) |
+| `@fluxionkine/icons` | icon set: construct library, canonical writer, validator, manifest, 66 SVG marks (npm package 0.1.0, publish-ready) | geometry, morph (bundled at build) | 26 KB |
 
 `*` revisited once the parser exists; correctness beats the number.
 Boundaries: [ADR-004](docs/adr/004-package-boundaries.md).
@@ -217,20 +219,21 @@ Dependency direction (an arrow reads "depends on"; nothing depends on `icons`):
 
 The two rules that keep it that way are in `.dependency-cruiser.cjs`:
 `icons-allowed-deps` (icons may use geometry and morph only, never core or dom)
-and `engine-does-not-depend-on-icons` (the four published packages stay unaware
-that the icon set exists).
+and `engine-does-not-depend-on-icons` (the engine packages stay unaware that
+the icon set exists). The icons build bundles geometry and morph, so the
+packaged `dist` is self-contained without changing that direction.
 
 Measured after v0.2 (minified + gzip, `npm run size`): base core **3.29 kB**
 (**3.49 kB** after the 2026-10-31 review fixes, +0.2 kB for the drivable-value
 check and its error text),
 colour subpath **2.62 kB**, geometry **7.35 kB**, morph **4.00 kB**
 (2.06 kB before the explicit correspondence table, ADR-015; 2.93 kB before
-rotation, ADR-016), dom **541 B**.
-`icons` is not measured: it is a private workspace with no publish target.
+rotation, ADR-016), dom **541 B**, icons **23.85 kB** (bundled; the 73-file
+tarball is 84.3 kB).
 `.size-limit.json` carries the current *limit* — ratcheted to the measured value
-plus headroom after each gate (3.8 / 2.7 / 7.8 / 10 / 4 KB today) — while the
-table above stays the architectural ceiling. Raising a limit needs a reason in
-the PR (CONTRIBUTING rule 6); the table is only renegotiated by an ADR.
+plus headroom after each gate (3.8 / 2.7 / 7.8 / 10 / 4 / 26 KB today) — while
+the table above stays the architectural ceiling. Raising a limit needs a reason
+in the PR (CONTRIBUTING rule 6); the table is only renegotiated by an ADR.
 
 Two limit changes are on record. Core went 3.5 → 3.8 KB in M3 (two whole plan
 families after the 3.5 figure had been ratcheted from the M1 slice). In v0.2 the

@@ -1,20 +1,61 @@
-﻿{
+{
   "name": "@fluxionkine/icons",
-  "version": "0.0.0",
-  "private": true,
-  "description": "Icon set: pure construct library, canonical writer and validator (ADR-014).",
+  "version": "0.1.0",
+  "description": "The FluxionKine icon set: 66 marks on a 24-unit grid, the construct library, the canonical writer, the validator and the morph-quality metrics.",
+  "license": "MIT",
+  "author": "FluxionKine contributors",
   "type": "module",
   "sideEffects": false,
+  "engines": {
+    "node": ">=20"
+  },
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./manifest.json": "./manifest.json",
+    "./svg/*": "./svg/*",
+    "./package.json": "./package.json"
+  },
+  "types": "./dist/index.d.ts",
+  "files": [
+    "dist",
+    "svg",
+    "manifest.json",
+    "README.md",
+    "PROVENANCE.md",
+    "LICENSE"
+  ],
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
+    "build": "tsdown",
+    "prepack": "npm run build",
     "typecheck": "tsc -p tsconfig.json",
     "generate": "vitest run --config vitest.generate.config.ts",
     "evidence": "vitest run --config vitest.evidence.config.ts"
   },
-  "dependencies": {
+  "devDependencies": {
     "@fluxionkine/geometry": "*",
     "@fluxionkine/morph": "*"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Hellohistory/FluxionKine.git",
+    "directory": "packages/icons"
+  },
+  "homepage": "https://github.com/Hellohistory/FluxionKine/tree/main/packages/icons#readme",
+  "bugs": {
+    "url": "https://github.com/Hellohistory/FluxionKine/issues"
+  },
+  "keywords": [
+    "icons",
+    "icon-set",
+    "svg",
+    "fluxionkine",
+    "motion",
+    "design-system"
+  ]
 }

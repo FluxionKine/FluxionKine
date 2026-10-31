@@ -192,6 +192,18 @@ The owner's decisions on the Wave 1 review questions changed three things:
 Everything remains original work built only from construct parameters; no
 reference file and no third-party icon set was opened while producing it.
 
+## npm package (publish-ready, 2026-10-31)
+
+The set is packaged as **`@fluxionkine/icons@0.1.0`** under the MIT license (see
+`LICENSE`). The npm tarball contains the built `dist/index.js` +
+`dist/index.d.ts`, the 66 committed `svg/*.svg` files, `manifest.json`, this
+file, `README.md` and `LICENSE` — 73 files, 84.3 kB. `dist` is built by
+`tsdown`; `geometry` and `morph` are bundled into it, so the packaged dist is
+self-contained and does not ask consumers to install private workspace
+packages. The source still depends on those packages, which is what the
+dependency rules allow (ADR-014 §6). The npm size budget is 26 KB gzip for the
+bundled entry (23.85 kB measured).
+
 ## Editorial rules for new icons
 
 1. Pick the concept from general UI vocabulary; write one sentence for the

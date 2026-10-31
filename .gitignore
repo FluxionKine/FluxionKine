@@ -5,6 +5,10 @@ references/icon300/
 # Never committed, never packaged, never referenced by packages/.
 .tmp/
 
+# The review workbench is local-only: it consumes private workspace packages and
+# is not part of the published library or the repository.
+/apps/playground/
+
 # Dependencies / build output
 node_modules/
 dist/
