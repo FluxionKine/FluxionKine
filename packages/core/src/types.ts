@@ -22,6 +22,15 @@ export interface MotionValue<T> {
   get(): T;
   set(value: T): void;
   subscribe(listener: (value: T) => void): () => void;
+  /**
+   * Instantaneous velocity of the value in units per second, as reported by the
+   * active driver on its last write.
+   *
+   * `0` for non-numeric values, for values that were never driven, and after a
+   * user `set()` (a user write wins and stops the driver; ADR-003). The last
+   * velocity is retained when a driver stops on its own.
+   */
+  getVelocity(): number;
 }
 
 // ── Plans ───────────────────────────────────────────────────────────────────
@@ -34,6 +43,13 @@ export interface MotionValue<T> {
  */
 export interface MotionPlan<T> {
   sample(t: number): T;
+  /**
+   * Allocation-free variant of `sample`: writes the result into the
+   * caller-owned `out` and returns it, so a per-frame loop can reuse one object.
+   * Only plans whose output is a mutable record implement it; use
+   * `sampleInto(plan, t, out)` to call it with a `sample` fallback.
+   */
+  sampleInto?(t: number, out: T): T;
 }
 
 // ── Transform plans ─────────────────────────────────────────────────────────

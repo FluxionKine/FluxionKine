@@ -54,6 +54,21 @@ describe("spring driver", () => {
     expect(isDriven(value)).toBe(false);
   });
 
+  it("reports its analytic velocity through the value (v0.2 getVelocity)", () => {
+    const scheduler = new ManualScheduler();
+    const value = motionValue(0);
+    const driver = spring(value, 100, { scheduler });
+
+    expect(value.getVelocity()).toBe(0);
+
+    advanceFrames(scheduler, 4);
+    expect(value.getVelocity()).toBeGreaterThan(0);
+
+    settle(scheduler, driver);
+    // At rest the spring's own velocity is below restSpeed (0.01 units/s).
+    expect(Math.abs(value.getVelocity())).toBeLessThan(0.01);
+  });
+
   it("keeps the first frame still (delta 0) and then moves", () => {
     const scheduler = new ManualScheduler();
     const value = motionValue(0);

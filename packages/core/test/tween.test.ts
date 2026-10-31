@@ -228,4 +228,44 @@ describe("tween driver", () => {
     expect(Math.abs(value.get() - fromRest)).toBeGreaterThan(1e-3);
     expect(springDriver.isRunning()).toBe(true);
   });
+
+  it("reports a live velocity through the value (v0.2 getVelocity)", () => {
+    const scheduler = new ManualScheduler();
+    const value = motionValue(0);
+    tween(value, 100, { scheduler, duration: 1000, easing: "linear" });
+
+    advanceFrames(scheduler, 6); // elapsed = 80 ms
+    // 100 units over 1 s, linear easing: 100 units/s.
+    expect(value.getVelocity()).toBeCloseTo(100, 3);
+  });
+
+  it("reports zero velocity once it has completed", () => {
+    const scheduler = new ManualScheduler();
+    const value = motionValue(0);
+    const driver = tween(value, 100, { scheduler, duration: 1000, easing: "linear" });
+
+    while (driver.isRunning()) {
+      scheduler.advance(16);
+    }
+
+    expect(value.get()).toBe(100);
+    expect(value.getVelocity()).toBe(0);
+  });
+
+  it("reports the opposite sign after a mid-flight reversal", () => {
+    const scheduler = new ManualScheduler();
+    const value = motionValue(0);
+    tween(value, 100, { scheduler, duration: 1000, easing: "linear" });
+
+    advanceFrames(scheduler, 6);
+    expect(value.getVelocity()).toBeGreaterThan(0);
+
+    const from = value.get();
+    tween(value, 0, { scheduler, duration: 1000, easing: "linear" });
+    advanceFrames(scheduler, 2);
+
+    expect(value.getVelocity()).toBeLessThan(0);
+    // -from distance over 1 s.
+    expect(value.getVelocity()).toBeCloseTo(-from, 3);
+  });
 });

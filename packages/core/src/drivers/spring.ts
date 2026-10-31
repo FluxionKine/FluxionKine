@@ -100,11 +100,12 @@ export function spring(
     velocity = state.v;
     if (isSpringAtRest(state.x, state.v, target, config)) {
       // Exact target, so a downstream plan sees an exact endpoint (ADR-002).
-      writeValue(value, target);
+      writeValue(value, target, velocity);
       complete();
       return false;
     }
-    writeValue(value, state.x);
+    // The analytic velocity travels with the value for `getVelocity()`.
+    writeValue(value, state.x, velocity);
     return true;
   };
 

@@ -26,6 +26,8 @@ import { WRITE, type WritableMotionValue } from "../internal/write";
 export function motionValue<T>(initial: T): MotionValue<T> {
   let current: T = initial;
   let listeners = new Set<(value: T) => void>();
+  /** Velocity reported by the active driver, units per second (v0.2 item 3). */
+  let speed = 0;
 
   function notify(next: T): void {
     // Snapshot first: subscribers added inside a listener must wait a round.
@@ -57,8 +59,10 @@ export function motionValue<T>(initial: T): MotionValue<T> {
       // User wins, unconditionally (ADR-003 §3): `set()` stops the active driver
       // even when the value is already `Object.is`-equal, otherwise a running
       // spring would keep moving away from what the user just set. The de-dupe
-      // below only suppresses the notification.
+      // below only suppresses the notification. A user write also zeroes the
+      // reported velocity: nothing is driving the value any more.
       stopActiveDriver(value);
+      speed = 0;
       if (Object.is(next, current)) {
         return;
       }
@@ -70,7 +74,9 @@ export function motionValue<T>(initial: T): MotionValue<T> {
         listeners.delete(listener);
       };
     },
-    [WRITE]: (next: T): void => {
+    getVelocity: (): number => speed,
+    [WRITE]: (next: T, nextSpeed?: number): void => {
+      speed = nextSpeed ?? 0;
       write(next);
     },
   };

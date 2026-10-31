@@ -150,4 +150,31 @@ describe("motionValue", () => {
     expect(value.get()).toBe(4);
     expect(seen).toEqual([3, 4]);
   });
+
+  it("reports zero velocity for values that were never driven, including non-numbers", () => {
+    expect(motionValue(5).getVelocity()).toBe(0);
+    expect(motionValue("hello").getVelocity()).toBe(0);
+  });
+
+  it("reports the velocity supplied with a driver write", () => {
+    const value = motionValue(0);
+
+    writeValue(value, 10, 42.5);
+    expect(value.get()).toBe(10);
+    expect(value.getVelocity()).toBe(42.5);
+
+    // A write without a velocity reports 0 (unknown), not the stale value.
+    writeValue(value, 20);
+    expect(value.getVelocity()).toBe(0);
+  });
+
+  it("zeroes the velocity on a user set()", () => {
+    const value = motionValue(0);
+    writeValue(value, 10, 42);
+    expect(value.getVelocity()).toBe(42);
+
+    value.set(11);
+    expect(value.getVelocity()).toBe(0);
+    expect(value.get()).toBe(11);
+  });
 });

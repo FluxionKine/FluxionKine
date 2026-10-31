@@ -19,13 +19,18 @@ export function createTransformPlan(
   from: Transform2D,
   to: Transform2D,
 ): MotionPlan<Transform2D> {
+  /** Single source of the math: used by both `sample` and `sampleInto`. */
+  const fill = (t: number, out: Transform2D): Transform2D => {
+    out.x = lerp(from.x, to.x, t);
+    out.y = lerp(from.y, to.y, t);
+    out.rotate = lerp(from.rotate, to.rotate, t);
+    out.scale = Math.max(0, lerp(from.scale, to.scale, t));
+    return out;
+  };
+
   return {
-    sample: (t: number): Transform2D => ({
-      x: lerp(from.x, to.x, t),
-      y: lerp(from.y, to.y, t),
-      rotate: lerp(from.rotate, to.rotate, t),
-      scale: Math.max(0, lerp(from.scale, to.scale, t)),
-    }),
+    sample: (t: number): Transform2D => fill(t, { x: 0, y: 0, rotate: 0, scale: 0 }),
+    sampleInto: fill,
   };
 }
 

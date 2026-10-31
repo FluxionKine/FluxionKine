@@ -70,4 +70,26 @@ describe("toCssTransform", () => {
       "translate(5px, -10px) rotate(45deg) scale(1.5)",
     );
   });
+
+  it("sampleInto fills and returns the caller's object", () => {
+    const plan = createTransformPlan(FROM, TO);
+    const out: Transform2D = { x: 0, y: 0, rotate: 0, scale: 0 };
+
+    const returned = plan.sampleInto?.(0.5, out);
+
+    expect(returned).toBe(out);
+    expect(out).toEqual(plan.sample(0.5));
+  });
+
+  it("sampleInto reuses the same object across calls", () => {
+    const plan = createTransformPlan(FROM, TO);
+    const out: Transform2D = { x: 0, y: 0, rotate: 0, scale: 0 };
+
+    const first = plan.sampleInto?.(0.1, out);
+    const second = plan.sampleInto?.(0.9, out);
+
+    expect(first).toBe(out);
+    expect(second).toBe(out);
+    expect(out).toEqual(plan.sample(0.9));
+  });
 });

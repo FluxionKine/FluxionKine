@@ -11,8 +11,10 @@
  *
  * Velocity is the numerical derivative of the easing curve required by
  * ADR-008 §5 (central difference, h = 1e-4, samples clamped to [0, 1]),
- * scaled to units per second. It is measured lazily, only when a successor
- * asks for it, and retained after the driver stops (M1-07).
+ * scaled to units per second. Since v0.2 it is measured **every frame** and
+ * written with the value, so `MotionValue.getVelocity()` is never stale (the
+ * old lazy measurement could be a frame behind). Exact cost: two extra easing
+ * evaluations per frame.
  */
 
 import type {
@@ -110,7 +112,7 @@ export function tween(
     stop: (): void => {
       stop();
     },
-    velocity: (): number => (running ? measureVelocity() : retainedVelocity),
+    velocity: (): number => retainedVelocity,
   };
 
   function stop(): void {
@@ -140,10 +142,11 @@ export function tween(
       progress = nextProgress;
 
       if (nextProgress >= 1) {
-        // Keep the last measured velocity for a potential successor.
+        // Keep the measured velocity for a potential successor (ADR-003 §4) ...
         measureVelocity();
-        // Exact target: `from + Δ·ease(1)` is not guaranteed to be exact.
-        writeValue(value, target);
+        // ... but the value itself has stopped moving, so a reader of
+        // `getVelocity()` must not see the endpoint slope of the curve.
+        writeValue(value, target, 0);
         complete();
         return false;
       }
@@ -154,7 +157,9 @@ export function tween(
           `tween easing returned a non-finite value at progress ${String(nextProgress)}`,
         );
       }
-      writeValue(value, from + (target - from) * eased);
+      // Measured every frame so `getVelocity()` tracks the live curve.
+      const speed = measureVelocity();
+      writeValue(value, from + (target - from) * eased, speed);
       return true;
     } catch (error) {
       // A broken custom easing must not leave a zombie driver attached.
@@ -177,7 +182,7 @@ export function tween(
 
     if (duration === 0) {
       // ADR-008 §4: complete synchronously, do not queue a frame.
-      writeValue(value, target);
+      writeValue(value, target, 0);
       complete();
       return;
     }
@@ -195,7 +200,8 @@ export function tween(
     start,
     stop,
     isRunning: (): boolean => running,
-    velocity: (): number => (running ? measureVelocity() : retainedVelocity),
+    // Updated every frame by the task, so this is never stale.
+    velocity: (): number => retainedVelocity,
   };
 
   driver.start();

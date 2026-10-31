@@ -5,6 +5,10 @@
  * its own frames must not, so `motionValue()` exposes a second entry point
  * behind this symbol. The symbol is not reachable from the public API, so user
  * code cannot accidentally bypass the ownership rule.
+ *
+ * Drivers also report their velocity here (units per second) so
+ * `MotionValue.getVelocity()` is updated in the same step as the value
+ * (v0.2 item 3).
  */
 
 import type { MotionValue } from "../types";
@@ -14,16 +18,16 @@ export const WRITE: unique symbol = Symbol("fluxionkine.write");
 
 /** The shape actually created by `motionValue()`. */
 export interface WritableMotionValue<T> extends MotionValue<T> {
-  [WRITE](value: T): void;
+  [WRITE](value: T, velocity?: number): void;
 }
 
 /**
- * Write `next` on behalf of a driver: updates the value and notifies
- * subscribers, but does not stop the active driver.
+ * Write `next` on behalf of a driver: updates the value, its reported velocity
+ * and notifies subscribers, but does not stop the active driver.
  *
  * `value` must come from `motionValue()`; drivers are only ever handed core
  * motion values.
  */
-export function writeValue<T>(value: MotionValue<T>, next: T): void {
-  (value as WritableMotionValue<T>)[WRITE](next);
+export function writeValue<T>(value: MotionValue<T>, next: T, velocity?: number): void {
+  (value as WritableMotionValue<T>)[WRITE](next, velocity);
 }
