@@ -28,5 +28,6 @@ export type {
 } from "./types";
 
 export { bindAttribute } from "./attribute";
+export { readPathData } from "./read-path";
 export { bindStyle } from "./style";
 export { bindTransform } from "./transform";
