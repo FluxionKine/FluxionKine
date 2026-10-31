@@ -194,10 +194,13 @@ export const MORPH_PAIRS: readonly MorphPair[] = [
     // Both arms are identical capsules through the centre, so there is no
     // design intent to defend here; the table follows the matcher (which pairs
     // the horizontal arm with the falling stroke) instead of warning about it.
+    // ADR-016: rotation probe — the A5 merge switches this pair to auto and it
+    // is the one rotation probe that actually turns (θ ≈ −44.7°).
     contourMap: [
       { from: 0, to: 1 },
       { from: 1, to: 0 },
     ],
+    rotation: "auto",
   },
   {
     from: "play",
@@ -304,23 +307,27 @@ export const MORPH_PAIRS: readonly MorphPair[] = [
   {
     from: "chevron-down",
     to: "chevron-up",
-    // Rotation probe. The two arms are swapped explicitly: without ADR-016 this
-    // is the only correspondence that passes the ink gate for a half turn.
+    // Rotation probe. The two arms are swapped explicitly; under ADR-016's
+    // rotation the pair is a no-op (the arms are congruent capsules, so the
+    // shortest motion wins and θ stays at 0.77°). Declared "auto" so the rule
+    // and the gate see it, as plan §3 requires.
     contourMap: [
       { from: 0, to: 1 },
       { from: 1, to: 0 },
     ],
+    rotation: "auto",
   },
   {
     from: "chevron-right",
     to: "chevron-left",
     // Rotation probe. Unlike the down/up pair, the passing table is the
     // identity: the two chevrons are mirror images, so arm i's counterpart is
-    // arm i, not the other one. The swapped table is rejected (28 breaches,
-    // ink up to 1.54x) — see the review packet.
+    // arm i, not the other one. Like the other chevron pair, ADR-016's rotation
+    // is a no-op here (θ ≈ 0.77°, below the 20° threshold).
     contourMap: [
       { from: 0, to: 0 },
       { from: 1, to: 1 },
     ],
+    rotation: "auto",
   },
 ];

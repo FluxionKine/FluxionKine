@@ -1048,6 +1048,18 @@
   gap: 12px;
 }
 
+.bench-mode-label {
+  margin-left: 2px;
+}
+
+.bench-mode-select {
+  width: auto;
+  min-width: 166px;
+  padding: 7px 8px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
 .play {
   padding: 10px 22px;
   border: 1px solid var(--accent);

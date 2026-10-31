@@ -10,9 +10,13 @@
  * The three strip thumbnails are sampled from the same plan at fixed stops.
  *
  * Since ADR-015 the plan can also take the pair's declared correspondence table,
- * and it does by default: the button next to Play switches between "table" (what
- * ships) and "auto" (what the engine did before ADR-015), so the two answers can
- * be compared frame by frame.
+ * and since ADR-016 it can turn matched contours instead of sliding them. The
+ * mode select next to Play has three states:
+ *
+ * - `auto` — automatic matching, linear interpolation (pre-ADR-015 behaviour);
+ * - `table` — the manifest's declared table, linear interpolation;
+ * - `table + rotation` — the declared table and `rotation: "auto"` (what ships
+ *   for the three rotation probes; a no-op for pairs below the 20° threshold).
  */
 
 import type { MotionDriver } from "@fluxionkine/core";
@@ -26,6 +30,8 @@ import { createMorphPlan } from "@fluxionkine/morph";
 import { createReadout, prefersReducedMotion, query } from "../shared/demo";
 import { attrs, el, svgEl } from "./dom";
 import { countFindings, countsText, renderFindings } from "./validation";
+
+type BenchMode = "auto" | "table" | "table+rotation";
 
 const SPRING = { stiffness: 170, damping: 26, mass: 1 };
 const SAMPLES = 64;
@@ -51,7 +57,7 @@ export function mountBench(): void {
   const tOut = query<HTMLOutputElement>("#t-out");
   const play = query<HTMLButtonElement>("#bench-play");
   const rewind = query<HTMLButtonElement>("#bench-rewind");
-  const correspondenceButton = query<HTMLButtonElement>("#bench-correspondence");
+  const modeSelect = query<HTMLSelectElement>("#bench-mode");
   const pathElement = query<SVGPathElement>("#bench-path");
   const pairLabel = query<HTMLElement>("#bench-pair-label");
   const thumbs = query<HTMLElement>("#bench-thumbs");
@@ -71,8 +77,8 @@ export function mountBench(): void {
 
   let sampling: MorphSampling = "fixed";
   let output: MorphOutput = "polyline";
-  /** `true` = use the pair's declared table (ADR-015); `false` = automatic. */
-  let declared: boolean = true;
+  /** Which of the three planning modes the bench is in (ADR-015 / ADR-016). */
+  let mode: BenchMode = "table";
   let currentPair: MorphPair | null = null;
   let transportEnabled: boolean = true;
   let fromIcon: IconDefinition | null = null;
@@ -125,7 +131,7 @@ export function mountBench(): void {
     play.disabled = disabled;
     rewind.disabled = disabled;
     slider.disabled = disabled;
-    correspondenceButton.disabled = disabled;
+    modeSelect.disabled = disabled;
     for (const button of samplingButtons) {
       button.disabled = disabled;
     }
@@ -143,12 +149,11 @@ export function mountBench(): void {
       button.setAttribute("aria-pressed", String(button.dataset["output"] === output));
     }
     const hasTable = currentPair !== null && transportEnabled;
-    correspondenceButton.disabled = !hasTable;
-    correspondenceButton.setAttribute("aria-pressed", String(declared && hasTable));
-    correspondenceButton.textContent = declared && hasTable ? "Contours: table" : "Contours: auto";
-    correspondenceButton.title = declared && hasTable
-      ? "Planning with the manifest's declared correspondence (ADR-015). Click for automatic matching."
-      : "Planning with automatic matching. Click to use the declared correspondence table.";
+    modeSelect.disabled = !hasTable;
+    modeSelect.value = mode;
+    modeSelect.title = hasTable
+      ? "auto: automatic matching, linear; table: declared correspondence, linear; table + rotation: declared correspondence and ADR-016 rotation (what ships for the three probes)."
+      : "No morph pair is registered.";
   }
 
   function renderPairFindings(extra?: Finding): void {
@@ -161,13 +166,16 @@ export function mountBench(): void {
     pairCounts.textContent = countsText(countFindings(findings));
   }
 
-  /** Plan options for the current modes; the table only when one is declared. */
+  /** Plan options for the current mode: the table and rotation as selected. */
   function planOptions(): MorphOptions {
     const base: MorphOptions = { samples: SAMPLES, sampling, output };
-    if (!declared || currentPair === null) {
+    if (mode === "auto" || currentPair === null) {
       return base;
     }
-    return { ...base, correspondence: currentPair.contourMap };
+    if (mode === "table") {
+      return { ...base, correspondence: currentPair.contourMap };
+    }
+    return { ...base, correspondence: currentPair.contourMap, rotation: "auto" };
   }
 
   function buildPlan(): void {
@@ -237,6 +245,7 @@ export function mountBench(): void {
     fromIcon = from;
     toIcon = to;
     currentPair = candidate;
+    mode = candidate.rotation === "auto" ? "table+rotation" : "table";
     validation = pairFindings(candidate, from, to);
     contoursValue.textContent = `${from.contours.length} → ${to.contours.length}`;
     renderPairFindings();
@@ -298,16 +307,22 @@ export function mountBench(): void {
     });
   }
 
-  correspondenceButton.addEventListener("click", (): void => {
+  modeSelect.addEventListener("change", (): void => {
     if (currentPair === null) {
       return;
     }
-    declared = !declared;
+    const next = modeSelect.value;
+    if (next !== "auto" && next !== "table" && next !== "table+rotation") {
+      return;
+    }
+    mode = next;
     buildPlan();
     announce(
-      declared
-        ? "Planning with the declared correspondence table (ADR-015)."
-        : "Planning with automatic matching.",
+      next === "auto"
+        ? "Planning with automatic matching."
+        : next === "table"
+          ? "Planning with the declared correspondence table (ADR-015)."
+          : "Planning with the declared table and rotation auto (ADR-016).",
     );
   });
 

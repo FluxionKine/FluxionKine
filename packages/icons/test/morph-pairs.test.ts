@@ -92,7 +92,11 @@ describe("declared morph pairs", () => {
       const label = `${pair.from} -> ${pair.to} (${mode.sampling}/${mode.output})`;
 
       it(`${label}: valid, finite, stable contours across t`, () => {
-        const plan = createMorphPlan(fromD, toD, { ...mode, correspondence: pair.contourMap });
+        const plan = createMorphPlan(fromD, toD, {
+          ...mode,
+          correspondence: pair.contourMap,
+          ...(pair.rotation === undefined ? {} : { rotation: pair.rotation }),
+        });
         let expectedContours = -1;
 
         for (const t of T_VALUES) {
@@ -127,6 +131,7 @@ describe("declared morph pairs", () => {
       const plan = createMorphPlan(pathDataOf(from), pathDataOf(to), {
         samples: 64,
         correspondence: pair.contourMap,
+        ...(pair.rotation === undefined ? {} : { rotation: pair.rotation }),
       });
       expect(summarise(plan.sample(0)).contours).toBe(pair.contourMap.length);
       expect(summarise(plan.sample(0)).contours).toBeLessThanOrEqual(

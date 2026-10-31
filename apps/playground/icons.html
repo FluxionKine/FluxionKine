@@ -253,15 +253,12 @@
               <div class="bench-actions">
                 <button class="play" id="bench-play" type="button">Play</button>
                 <button class="ghost bench-ghost" id="bench-rewind" type="button">Rewind</button>
-                <button
-                  class="ghost bench-ghost"
-                  id="bench-correspondence"
-                  type="button"
-                  aria-pressed="true"
-                  title="Switch between the manifest's declared correspondence (ADR-015) and automatic matching."
-                >
-                  Contours: table
-                </button>
+                <label class="field-label bench-mode-label" for="bench-mode">Plan</label>
+                <select class="bench-select bench-mode-select" id="bench-mode" aria-label="Morph planning mode">
+                  <option value="auto">auto</option>
+                  <option value="table" selected>table</option>
+                  <option value="table+rotation">table + rotation</option>
+                </select>
                 <span class="bench-hint">spring → 1.000</span>
               </div>
 

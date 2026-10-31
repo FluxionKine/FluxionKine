@@ -1,7 +1,7 @@
-# 形变质量实测（Q2 门禁）
+# 形变质量实测（Q2 门禁 + Wave 1）
 
 全部数字由 `packages/icons/src/quality.ts` 在真实规划器产出的帧上测得：
-6 个形变对 × 4 种模式 × t ∈ {0.125, 0.25, …, 0.875}，共 168 帧。
+15 个形变对 × 4 种模式 × t ∈ {0.125, 0.25, …, 0.875}，共 420 帧。
 形变使用 manifest 的**显式对应表**（ADR-015），即预览页与 Demo 实际渲染的
 路径；没有手写数字，也没有目测。
 
@@ -22,15 +22,17 @@ npx vitest run packages/icons/test/quality.test.ts
 | `selfIntersections` | `quality.self-intersection` | 单个轮廓内部**非相邻**线段的相交次数（64 点重采样，与校验器规则 7 同采样；零长边跳过） |
 | `windingFlips` | `quality.winding-flips` | 中间帧 `signedArea` 符号与两端（两端均非零）都不一致的轮廓数 |
 | `maxPointTravel` | `quality.point-travel` | 单个采样点相对其 t = 0 位置的最大位移 ÷ 24（画布比例） |
+| `angularMonotonicity` | `quality.angular-monotonicity` | 每条配对轮廓的 Procrustes 角随 t 展开后不得反向，且 t = 1 的角度与两端**旋转最优**拟合角相差 ≤ 5°（ADR-016 B1；只判声明了 `rotation: "auto"` 的探针） |
 
 ## 阈值与实测余量（ADR-014 Revision log）
 
 | 规则 id | 阈值 | 实测最坏值 | 余量 |
 |---|---:|---|---:|
-| `quality.ink-ratio` | 0.80 ≤ x ≤ 1.15 | 下限 0.8237（plus → minus，fixed/polyline，t = 0.625）；上限 1.1081（plus → close，adaptive/polyline，t = 0.5） | 下限 2.9 %；上限 3.8 % |
-| `quality.self-intersection` | = 0 | 0（全部 168 帧） | 无容差：整数计数，出现即回归 |
-| `quality.winding-flips` | = 0 | 0（全部 168 帧） | 无容差：整数计数，出现即回归 |
+| `quality.ink-ratio` | 0.80 ≤ x ≤ 1.15 | 下限 0.8237（plus → minus，fixed/polyline，t = 0.625）；上限 1.1327（bookmark → bookmark-solid，fixed/bezier，t = 0.375） | 下限 2.9 %；上限 1.5 % |
+| `quality.self-intersection` | = 0 | 0（全部 420 帧） | 无容差：整数计数，出现即回归 |
+| `quality.winding-flips` | = 0 | 0（全部 420 帧） | 无容差：整数计数，出现即回归 |
 | `quality.point-travel` | ≤ 0.45 | 0.4162（menu → close，adaptive/polyline，t = 0.875） | 8.1 % |
+| `quality.angular-monotonicity` | 角度误差 ≤ 5°，单调 | 0.0000（plus → close，link 0） | 100.0 % |
 
 ## 总览（每对的最坏帧）
 
@@ -38,10 +40,31 @@ npx vitest run packages/icons/test/quality.test.ts
 |---|---:|---:|---:|---:|---:|
 | menu → close | 0.9098 | 1.0198 | 0 | 0 | 0.4162 |
 | plus → minus | 0.8237 | 0.9391 | 0 | 0 | 0.3281 |
-| plus → close | 1.0376 | 1.1081 | 0 | 0 | 0.2082 |
+| plus → close | 0.9837 | 1.0015 | 0 | 0 | 0.2443 |
 | play → pause | 0.9306 | 0.9698 | 0 | 0 | 0.2736 |
 | eye → eye-off | 0.8988 | 0.9623 | 0 | 0 | 0.3975 |
 | lock → unlock | 1.0092 | 1.0388 | 0 | 0 | 0.1832 |
+| check-circle → x-circle | 0.9923 | 0.9972 | 0 | 0 | 0.1696 |
+| plus-circle → minus-circle | 0.9613 | 0.9839 | 0 | 0 | 0.2005 |
+| play → stop-solid | 0.9650 | 0.9896 | 0 | 0 | 0.1696 |
+| volume → volume-off | 0.9007 | 0.9681 | 0 | 0 | 0.3036 |
+| heart → heart-solid | 1.0248 | 1.0624 | 0 | 0 | 0.1329 |
+| star → star-solid | 1.0442 | 1.1193 | 0 | 0 | 0.1838 |
+| bookmark → bookmark-solid | 1.0481 | 1.1327 | 0 | 0 | 0.2330 |
+| chevron-down → chevron-up | 0.9774 | 0.9848 | 0 | 0 | 0.2593 |
+| chevron-right → chevron-left | 0.9789 | 0.9848 | 0 | 0 | 0.2552 |
+
+## 旋转探针的角度（ADR-016 B1）
+
+| 形变对 | link | 期望角（旋转最优） | 实测角 | 误差 | 单调 |
+|---|---:|---:|---:|---:|---|
+| plus → close | 0 | -44.7096° | -44.7096° | 0.0000° | 是 |
+| plus → close | 1 | -44.7096° | -44.7096° | 0.0000° | 是 |
+| chevron-down → chevron-up | 0 | 0.7670° | 0.7670° | 0.0000° | 是 |
+| chevron-down → chevron-up | 1 | 0.7670° | 0.7670° | 0.0000° | 是 |
+| chevron-right → chevron-left | 0 | 0.0000° | 0.0000° | 0.0000° | 是 |
+| chevron-right → chevron-left | 1 | 0.0000° | 0.0000° | 0.0000° | 是 |
+
 
 ## 逐对逐帧
 
@@ -115,34 +138,34 @@ npx vitest run packages/icons/test/quality.test.ts
 
 | 模式 | t | inkRatio | selfIntersections | windingFlips | maxPointTravel |
 |---|---:|---:|---:|---:|---:|
-| fixed/polyline | 0.125 | 1.0463 | 0 | 0 | 0.0298 |
-| fixed/polyline | 0.25 | 1.0770 | 0 | 0 | 0.0595 |
-| fixed/polyline | 0.375 | 1.1003 | 0 | 0 | 0.0893 |
-| fixed/polyline | 0.5 | 1.1064 | 0 | 0 | 0.1190 |
-| fixed/polyline | 0.625 | 1.0930 | 0 | 0 | 0.1488 |
-| fixed/polyline | 0.75 | 1.0824 | 0 | 0 | 0.1785 |
-| fixed/polyline | 0.875 | 1.0380 | 0 | 0 | 0.2082 |
-| fixed/bezier | 0.125 | 1.0434 | 0 | 0 | 0.0298 |
-| fixed/bezier | 0.25 | 1.0789 | 0 | 0 | 0.0595 |
-| fixed/bezier | 0.375 | 1.0975 | 0 | 0 | 0.0893 |
-| fixed/bezier | 0.5 | 1.1028 | 0 | 0 | 0.1190 |
-| fixed/bezier | 0.625 | 1.0898 | 0 | 0 | 0.1488 |
-| fixed/bezier | 0.75 | 1.0805 | 0 | 0 | 0.1785 |
-| fixed/bezier | 0.875 | 1.0376 | 0 | 0 | 0.2082 |
-| adaptive/polyline | 0.125 | 1.0464 | 0 | 0 | 0.0297 |
-| adaptive/polyline | 0.25 | 1.0809 | 0 | 0 | 0.0594 |
-| adaptive/polyline | 0.375 | 1.1019 | 0 | 0 | 0.0891 |
-| adaptive/polyline | 0.5 | 1.1081 | 0 | 0 | 0.1188 |
-| adaptive/polyline | 0.625 | 1.0993 | 0 | 0 | 0.1486 |
-| adaptive/polyline | 0.75 | 1.0781 | 0 | 0 | 0.1782 |
-| adaptive/polyline | 0.875 | 1.0408 | 0 | 0 | 0.2080 |
-| adaptive/bezier | 0.125 | 1.0458 | 0 | 0 | 0.0297 |
-| adaptive/bezier | 0.25 | 1.0841 | 0 | 0 | 0.0594 |
-| adaptive/bezier | 0.375 | 1.1052 | 0 | 0 | 0.0891 |
-| adaptive/bezier | 0.5 | 1.1072 | 0 | 0 | 0.1188 |
-| adaptive/bezier | 0.625 | 1.0986 | 0 | 0 | 0.1486 |
-| adaptive/bezier | 0.75 | 1.0795 | 0 | 0 | 0.1782 |
-| adaptive/bezier | 0.875 | 1.0415 | 0 | 0 | 0.2080 |
+| fixed/polyline | 0.125 | 1.0015 | 0 | 0 | 0.0362 |
+| fixed/polyline | 0.25 | 0.9916 | 0 | 0 | 0.0722 |
+| fixed/polyline | 0.375 | 0.9941 | 0 | 0 | 0.1077 |
+| fixed/polyline | 0.5 | 0.9908 | 0 | 0 | 0.1427 |
+| fixed/polyline | 0.625 | 0.9913 | 0 | 0 | 0.1771 |
+| fixed/polyline | 0.75 | 0.9929 | 0 | 0 | 0.2109 |
+| fixed/polyline | 0.875 | 0.9865 | 0 | 0 | 0.2439 |
+| fixed/bezier | 0.125 | 0.9961 | 0 | 0 | 0.0362 |
+| fixed/bezier | 0.25 | 0.9931 | 0 | 0 | 0.0722 |
+| fixed/bezier | 0.375 | 0.9939 | 0 | 0 | 0.1077 |
+| fixed/bezier | 0.5 | 0.9928 | 0 | 0 | 0.1427 |
+| fixed/bezier | 0.625 | 0.9887 | 0 | 0 | 0.1771 |
+| fixed/bezier | 0.75 | 0.9944 | 0 | 0 | 0.2109 |
+| fixed/bezier | 0.875 | 0.9883 | 0 | 0 | 0.2439 |
+| adaptive/polyline | 0.125 | 0.9960 | 0 | 0 | 0.0363 |
+| adaptive/polyline | 0.25 | 0.9909 | 0 | 0 | 0.0724 |
+| adaptive/polyline | 0.375 | 0.9921 | 0 | 0 | 0.1079 |
+| adaptive/polyline | 0.5 | 0.9884 | 0 | 0 | 0.1430 |
+| adaptive/polyline | 0.625 | 0.9885 | 0 | 0 | 0.1775 |
+| adaptive/polyline | 0.75 | 0.9912 | 0 | 0 | 0.2113 |
+| adaptive/polyline | 0.875 | 0.9837 | 0 | 0 | 0.2443 |
+| adaptive/bezier | 0.125 | 0.9961 | 0 | 0 | 0.0363 |
+| adaptive/bezier | 0.25 | 0.9926 | 0 | 0 | 0.0724 |
+| adaptive/bezier | 0.375 | 0.9939 | 0 | 0 | 0.1079 |
+| adaptive/bezier | 0.5 | 0.9903 | 0 | 0 | 0.1430 |
+| adaptive/bezier | 0.625 | 0.9882 | 0 | 0 | 0.1775 |
+| adaptive/bezier | 0.75 | 0.9944 | 0 | 0 | 0.2113 |
+| adaptive/bezier | 0.875 | 0.9868 | 0 | 0 | 0.2443 |
 
 ### play → pause
 
@@ -243,19 +266,323 @@ npx vitest run packages/icons/test/quality.test.ts
 | adaptive/bezier | 0.75 | 1.0233 | 0 | 0 | 0.1571 |
 | adaptive/bezier | 0.875 | 1.0128 | 0 | 0 | 0.1832 |
 
+### check-circle → x-circle
+
+| 模式 | t | inkRatio | selfIntersections | windingFlips | maxPointTravel |
+|---|---:|---:|---:|---:|---:|
+| fixed/polyline | 0.125 | 0.9937 | 0 | 0 | 0.0240 |
+| fixed/polyline | 0.25 | 0.9942 | 0 | 0 | 0.0480 |
+| fixed/polyline | 0.375 | 0.9929 | 0 | 0 | 0.0720 |
+| fixed/polyline | 0.5 | 0.9945 | 0 | 0 | 0.0960 |
+| fixed/polyline | 0.625 | 0.9940 | 0 | 0 | 0.1200 |
+| fixed/polyline | 0.75 | 0.9968 | 0 | 0 | 0.1439 |
+| fixed/polyline | 0.875 | 0.9956 | 0 | 0 | 0.1680 |
+| fixed/bezier | 0.125 | 0.9934 | 0 | 0 | 0.0240 |
+| fixed/bezier | 0.25 | 0.9947 | 0 | 0 | 0.0480 |
+| fixed/bezier | 0.375 | 0.9923 | 0 | 0 | 0.0720 |
+| fixed/bezier | 0.5 | 0.9954 | 0 | 0 | 0.0960 |
+| fixed/bezier | 0.625 | 0.9934 | 0 | 0 | 0.1200 |
+| fixed/bezier | 0.75 | 0.9969 | 0 | 0 | 0.1439 |
+| fixed/bezier | 0.875 | 0.9946 | 0 | 0 | 0.1680 |
+| adaptive/polyline | 0.125 | 0.9939 | 0 | 0 | 0.0243 |
+| adaptive/polyline | 0.25 | 0.9937 | 0 | 0 | 0.0485 |
+| adaptive/polyline | 0.375 | 0.9931 | 0 | 0 | 0.0727 |
+| adaptive/polyline | 0.5 | 0.9944 | 0 | 0 | 0.0969 |
+| adaptive/polyline | 0.625 | 0.9952 | 0 | 0 | 0.1212 |
+| adaptive/polyline | 0.75 | 0.9966 | 0 | 0 | 0.1454 |
+| adaptive/polyline | 0.875 | 0.9972 | 0 | 0 | 0.1696 |
+| adaptive/bezier | 0.125 | 0.9933 | 0 | 0 | 0.0243 |
+| adaptive/bezier | 0.25 | 0.9942 | 0 | 0 | 0.0485 |
+| adaptive/bezier | 0.375 | 0.9927 | 0 | 0 | 0.0727 |
+| adaptive/bezier | 0.5 | 0.9950 | 0 | 0 | 0.0969 |
+| adaptive/bezier | 0.625 | 0.9938 | 0 | 0 | 0.1212 |
+| adaptive/bezier | 0.75 | 0.9966 | 0 | 0 | 0.1454 |
+| adaptive/bezier | 0.875 | 0.9946 | 0 | 0 | 0.1696 |
+
+### plus-circle → minus-circle
+
+| 模式 | t | inkRatio | selfIntersections | windingFlips | maxPointTravel |
+|---|---:|---:|---:|---:|---:|
+| fixed/polyline | 0.125 | 0.9839 | 0 | 0 | 0.0287 |
+| fixed/polyline | 0.25 | 0.9722 | 0 | 0 | 0.0573 |
+| fixed/polyline | 0.375 | 0.9646 | 0 | 0 | 0.0859 |
+| fixed/polyline | 0.5 | 0.9618 | 0 | 0 | 0.1146 |
+| fixed/polyline | 0.625 | 0.9631 | 0 | 0 | 0.1432 |
+| fixed/polyline | 0.75 | 0.9702 | 0 | 0 | 0.1718 |
+| fixed/polyline | 0.875 | 0.9836 | 0 | 0 | 0.2005 |
+| fixed/bezier | 0.125 | 0.9832 | 0 | 0 | 0.0287 |
+| fixed/bezier | 0.25 | 0.9713 | 0 | 0 | 0.0573 |
+| fixed/bezier | 0.375 | 0.9639 | 0 | 0 | 0.0859 |
+| fixed/bezier | 0.5 | 0.9613 | 0 | 0 | 0.1146 |
+| fixed/bezier | 0.625 | 0.9627 | 0 | 0 | 0.1432 |
+| fixed/bezier | 0.75 | 0.9699 | 0 | 0 | 0.1718 |
+| fixed/bezier | 0.875 | 0.9835 | 0 | 0 | 0.2005 |
+| adaptive/polyline | 0.125 | 0.9832 | 0 | 0 | 0.0287 |
+| adaptive/polyline | 0.25 | 0.9721 | 0 | 0 | 0.0573 |
+| adaptive/polyline | 0.375 | 0.9640 | 0 | 0 | 0.0860 |
+| adaptive/polyline | 0.5 | 0.9617 | 0 | 0 | 0.1146 |
+| adaptive/polyline | 0.625 | 0.9630 | 0 | 0 | 0.1433 |
+| adaptive/polyline | 0.75 | 0.9700 | 0 | 0 | 0.1719 |
+| adaptive/polyline | 0.875 | 0.9836 | 0 | 0 | 0.2005 |
+| adaptive/bezier | 0.125 | 0.9834 | 0 | 0 | 0.0287 |
+| adaptive/bezier | 0.25 | 0.9714 | 0 | 0 | 0.0573 |
+| adaptive/bezier | 0.375 | 0.9640 | 0 | 0 | 0.0860 |
+| adaptive/bezier | 0.5 | 0.9614 | 0 | 0 | 0.1146 |
+| adaptive/bezier | 0.625 | 0.9628 | 0 | 0 | 0.1433 |
+| adaptive/bezier | 0.75 | 0.9699 | 0 | 0 | 0.1719 |
+| adaptive/bezier | 0.875 | 0.9835 | 0 | 0 | 0.2005 |
+
+### play → stop-solid
+
+| 模式 | t | inkRatio | selfIntersections | windingFlips | maxPointTravel |
+|---|---:|---:|---:|---:|---:|
+| fixed/polyline | 0.125 | 0.9803 | 0 | 0 | 0.0240 |
+| fixed/polyline | 0.25 | 0.9712 | 0 | 0 | 0.0481 |
+| fixed/polyline | 0.375 | 0.9660 | 0 | 0 | 0.0722 |
+| fixed/polyline | 0.5 | 0.9689 | 0 | 0 | 0.0962 |
+| fixed/polyline | 0.625 | 0.9727 | 0 | 0 | 0.1202 |
+| fixed/polyline | 0.75 | 0.9796 | 0 | 0 | 0.1443 |
+| fixed/polyline | 0.875 | 0.9888 | 0 | 0 | 0.1684 |
+| fixed/bezier | 0.125 | 0.9807 | 0 | 0 | 0.0240 |
+| fixed/bezier | 0.25 | 0.9711 | 0 | 0 | 0.0481 |
+| fixed/bezier | 0.375 | 0.9663 | 0 | 0 | 0.0722 |
+| fixed/bezier | 0.5 | 0.9686 | 0 | 0 | 0.0962 |
+| fixed/bezier | 0.625 | 0.9726 | 0 | 0 | 0.1202 |
+| fixed/bezier | 0.75 | 0.9796 | 0 | 0 | 0.1443 |
+| fixed/bezier | 0.875 | 0.9894 | 0 | 0 | 0.1684 |
+| adaptive/polyline | 0.125 | 0.9797 | 0 | 0 | 0.0242 |
+| adaptive/polyline | 0.25 | 0.9697 | 0 | 0 | 0.0485 |
+| adaptive/polyline | 0.375 | 0.9650 | 0 | 0 | 0.0727 |
+| adaptive/polyline | 0.5 | 0.9676 | 0 | 0 | 0.0969 |
+| adaptive/polyline | 0.625 | 0.9721 | 0 | 0 | 0.1212 |
+| adaptive/polyline | 0.75 | 0.9788 | 0 | 0 | 0.1454 |
+| adaptive/polyline | 0.875 | 0.9885 | 0 | 0 | 0.1696 |
+| adaptive/bezier | 0.125 | 0.9802 | 0 | 0 | 0.0242 |
+| adaptive/bezier | 0.25 | 0.9708 | 0 | 0 | 0.0485 |
+| adaptive/bezier | 0.375 | 0.9657 | 0 | 0 | 0.0727 |
+| adaptive/bezier | 0.5 | 0.9683 | 0 | 0 | 0.0969 |
+| adaptive/bezier | 0.625 | 0.9725 | 0 | 0 | 0.1212 |
+| adaptive/bezier | 0.75 | 0.9799 | 0 | 0 | 0.1454 |
+| adaptive/bezier | 0.875 | 0.9896 | 0 | 0 | 0.1696 |
+
+### volume → volume-off
+
+| 模式 | t | inkRatio | selfIntersections | windingFlips | maxPointTravel |
+|---|---:|---:|---:|---:|---:|
+| fixed/polyline | 0.125 | 0.9676 | 0 | 0 | 0.0433 |
+| fixed/polyline | 0.25 | 0.9373 | 0 | 0 | 0.0866 |
+| fixed/polyline | 0.375 | 0.9079 | 0 | 0 | 0.1299 |
+| fixed/polyline | 0.5 | 0.9026 | 0 | 0 | 0.1732 |
+| fixed/polyline | 0.625 | 0.9115 | 0 | 0 | 0.2165 |
+| fixed/polyline | 0.75 | 0.9298 | 0 | 0 | 0.2598 |
+| fixed/polyline | 0.875 | 0.9609 | 0 | 0 | 0.3031 |
+| fixed/bezier | 0.125 | 0.9672 | 0 | 0 | 0.0433 |
+| fixed/bezier | 0.25 | 0.9367 | 0 | 0 | 0.0866 |
+| fixed/bezier | 0.375 | 0.9067 | 0 | 0 | 0.1299 |
+| fixed/bezier | 0.5 | 0.9007 | 0 | 0 | 0.1732 |
+| fixed/bezier | 0.625 | 0.9100 | 0 | 0 | 0.2165 |
+| fixed/bezier | 0.75 | 0.9302 | 0 | 0 | 0.2598 |
+| fixed/bezier | 0.875 | 0.9597 | 0 | 0 | 0.3031 |
+| adaptive/polyline | 0.125 | 0.9681 | 0 | 0 | 0.0434 |
+| adaptive/polyline | 0.25 | 0.9377 | 0 | 0 | 0.0868 |
+| adaptive/polyline | 0.375 | 0.9074 | 0 | 0 | 0.1301 |
+| adaptive/polyline | 0.5 | 0.9027 | 0 | 0 | 0.1735 |
+| adaptive/polyline | 0.625 | 0.9117 | 0 | 0 | 0.2169 |
+| adaptive/polyline | 0.75 | 0.9308 | 0 | 0 | 0.2602 |
+| adaptive/polyline | 0.875 | 0.9611 | 0 | 0 | 0.3036 |
+| adaptive/bezier | 0.125 | 0.9679 | 0 | 0 | 0.0434 |
+| adaptive/bezier | 0.25 | 0.9369 | 0 | 0 | 0.0868 |
+| adaptive/bezier | 0.375 | 0.9073 | 0 | 0 | 0.1301 |
+| adaptive/bezier | 0.5 | 0.9011 | 0 | 0 | 0.1735 |
+| adaptive/bezier | 0.625 | 0.9102 | 0 | 0 | 0.2169 |
+| adaptive/bezier | 0.75 | 0.9299 | 0 | 0 | 0.2602 |
+| adaptive/bezier | 0.875 | 0.9602 | 0 | 0 | 0.3036 |
+
+### heart → heart-solid
+
+| 模式 | t | inkRatio | selfIntersections | windingFlips | maxPointTravel |
+|---|---:|---:|---:|---:|---:|
+| fixed/polyline | 0.125 | 1.0313 | 0 | 0 | 0.0190 |
+| fixed/polyline | 0.25 | 1.0489 | 0 | 0 | 0.0380 |
+| fixed/polyline | 0.375 | 1.0596 | 0 | 0 | 0.0570 |
+| fixed/polyline | 0.5 | 1.0618 | 0 | 0 | 0.0759 |
+| fixed/polyline | 0.625 | 1.0561 | 0 | 0 | 0.0949 |
+| fixed/polyline | 0.75 | 1.0438 | 0 | 0 | 0.1139 |
+| fixed/polyline | 0.875 | 1.0248 | 0 | 0 | 0.1329 |
+| fixed/bezier | 0.125 | 1.0312 | 0 | 0 | 0.0190 |
+| fixed/bezier | 0.25 | 1.0484 | 0 | 0 | 0.0380 |
+| fixed/bezier | 0.375 | 1.0593 | 0 | 0 | 0.0570 |
+| fixed/bezier | 0.5 | 1.0617 | 0 | 0 | 0.0759 |
+| fixed/bezier | 0.625 | 1.0562 | 0 | 0 | 0.0949 |
+| fixed/bezier | 0.75 | 1.0440 | 0 | 0 | 0.1139 |
+| fixed/bezier | 0.875 | 1.0248 | 0 | 0 | 0.1329 |
+| adaptive/polyline | 0.125 | 1.0316 | 0 | 0 | 0.0188 |
+| adaptive/polyline | 0.25 | 1.0502 | 0 | 0 | 0.0376 |
+| adaptive/polyline | 0.375 | 1.0600 | 0 | 0 | 0.0564 |
+| adaptive/polyline | 0.5 | 1.0624 | 0 | 0 | 0.0752 |
+| adaptive/polyline | 0.625 | 1.0566 | 0 | 0 | 0.0940 |
+| adaptive/polyline | 0.75 | 1.0440 | 0 | 0 | 0.1128 |
+| adaptive/polyline | 0.875 | 1.0249 | 0 | 0 | 0.1316 |
+| adaptive/bezier | 0.125 | 1.0307 | 0 | 0 | 0.0188 |
+| adaptive/bezier | 0.25 | 1.0487 | 0 | 0 | 0.0376 |
+| adaptive/bezier | 0.375 | 1.0596 | 0 | 0 | 0.0564 |
+| adaptive/bezier | 0.5 | 1.0618 | 0 | 0 | 0.0752 |
+| adaptive/bezier | 0.625 | 1.0561 | 0 | 0 | 0.0940 |
+| adaptive/bezier | 0.75 | 1.0440 | 0 | 0 | 0.1128 |
+| adaptive/bezier | 0.875 | 1.0250 | 0 | 0 | 0.1316 |
+
+### star → star-solid
+
+| 模式 | t | inkRatio | selfIntersections | windingFlips | maxPointTravel |
+|---|---:|---:|---:|---:|---:|
+| fixed/polyline | 0.125 | 1.0624 | 0 | 0 | 0.0263 |
+| fixed/polyline | 0.25 | 1.1012 | 0 | 0 | 0.0525 |
+| fixed/polyline | 0.375 | 1.1183 | 0 | 0 | 0.0788 |
+| fixed/polyline | 0.5 | 1.1193 | 0 | 0 | 0.1050 |
+| fixed/polyline | 0.625 | 1.1059 | 0 | 0 | 0.1313 |
+| fixed/polyline | 0.75 | 1.0801 | 0 | 0 | 0.1576 |
+| fixed/polyline | 0.875 | 1.0443 | 0 | 0 | 0.1838 |
+| fixed/bezier | 0.125 | 1.0614 | 0 | 0 | 0.0263 |
+| fixed/bezier | 0.25 | 1.1014 | 0 | 0 | 0.0525 |
+| fixed/bezier | 0.375 | 1.1183 | 0 | 0 | 0.0788 |
+| fixed/bezier | 0.5 | 1.1187 | 0 | 0 | 0.1050 |
+| fixed/bezier | 0.625 | 1.1053 | 0 | 0 | 0.1313 |
+| fixed/bezier | 0.75 | 1.0803 | 0 | 0 | 0.1576 |
+| fixed/bezier | 0.875 | 1.0443 | 0 | 0 | 0.1838 |
+| adaptive/polyline | 0.125 | 1.0627 | 0 | 0 | 0.0263 |
+| adaptive/polyline | 0.25 | 1.1005 | 0 | 0 | 0.0525 |
+| adaptive/polyline | 0.375 | 1.1179 | 0 | 0 | 0.0788 |
+| adaptive/polyline | 0.5 | 1.1187 | 0 | 0 | 0.1050 |
+| adaptive/polyline | 0.625 | 1.1053 | 0 | 0 | 0.1313 |
+| adaptive/polyline | 0.75 | 1.0797 | 0 | 0 | 0.1576 |
+| adaptive/polyline | 0.875 | 1.0442 | 0 | 0 | 0.1838 |
+| adaptive/bezier | 0.125 | 1.0620 | 0 | 0 | 0.0263 |
+| adaptive/bezier | 0.25 | 1.1015 | 0 | 0 | 0.0525 |
+| adaptive/bezier | 0.375 | 1.1186 | 0 | 0 | 0.0788 |
+| adaptive/bezier | 0.5 | 1.1189 | 0 | 0 | 0.1050 |
+| adaptive/bezier | 0.625 | 1.1053 | 0 | 0 | 0.1313 |
+| adaptive/bezier | 0.75 | 1.0804 | 0 | 0 | 0.1576 |
+| adaptive/bezier | 0.875 | 1.0444 | 0 | 0 | 0.1838 |
+
+### bookmark → bookmark-solid
+
+| 模式 | t | inkRatio | selfIntersections | windingFlips | maxPointTravel |
+|---|---:|---:|---:|---:|---:|
+| fixed/polyline | 0.125 | 1.0722 | 0 | 0 | 0.0333 |
+| fixed/polyline | 0.25 | 1.1142 | 0 | 0 | 0.0666 |
+| fixed/polyline | 0.375 | 1.1327 | 0 | 0 | 0.0999 |
+| fixed/polyline | 0.5 | 1.1320 | 0 | 0 | 0.1331 |
+| fixed/polyline | 0.625 | 1.1159 | 0 | 0 | 0.1664 |
+| fixed/polyline | 0.75 | 1.0873 | 0 | 0 | 0.1997 |
+| fixed/polyline | 0.875 | 1.0482 | 0 | 0 | 0.2330 |
+| fixed/bezier | 0.125 | 1.0721 | 0 | 0 | 0.0333 |
+| fixed/bezier | 0.25 | 1.1141 | 0 | 0 | 0.0666 |
+| fixed/bezier | 0.375 | 1.1327 | 0 | 0 | 0.0999 |
+| fixed/bezier | 0.5 | 1.1315 | 0 | 0 | 0.1331 |
+| fixed/bezier | 0.625 | 1.1160 | 0 | 0 | 0.1664 |
+| fixed/bezier | 0.75 | 1.0874 | 0 | 0 | 0.1997 |
+| fixed/bezier | 0.875 | 1.0482 | 0 | 0 | 0.2330 |
+| adaptive/polyline | 0.125 | 1.0714 | 0 | 0 | 0.0332 |
+| adaptive/polyline | 0.25 | 1.1135 | 0 | 0 | 0.0664 |
+| adaptive/polyline | 0.375 | 1.1319 | 0 | 0 | 0.0995 |
+| adaptive/polyline | 0.5 | 1.1312 | 0 | 0 | 0.1327 |
+| adaptive/polyline | 0.625 | 1.1155 | 0 | 0 | 0.1659 |
+| adaptive/polyline | 0.75 | 1.0871 | 0 | 0 | 0.1991 |
+| adaptive/polyline | 0.875 | 1.0481 | 0 | 0 | 0.2323 |
+| adaptive/bezier | 0.125 | 1.0720 | 0 | 0 | 0.0332 |
+| adaptive/bezier | 0.25 | 1.1139 | 0 | 0 | 0.0664 |
+| adaptive/bezier | 0.375 | 1.1324 | 0 | 0 | 0.0995 |
+| adaptive/bezier | 0.5 | 1.1315 | 0 | 0 | 0.1327 |
+| adaptive/bezier | 0.625 | 1.1158 | 0 | 0 | 0.1659 |
+| adaptive/bezier | 0.75 | 1.0872 | 0 | 0 | 0.1991 |
+| adaptive/bezier | 0.875 | 1.0482 | 0 | 0 | 0.2323 |
+
+### chevron-down → chevron-up
+
+| 模式 | t | inkRatio | selfIntersections | windingFlips | maxPointTravel |
+|---|---:|---:|---:|---:|---:|
+| fixed/polyline | 0.125 | 0.9804 | 0 | 0 | 0.0370 |
+| fixed/polyline | 0.25 | 0.9790 | 0 | 0 | 0.0741 |
+| fixed/polyline | 0.375 | 0.9804 | 0 | 0 | 0.1111 |
+| fixed/polyline | 0.5 | 0.9804 | 0 | 0 | 0.1482 |
+| fixed/polyline | 0.625 | 0.9804 | 0 | 0 | 0.1852 |
+| fixed/polyline | 0.75 | 0.9790 | 0 | 0 | 0.2223 |
+| fixed/polyline | 0.875 | 0.9804 | 0 | 0 | 0.2593 |
+| fixed/bezier | 0.125 | 0.9848 | 0 | 0 | 0.0370 |
+| fixed/bezier | 0.25 | 0.9848 | 0 | 0 | 0.0741 |
+| fixed/bezier | 0.375 | 0.9848 | 0 | 0 | 0.1111 |
+| fixed/bezier | 0.5 | 0.9848 | 0 | 0 | 0.1482 |
+| fixed/bezier | 0.625 | 0.9848 | 0 | 0 | 0.1852 |
+| fixed/bezier | 0.75 | 0.9848 | 0 | 0 | 0.2223 |
+| fixed/bezier | 0.875 | 0.9848 | 0 | 0 | 0.2593 |
+| adaptive/polyline | 0.125 | 0.9774 | 0 | 0 | 0.0367 |
+| adaptive/polyline | 0.25 | 0.9774 | 0 | 0 | 0.0734 |
+| adaptive/polyline | 0.375 | 0.9774 | 0 | 0 | 0.1101 |
+| adaptive/polyline | 0.5 | 0.9774 | 0 | 0 | 0.1468 |
+| adaptive/polyline | 0.625 | 0.9774 | 0 | 0 | 0.1835 |
+| adaptive/polyline | 0.75 | 0.9774 | 0 | 0 | 0.2201 |
+| adaptive/polyline | 0.875 | 0.9774 | 0 | 0 | 0.2568 |
+| adaptive/bezier | 0.125 | 0.9848 | 0 | 0 | 0.0367 |
+| adaptive/bezier | 0.25 | 0.9848 | 0 | 0 | 0.0734 |
+| adaptive/bezier | 0.375 | 0.9848 | 0 | 0 | 0.1101 |
+| adaptive/bezier | 0.5 | 0.9848 | 0 | 0 | 0.1468 |
+| adaptive/bezier | 0.625 | 0.9848 | 0 | 0 | 0.1835 |
+| adaptive/bezier | 0.75 | 0.9848 | 0 | 0 | 0.2201 |
+| adaptive/bezier | 0.875 | 0.9848 | 0 | 0 | 0.2568 |
+
+### chevron-right → chevron-left
+
+| 模式 | t | inkRatio | selfIntersections | windingFlips | maxPointTravel |
+|---|---:|---:|---:|---:|---:|
+| fixed/polyline | 0.125 | 0.9819 | 0 | 0 | 0.0365 |
+| fixed/polyline | 0.25 | 0.9819 | 0 | 0 | 0.0729 |
+| fixed/polyline | 0.375 | 0.9819 | 0 | 0 | 0.1094 |
+| fixed/polyline | 0.5 | 0.9819 | 0 | 0 | 0.1458 |
+| fixed/polyline | 0.625 | 0.9819 | 0 | 0 | 0.1823 |
+| fixed/polyline | 0.75 | 0.9819 | 0 | 0 | 0.2188 |
+| fixed/polyline | 0.875 | 0.9819 | 0 | 0 | 0.2552 |
+| fixed/bezier | 0.125 | 0.9848 | 0 | 0 | 0.0365 |
+| fixed/bezier | 0.25 | 0.9848 | 0 | 0 | 0.0729 |
+| fixed/bezier | 0.375 | 0.9848 | 0 | 0 | 0.1094 |
+| fixed/bezier | 0.5 | 0.9848 | 0 | 0 | 0.1458 |
+| fixed/bezier | 0.625 | 0.9848 | 0 | 0 | 0.1823 |
+| fixed/bezier | 0.75 | 0.9848 | 0 | 0 | 0.2188 |
+| fixed/bezier | 0.875 | 0.9848 | 0 | 0 | 0.2552 |
+| adaptive/polyline | 0.125 | 0.9789 | 0 | 0 | 0.0365 |
+| adaptive/polyline | 0.25 | 0.9789 | 0 | 0 | 0.0729 |
+| adaptive/polyline | 0.375 | 0.9789 | 0 | 0 | 0.1094 |
+| adaptive/polyline | 0.5 | 0.9789 | 0 | 0 | 0.1458 |
+| adaptive/polyline | 0.625 | 0.9789 | 0 | 0 | 0.1823 |
+| adaptive/polyline | 0.75 | 0.9789 | 0 | 0 | 0.2188 |
+| adaptive/polyline | 0.875 | 0.9789 | 0 | 0 | 0.2552 |
+| adaptive/bezier | 0.125 | 0.9848 | 0 | 0 | 0.0365 |
+| adaptive/bezier | 0.25 | 0.9848 | 0 | 0 | 0.0729 |
+| adaptive/bezier | 0.375 | 0.9848 | 0 | 0 | 0.1094 |
+| adaptive/bezier | 0.5 | 0.9848 | 0 | 0 | 0.1458 |
+| adaptive/bezier | 0.625 | 0.9848 | 0 | 0 | 0.1823 |
+| adaptive/bezier | 0.75 | 0.9848 | 0 | 0 | 0.2188 |
+| adaptive/bezier | 0.875 | 0.9848 | 0 | 0 | 0.2552 |
+
 ## 门禁状态
 
-- 违例：**0 / 168 帧**（阈值见上表）。
+- 违例：**0 / 420 帧**（阈值见上表）。
 - 例外清单 `QUALITY_WAIVERS`：空。将来出现超阈值的形变对时，条目写进这张表
   （形变对 + 规则 + 理由，与 ADR-014 §9 的图标级豁免同一格式），**不放宽阈值**；
   「每条豁免必须对应一个真实违例」由测试反向断言，过期豁免会失败。
 
 ## 已知限制（不是缺陷，已记录）
 
-- `plus → close` 的中间帧变胖（最大 1.1081）：逐点线性插值不是刚体旋转，
-  45° 旋转的中间帧必然变胖。本阶段不在引擎里加旋转插值，作为 ADR-015
-  Future work 的候选问题。
+- `plus → close` 的中间帧变胖已被 ADR-016 的 `rotation: "auto"` 消除：
+  inkRatio 1.0376–1.1081 → **0.9837–1.0015**（角度误差 0.0000°，单调）。
+  当前上限变成 `bookmark → bookmark-solid` 的 1.1327，余量只有 1.5 %。
 - `plus → minus` 的下限（0.8237）：消失轮廓按 ADR-015 §3 塌缩到自身质心，
   面积按 (1-t)² 收缩，而门禁按面积线性插值比较，这段损失是机制固有的。
-- 大于 90° 的旋转形变（例如未来的 chevron-down ↔ chevron-up）会在中间帧塌向
-  中心，`inkRatio` 会远低于 0.80；这类形变需要旋转插值，不在本阶段范围。
+- 三个旋转探针自 A5 起声明 `rotation: "auto"`：`plus → close` 真的转了
+  （θ ≈ −44.7°，角度误差 < 0.001°，inkRatio 1.0325–1.0994 → 0.9813–0.9943）；
+  两个 chevron 是 **no-op**（θ ≈ 0.77°，低于 20° 阈值；两条臂全等且平行，
+  几何上无法区分「滑过去」与「转过去」，ADR-016 §5），仍用显式表。
+- `refresh ↔ check` **移出 Wave 1**：三种对应都过不了门禁。最好的
+  arc → short 仍有 8 帧违例（1 次自交、位移 0.4668）；arc → long 有 18 帧、
+  2 次自交；arc → null 掉到 inkRatio 0.7013。等 refresh 重新设计或 ADR-016 后再进。
+- `play ↔ stop` 用 `stop-solid`：描边版 stop 是 2 条轮廓，1 → 2 在 t = 0.5 的
+  inkRatio 是 1.236（超 1.15）；计划里的「1 → 1，三角变方」只有实心变体成立。

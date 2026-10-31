@@ -31,6 +31,7 @@ interface Manifest {
   readonly morphPairs: readonly {
     readonly from: string;
     readonly to: string;
+    readonly rotation?: "none" | "auto";
     readonly contourMap: readonly (
       | { readonly from: number; readonly to: number }
       | { readonly from: number; readonly to: null }
@@ -149,6 +150,23 @@ describe("the icon set", () => {
       expect(finding.severity).toBe("info");
       expect(finding.waiver?.reason.trim().length ?? 0).toBeGreaterThan(0);
       expect(finding.message).toContain("[waived: ");
+    }
+  });
+
+  it("declares rotation only on the three rotation probes (ADR-016 A5)", () => {
+    const probes = MORPH_PAIRS.filter((pair) => pair.rotation === "auto").map(
+      (pair) => `${pair.from}->${pair.to}`,
+    );
+    expect(probes).toEqual([
+      "plus->close",
+      "chevron-down->chevron-up",
+      "chevron-right->chevron-left",
+    ]);
+    for (const pair of manifest().morphPairs) {
+      expect(pair.rotation, `${pair.from}->${pair.to}`).toBe(
+        MORPH_PAIRS.find((candidate) => candidate.from === pair.from && candidate.to === pair.to)
+          ?.rotation,
+      );
     }
   });
 

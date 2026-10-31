@@ -108,6 +108,12 @@ export interface MorphPair {
    * draw them. Passed to `createMorphPlan` as `correspondence`.
    */
   readonly contourMap: readonly MorphContourLink[];
+  /**
+   * ADR-016 rotation mode for this pair. `"auto"` is declared only on the
+   * rotation probes; the bench, the quality gate and the review packet pass it
+   * through to `createMorphPlan`.
+   */
+  readonly rotation?: "none" | "auto";
 }
 
 // ── Budgets (spec §4.3) ─────────────────────────────────────────────────────

@@ -24,7 +24,7 @@ import { describe, expect, it } from "vitest";
 
 import { createMorphPlan } from "@fluxionkine/morph";
 
-import { ICONS, MORPH_PAIRS, iconById } from "../src/catalog";
+import { ICONS, MORPH_PAIRS, iconById, svgById } from "../src/catalog";
 import { pathDataOf } from "../src/write";
 
 const packageRoot: string = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -52,13 +52,33 @@ function iconCell(d: string, id: string, size: number): string {
   return `<figure class="icon"><div class="glyph" style="height:${String(Math.max(size, 24))}px">${specimenSvg(d, size)}</div><figcaption>${id}</figcaption></figure>`;
 }
 
+/** The settings SVG as committed at de7a3d6, before the A1 stroke rework. */
+const SETTINGS_BEFORE_D =
+  "M11.68 2.78 C11.86 2.62 12.14 2.62 12.32 2.78 L14.91 4.98 L18.29 5.25 C18.54 5.27 18.73 5.46 18.75 5.71 L19.02 9.09 L21.22 11.68 C21.38 11.86 21.38 12.14 21.22 12.32 L19.02 14.91 L18.75 18.29 C18.73 18.54 18.54 18.73 18.29 18.75 L14.91 19.02 L12.32 21.22 C12.14 21.38 11.86 21.38 11.68 21.22 L9.09 19.02 L5.71 18.75 C5.46 18.73 5.27 18.54 5.25 18.29 L4.98 14.91 L2.78 12.32 C2.62 12.14 2.62 11.86 2.78 11.68 L4.98 9.09 L5.25 5.71 C5.27 5.46 5.46 5.27 5.71 5.25 L9.09 4.98 Z M12 9 C10.34 9 9 10.34 9 12 C9 13.66 10.34 15 12 15 C13.66 15 15 13.66 15 12 C15 10.34 13.66 9 12 9 Z";
+
 /**
- * The 24 px overview: every icon on a light and a dark ground, labelled, plus a
- * 16 px row because the owner is asked which icons do not survive there.
+ * The Wave 1 overview: outline and solid variants in separate grids, at 24 and
+ * 16 px, on both grounds. Each group has an id so the review packet can
+ * screenshot one grid at a time.
  */
-function overview(strips: readonly { id: string; d: string }[]): string {
-  const row = (size: number): string =>
-    strips.map((icon) => iconCell(icon.d, icon.id, size)).join("\n");
+function overview(icons: readonly { id: string; d: string; variant: "outline" | "solid" }[]): string {
+  const outlines = icons.filter((icon) => icon.variant === "outline");
+  const solids = icons.filter((icon) => icon.variant === "solid");
+
+  const grid = (group: readonly { id: string; d: string }[], size: number): string =>
+    group.map((icon) => iconCell(icon.d, icon.id, size)).join("\n");
+
+  const block = (group: readonly { id: string; d: string }[], id: string, title: string, size: number): string =>
+    `      <h2>${title}</h2>\n      <div class="grid" id="${id}">\n${grid(group, size)}\n      </div>`;
+
+  const settings = `<section class="light" id="settings-compare">
+      <h1>settings — before (solid gear) and after (stroke gear)</h1>
+      <h2>16 px (1x) and 64 px (4x)</h2>
+      <div class="compare">
+        <figure class="compare-cell"><div class="row"><div class="glyph">${specimenSvg(SETTINGS_BEFORE_D, 16)}</div><div class="glyph">${specimenSvg(SETTINGS_BEFORE_D, 64)}</div></div><figcaption>before · solid gear · 192.50 u²</figcaption></figure>
+        <figure class="compare-cell"><div class="row"><div class="glyph">${specimenSvg(svgById("settings")?.match(/d="([^"]+)"/)?.[1] ?? "", 16)}</div><div class="glyph">${specimenSvg(svgById("settings")?.match(/d="([^"]+)"/)?.[1] ?? "", 64)}</div></div><figcaption>after · stroke gear · 105.44 u²</figcaption></figure>
+      </div>
+    </section>`;
 
   return `<!doctype html>
 <html lang="en">
@@ -79,30 +99,39 @@ function overview(strips: readonly { id: string; d: string }[]): string {
   figcaption { font-size: 10px; letter-spacing: .02em; opacity: .62; white-space: nowrap; }
   .light { background: #ffffff; color: #111114; }
   .dark { background: #0b0b0c; color: #ececee; }
+  .compare { display: flex; gap: 48px; }
+  .compare-cell { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+  .compare-cell .row { display: flex; align-items: end; gap: 24px; }
 </style>
 </head>
 <body>
   <div class="sheet">
     <section class="light">
-      <h1>FluxionKine icon set — 24 px overview</h1>
-      <h2>24 px · light ground</h2>
-      <div class="grid">
-${row(24)}
+      <h1>FluxionKine icon set — Wave 1 overview (${String(icons.length)} registered files)</h1>
+      <h2>outline · 24 px · light</h2>
+      <div class="grid" id="overview-outline-24-light">
+${grid(outlines, 24)}
       </div>
-      <h2 style="margin-top:22px">16 px · light ground</h2>
-      <div class="grid">
-${row(16)}
+      <h2 style="margin-top:22px">outline · 16 px · light</h2>
+      <div class="grid" id="overview-outline-16-light">
+${grid(outlines, 16)}
       </div>
+      ${block(solids, "overview-solid-24-light", "solid · 24 px · light", 24)}
+      ${block(solids, "overview-solid-16-light", "solid · 16 px · light", 16)}
     </section>
+${settings}
     <section class="dark">
-      <h2>24 px · dark ground</h2>
-      <div class="grid">
-${row(24)}
+      <h1>Wave 1 overview — dark ground</h1>
+      <h2>outline · 24 px · dark</h2>
+      <div class="grid" id="overview-outline-24-dark">
+${grid(outlines, 24)}
       </div>
-      <h2 style="margin-top:22px">16 px · dark ground</h2>
-      <div class="grid">
-${row(16)}
+      <h2 style="margin-top:22px">outline · 16 px · dark</h2>
+      <div class="grid" id="overview-outline-16-dark">
+${grid(outlines, 16)}
       </div>
+      ${block(solids, "overview-solid-24-dark", "solid · 24 px · dark", 24)}
+      ${block(solids, "overview-solid-16-dark", "solid · 16 px · dark", 16)}
     </section>
   </div>
 </body>
@@ -174,10 +203,28 @@ describe("evidence sheets", () => {
       const toD = pathDataOf(to);
       const automatic = createMorphPlan(fromD, toD, { samples: 64 });
       const declared = createMorphPlan(fromD, toD, { samples: 64, correspondence: pair.contourMap });
-      const html = sheet(pair, [
+      const strips: Strip[] = [
         { label: "automatic matching (before ADR-015)", frames: FRAME_T.map((t) => automatic.sample(t)) },
-        { label: "declared correspondence (what ships)", frames: FRAME_T.map((t) => declared.sample(t)) },
-      ]);
+        {
+          label:
+            pair.rotation === "auto"
+              ? "declared correspondence, rotation none (pre-ADR-016)"
+              : "declared correspondence (what ships)",
+          frames: FRAME_T.map((t) => declared.sample(t)),
+        },
+      ];
+      if (pair.rotation === "auto") {
+        const rotated = createMorphPlan(fromD, toD, {
+          samples: 64,
+          correspondence: pair.contourMap,
+          rotation: "auto",
+        });
+        strips.push({
+          label: "declared correspondence + rotation auto (ADR-016, what ships)",
+          frames: FRAME_T.map((t) => rotated.sample(t)),
+        });
+      }
+      const html = sheet(pair, strips);
       const target = join(evidenceDirectory, `morph-${pair.from}-to-${pair.to}.html`);
       if (writeMode) {
         mkdirSync(evidenceDirectory, { recursive: true });
@@ -192,8 +239,12 @@ describe("evidence sheets", () => {
     }
   });
 
-  it("writes the 24 px overview sheet", () => {
-    const strips = ICONS.map((icon) => ({ id: icon.id, d: pathDataOf(icon) }));
+  it("writes the 24 / 16 px overview sheet with both variants", () => {
+    const strips = ICONS.map((icon) => ({
+      id: icon.id,
+      d: pathDataOf(icon),
+      variant: icon.variant ?? "outline",
+    }));
     const html = overview(strips);
     if (writeMode) {
       mkdirSync(evidenceDirectory, { recursive: true });
@@ -206,5 +257,18 @@ describe("evidence sheets", () => {
     for (const icon of ICONS) {
       expect(html).toContain(`<figcaption>${icon.id}</figcaption>`);
     }
+    for (const id of [
+      "overview-outline-24-light",
+      "overview-outline-16-light",
+      "overview-solid-24-light",
+      "overview-solid-16-light",
+      "overview-outline-24-dark",
+      "overview-outline-16-dark",
+      "overview-solid-24-dark",
+      "overview-solid-16-dark",
+    ]) {
+      expect(html).toContain(`id="${id}"`);
+    }
+    expect(html).toContain("settings-compare");
   });
 });

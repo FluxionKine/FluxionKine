@@ -11,7 +11,12 @@ here is generated from `packages/icons`; nothing is drawn twice.
 | `morph-<from>-to-<to>.html` | `npm run evidence -w @fluxionkine/icons` — **two strips** per pair: the top row is automatic matching (what the engine did before ADR-015), the bottom row is the declared correspondence table now passed to `createMorphPlan`. Five frames each, at t = 0 / 0.25 / 0.5 / 0.75 / 1, fixed sampling, polyline output |
 | `overview.html` | the same command — the 24 px and 16 px overview on a light and a dark ground, one labelled row per size, no script and no external asset (open it directly) |
 | `review-checklist.md` | the STOP-1 packet: 24 px overview on both grounds, before/after frame strips, the quality table and the five questions for the owner |
-| `quality.md` | `packages/icons/src/quality.ts` measurements: ink ratio, self-intersections, winding flips and point travel for 6 pairs × 4 modes × 7 t values (opt-in write, see the file's own header) |
+| `wave1-review.md` | the STOP-2 packet (A 线): 62 outline + 6 solid variants, the `settings` before/after, 15 frame strips with the per-pair worst values, the +30 waiver increment, browser evidence, and the questions for the owner |
+| `quality.md` | `packages/icons/src/quality.ts` measurements: ink ratio, self-intersections, winding flips and point travel for 15 pairs × 4 modes × 7 t values (opt-in write, see the file's own header) |
+| `wave1-overview-*.png` | `overview.html` grids, one per variant / size / ground (62 outline, 4 solid files) |
+| `wave1-settings-compare.png` | `overview.html` `#settings-compare`: `settings` at 16 px and 64 px, before (de7a3d6, solid gear) and after (stroke gear) |
+| `wave1-morph-<from>-to-<to>.png` | the Wave 1 frame strips, screenshotted from the HTML sheets above (15 pairs; the pilot six also have their original `morph-*.png`) |
+| `wave1-browser-390.png`, `wave1-browser-768.png`, `wave1-browser-1440-top.png` | the built `icons.html` at the three review widths; `wave1-bench-play-stop.png` and `wave1-bench-rotation.png` are the bench at t = 0.5 (solid stop, and the ADR-016 rotation mode on plus → close) |
 | `overview-24-light.png`, `overview-24-dark.png` | `overview.html` cropped to the 24 px row, one per ground |
 | `overview-16-light.png`, `overview-16-dark.png` | `overview.html` cropped to the 16 px row, one per ground |
 | `morph-<from>-to-<to>.png` | the HTML sheet above, screenshotted at 1440 × 900 |
@@ -27,14 +32,17 @@ preview page (it needs no build step in dev, and `npm run build -w
 
 ## What to look at
 
-1. **Style** — does the 24-icon set read as one family at 24 px? The grid shows
-   every icon at 16 / 20 / 24 / 32 px on both grounds.
+1. **Style** — does the 62-icon outline set read as one family at 24 px? The
+   Wave 1 grids show every icon at 24 px and 16 px on both grounds; the six
+   solid variants are in their own grids so a solid mark is never compared with
+   a stroked one.
 2. **16 px legibility** — the spec accepts that a 2-unit stroke thins to 1.33 px
    at 16 px (spec §6.1). The icons that suffer most are listed in the report.
 3. **Morph quality** — the two rows of each strip. The pairs worth comparing row
    by row are `menu → close` (the middle bar collapses now, not the bottom one)
    and `eye → eye-off` (the pupil holds still and the slash grows in, instead of
-   the pupil fading out). Numeric evidence is in `quality.md`.
+   the pupil fading out). Numeric evidence is in `quality.md`; the Wave 1 packet
+   is `wave1-review.md`.
 
 ## Known geometry side effects
 
@@ -64,8 +72,20 @@ input rather than a comment:
   would have done.
 - `eye → eye-off` keeps the pupil as a paired contour, so it no longer fades.
 
-The geometry itself did not change — the 24 icons, the six pairs and every
-committed SVG byte are the same as the pilot.
+The geometry itself did not change during the pilot — the 24 icons, the six pairs
+and every committed SVG byte were the same as the pilot.
+
+## Wave 1 (2026-10-31)
+
+Wave 1 grew the set to **62 outline + 6 solid variants** and added the two rules
+from ADR-014's revision log (`corner.radius-range`, `ink.outlier`). It also
+rebuilt `settings` as a stroke gear (coverage 192.50 → 105.44) and added 9 morph
+pairs (15 total, 420 measured frames, 0 violations). The waiver count moved from
+18 to 48 findings; every new entry is listed with its reason in
+[`wave1-review.md`](wave1-review.md) §4.2. ADR-016 merged in `efa3d45`; the A5
+merge switched the three rotation probes to `rotation: "auto"`, which fixes
+`plus → close` (ink max 1.1081 → 1.0015, angle error 0.0000°) and is a no-op for
+the two symmetric chevrons (θ below the 20° threshold), as ADR-016 §5 predicts.
 
 The eighteen warnings the geometry cannot avoid (16 `start.canonical`, 2
 `spacing.minimum` on `eye`) are waived in the definitions themselves, each with a

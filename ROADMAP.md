@@ -79,14 +79,18 @@ drawn path data ([ADR-014](docs/adr/014-icon-set.md)). It lives in the private
 |---|---|---|
 | Pilot | 24 icons (four families), 6 morph pairs, construct library, canonical writer, 16-rule validator, review workbench | ✅ 8 commits, `da7ff6f..ec8961b`; 0 errors |
 | Explicit correspondence | The manifest's contour table drives the engine instead of a matcher ([ADR-015](docs/adr/015-explicit-contour-correspondence.md)): three-state links, both sides complete, `menu → close` collapses the middle bar, `eye → eye-off` keeps its pupil | ✅ |
-| Quality gate | `inkRatio`, `selfIntersections`, `windingFlips`, `maxPointTravel` measured for 6 pairs × 4 modes, thresholds set from the measurements | ✅ `docs/evidence/icons/quality.md` |
-| Warning hygiene | 18 structural warnings waived with a written reason (ADR-014 §9), reporting 0 unwaived warnings | ✅ |
-| **Owner style review** | The STOP packet: 24 px overview on both grounds, before/after frame strips, quality table, five open questions | ⏳ **waiting on the owner** |
-| Wave 1 | ~60 icons and ~12 morph pairs, 12 icons per commit | ⛔ blocked by the review |
+| Quality gate | `inkRatio`, `selfIntersections`, `windingFlips`, `maxPointTravel` measured for the declared pairs, thresholds set from the measurements | ✅ `docs/evidence/icons/quality.md` |
+| Warning hygiene | 48 structural findings waived with a written reason (ADR-014 §9); 0 unwaived warnings | ✅ |
+| Owner style review | Five answers recorded in `de7a3d6`; the one technical correction (the >90° rotation claim) is in the Wave 1 plan | ✅ answered |
+| **Wave 1** | +38 icons → **62 outline**; 6 solid variants (4 files + play/pause `solidSameAsOutline`); `settings` reworked to a stroke gear (192.50 → 105.44); `corner.radius-range` + `ink.outlier`; 9 new morph pairs → **15 pairs / 420 frames, 0 violations** | ✅ `8b1aff1`, `e98f3c2`; STOP-2 packet `docs/evidence/icons/wave1-review.md` |
+| Rotation interpolation | ADR-016 on the engine line: switch the three rotation probes to `rotation: "auto"`, add `angularMonotonicity`, re-measure | ✅ engine `efa3d45`; A 线 merge in the Wave 1 packet: `plus → close` ink max 1.1081 → 1.0015, angle error 0.0000°; chevrons below the 20° threshold (no-op) |
+| Next review | Owner reads the STOP-2 packet (§8 has the seven questions); then `refresh ↔ check` (out of Wave 1) and the Wave 2 list | ⏳ waiting on the owner |
 
-Wave 1 does not start until the style review answers whether the 2-unit stroke,
-the {1, 2} corner radii, the 16 px legibility list, the Wave 1 icon list and a
-solid-variant question are settled.
+Wave 1 is the icon line's deliverable and stops at STOP-2. ADR-016 is merged and
+the three probes are switched. The two 180° chevrons still "flip" rather than
+"rotate" because their arms are congruent and parallel, so the shortest-motion
+rule keeps θ below 20°; making them turn needs ADR-016's declarative-angle
+future work, not a different correspondence table.
 
 ## Later
 

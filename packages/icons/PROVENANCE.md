@@ -141,6 +141,36 @@ enlargement; all four were rebuilt from parameters, none were nudged:
 | `trash` | handle buried in the lid: a box with a thick lid | handle raised to show two units above the lid, still overlapping it |
 | `eye` / `eye-off` | pupil at radius 2.2, 0.8 units from each lid | pupil at 1.9, 1.1 units clear |
 
+## Wave 1 (2026-10-31)
+
+Wave 1 (A0–A4) added 38 icons and the solid variant model:
+
+- **62 outline icons** in six families (navigation, action, status, media,
+  social, object) plus **4 solid files** (`stop-solid`, `bookmark-solid`,
+  `heart-solid`, `star-solid`) and two declarations (`play`, `pause` are already
+  filled, so `solidSameAsOutline` avoids duplicate bytes).
+- **`settings` was rebuilt** from a solid gear (192.50 u²) into a 2-unit stroke
+  gear whose hole is the true inward offset of the tooth profile (105.44 u²).
+  This is the one pilot icon whose geometry changed; the other 23 keep their
+  bytes, and `menu` / `close` are still pinned by `migration.test.ts`.
+- **Solid variants share anchors with their outline**, never a thickened stroke.
+  `bookmark`, `file` and `settings` use `insetVertices` (a true polygon offset)
+  so a slanted band stays 2 units wide.
+- **New constructs**: `insetVertices`, `frame({ solid, anchors })`,
+  `ring({ solid })` and `polygon({ solid })`. The corner metadata
+  (`CornerSpec`) records the interior angles so `corner.radius-range` can check
+  fillets by construct type without guessing geometry.
+- **Warnings**: the set reports 0 errors and 0 unwaived warnings; 48 findings
+  are waived with their reasons in the definitions (18 from the pilot, 30 from
+  Wave 1). The full list is in `docs/evidence/icons/wave1-review.md` §4.
+- **Morph pairs**: 15 declared (6 pilot + 9 Wave 1), 420 measured frames at
+  0.80 ≤ inkRatio ≤ 1.15, 0 self-intersections, 0 winding flips, travel ≤ 0.4162.
+  `refresh ↔ check` is deliberately not declared (all three tables fail the
+  gate); see the review packet.
+
+Everything remains original work built only from construct parameters; no
+reference file and no third-party icon set was opened while producing it.
+
 ## Editorial rules for new icons
 
 1. Pick the concept from general UI vocabulary; write one sentence for the

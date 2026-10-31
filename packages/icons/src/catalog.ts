@@ -88,7 +88,10 @@ export function manifestJson(
           `        { "from": ${indexOrNull(link.from)}, "to": ${indexOrNull(link.to)} }${linkComma}`,
         );
       });
-      lines.push("      ]");
+      lines.push(pair.rotation === undefined ? "      ]" : "      ],");
+      if (pair.rotation !== undefined) {
+        lines.push(`      "rotation": ${quote(pair.rotation)}`);
+      }
       lines.push(`    }${comma}`);
     });
     lines.push("  ]");

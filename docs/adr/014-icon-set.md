@@ -376,3 +376,17 @@ P4 结束时暴露出来的七个选择，owner 授权实现方决定。结论�
     `polygon` 增加 `solid` 标记（供规则 17 的 2.5 档使用），`frame` 增加
     `anchors` 覆盖（旋转放置时以中心为设计键）。试点 24 个图标的几何未改，
     只是 `play` 的三角形声明为 solid；`menu` / `close` 字节不变。
+- 2026-10-31（Wave 1 · A5，与 ADR-016 汇合）：B 线合入 `rotation: "auto"`
+  之后，A 线把三个旋转探针（`plus → close`、`chevron-down ↔ chevron-up`、
+  `chevron-right ↔ chevron-left`）在 manifest 里声明 `"rotation": "auto"`，
+  `MorphPair` 增加同名字段，manifest、形变台与评审包都把它传给
+  `createMorphPlan`。`quality.ts` 新增第五个指标 `angularMonotonicity`
+  （Procrustes 角随 t 展开后不得反向，t = 1 与两端旋转最优拟合角的误差 ≤ 5°；
+  规则 id `quality.angular-monotonicity`，只判声明了 rotation 的配对；配对
+  轮廓按 ADR-015 的输出顺序取，收缩/出现链接跳过）。实测：`plus → close`
+  θ = −44.7096°，角度误差 0.0000°、全程单调，inkRatio 1.0376–1.1081 →
+  **0.9837–1.0015**；两个 chevron 的 θ 只有 0.77° / 0.00°，低于 ADR-016 的
+  20° 阈值，`auto` 是 no-op（两条臂全等且平行，最短运动规则选择不转，
+  ADR-016 §5），显式表继续作为回退。15 对 × 4 模式 × 7 帧 = 420 帧仍为
+  0 违例；默认路径（不传 rotation）的 pilot 黄金摘要与 Wave 1 摘要均逐字节
+  通过。

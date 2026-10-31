@@ -3,8 +3,8 @@
  *
  * The morph invariant tests only prove a frame is *valid* — finite coordinates,
  * parsable path data, the intended contour count. They say nothing about
- * whether the frame is *good*. This module turns "good" into four measurements
- * (second-phase plan §Q2):
+ * whether the frame is *good*. This module turns "good" into five measurements
+ * (second-phase plan §Q2, plus the A5 merge with ADR-016):
  *
  * - `inkRatio` — the frame's true covered area divided by the linear
  *   interpolation of both end frames' areas. Measured by rasterising the
@@ -16,6 +16,10 @@
  *   both ends (a contour that turns inside out between two valid frames).
  * - `maxPointTravel` — the largest displacement of one sample point from its
  *   t = 0 position, as a fraction of the 24-unit canvas.
+ * - `angularMonotonicity` — the Procrustes angle of each paired contour over
+ *   `t`, unwrapped, must be monotone and end within 5° of the rotation-optimal
+ *   fit. This is the metric `inkRatio` cannot express: a 180° chevron reads
+ *   0.98 whether it turns or slides across (ADR-016 B1).
  *
  * Everything here is a pure function of geometry and plans: no `fs`, no DOM, no
  * clock, no randomness, no `@fluxionkine/core` dependency. Two calls with the
@@ -36,6 +40,7 @@ import type {
   MorphOptions,
   MorphOutput,
   MorphPlan,
+  MorphRotation,
   MorphSampling,
 } from "@fluxionkine/morph";
 
@@ -107,11 +112,48 @@ export interface ModeQuality {
   readonly frames: readonly FrameQuality[];
 }
 
-/** One morph pair in all four modes. */
+/** One unwrapped Procrustes-angle sample of a frame relative to `t = 0`. */
+export interface AngleSample {
+  readonly t: number;
+  readonly degrees: number;
+}
+
+/**
+ * `angularMonotonicity` for one paired contour (ADR-016 B1, formalised by A5).
+ *
+ * `inkRatio` cannot tell "turning" from "sliding across": the chevron swap
+ * reads 0.98 either way. This metric samples the Procrustes angle of the frame
+ * against its `t = 0` ring, unwraps it, and checks two things:
+ *
+ * - `monotone`: the angle never moves backwards (a shape that flips and flips
+ *   back fails);
+ * - `errorDegrees`: the angle at `t = 1` is within
+ *   `ANGULAR_TOLERANCE_DEGREES` of the **rotation-optimal** fit between the two
+ *   endpoints. That is the B1 definition: a frame that slides instead of
+ *   turning ends at the translation-optimal angle and misses the rotation fit
+ *   by 6–7 degrees on the pair the engine's `rotation: "auto"` is meant to fix.
+ */
+export interface AngularQuality {
+  /** Index in the plan's output order, which is the correspondence link order. */
+  readonly link: number;
+  /** Rotation-optimal turn between the two endpoints, in degrees. */
+  readonly expectedDegrees: number;
+  /** Angle measured at `t = 1` against `t = 0`, in degrees. */
+  readonly measuredDegrees: number;
+  /** `|measured - expected|`, in degrees. */
+  readonly errorDegrees: number;
+  /** No step reverses direction and the total error is within tolerance. */
+  readonly monotone: boolean;
+  readonly samples: readonly AngleSample[];
+}
+
+/** One morph pair in all four modes, plus its angular verdict when it rotates. */
 export interface PairQuality {
   readonly from: string;
   readonly to: string;
   readonly modes: readonly ModeQuality[];
+  /** Empty unless the pair declares `rotation: "auto"` and has paired links. */
+  readonly angular: readonly AngularQuality[];
 }
 
 /**
@@ -126,6 +168,11 @@ export interface QualityPair {
   readonly from: string;
   readonly to: string;
   readonly contourMap: readonly ContourLink[];
+  /**
+   * ADR-016 mode the manifest declares for this pair. `"auto"` turns matched
+   * contours; the angular gate only judges pairs that declare it.
+   */
+  readonly rotation?: MorphRotation;
 }
 
 /** Aggregate options; the modes default to `QUALITY_MODES`. */
@@ -148,12 +195,17 @@ export const QUALITY_RULE_IDS: {
   readonly selfIntersection: string;
   readonly windingFlips: string;
   readonly pointTravel: string;
+  readonly angularMonotonicity: string;
 } = {
   inkRatio: "quality.ink-ratio",
   selfIntersection: "quality.self-intersection",
   windingFlips: "quality.winding-flips",
   pointTravel: "quality.point-travel",
+  angularMonotonicity: "quality.angular-monotonicity",
 };
+
+/** Tolerance from the B1 definition: total turn within 5 degrees of the fit. */
+export const ANGULAR_TOLERANCE_DEGREES: number = 5;
 
 /** One threshold per rule; `selfIntersections` / `windingFlips` are counts. */
 export interface QualityThresholds {
@@ -163,6 +215,8 @@ export interface QualityThresholds {
   readonly windingFlips: number;
   /** Largest allowed `maxPointTravel` (fraction of the 24-unit canvas). */
   readonly maxPointTravel: number;
+  /** Largest allowed `angularMonotonicity.errorDegrees`. */
+  readonly angularToleranceDegrees: number;
 }
 
 /**
@@ -180,6 +234,7 @@ export const QUALITY_THRESHOLDS: QualityThresholds = {
   selfIntersections: 0,
   windingFlips: 0,
   maxPointTravel: 0.45,
+  angularToleranceDegrees: ANGULAR_TOLERANCE_DEGREES,
 };
 
 /** One threshold breach, in a deterministic order (pair, mode, `t`, rule). */
@@ -249,6 +304,20 @@ export function qualityViolations(
             message: `maxPointTravel ${frame.maxPointTravel.toFixed(4)} exceeds ${thresholds.maxPointTravel}`,
           });
         }
+      }
+    }
+    for (const angular of report.angular) {
+      if (!angular.monotone || angular.errorDegrees > thresholds.angularToleranceDegrees) {
+        violations.push({
+          rule: QUALITY_RULE_IDS.angularMonotonicity,
+          from: report.from,
+          to: report.to,
+          sampling: "fixed",
+          output: "polyline",
+          t: 1,
+          value: angular.errorDegrees,
+          message: `link ${angular.link}: ${angular.monotone ? "monotone" : "not monotone"}, angle error ${angular.errorDegrees.toFixed(3)} degrees (limit ${thresholds.angularToleranceDegrees})`,
+        });
       }
     }
   }
@@ -701,6 +770,232 @@ export function maxPointTravel(base: ContourAnchors, frame: ContourAnchors): num
   return largest / QUALITY_CANVAS_SIZE;
 }
 
+// ── Angular monotonicity (ADR-016 B1, formalised by A5) ────────────────────
+
+function meanPoint(points: readonly Point[]): Point {
+  if (points.length === 0) {
+    return [0, 0];
+  }
+  let sumX = 0;
+  let sumY = 0;
+  for (const point of points) {
+    sumX += point[0];
+    sumY += point[1];
+  }
+  return [sumX / points.length, sumY / points.length];
+}
+
+function spreadOf(points: readonly Point[], centre: Point): number {
+  let sum = 0;
+  for (const point of points) {
+    const dx = point[0] - centre[0];
+    const dy = point[1] - centre[1];
+    sum += dx * dx + dy * dy;
+  }
+  return sum;
+}
+
+/** Rotation-only 2D Procrustes fit: angle in radians and RMS residual. */
+function rigidFit(
+  base: readonly Point[],
+  frame: readonly Point[],
+): { readonly theta: number; readonly residual: number } | null {
+  const count = Math.min(base.length, frame.length);
+  if (count < 3) {
+    return null;
+  }
+  const baseCentre = meanPoint(base.slice(0, count));
+  const frameCentre = meanPoint(frame.slice(0, count));
+  if (spreadOf(base.slice(0, count), baseCentre) <= 1e-12 || spreadOf(frame.slice(0, count), frameCentre) <= 1e-12) {
+    return null;
+  }
+  let cross = 0;
+  let dot = 0;
+  for (let index = 0; index < count; index += 1) {
+    const a = base[index];
+    const b = frame[index];
+    if (a === undefined || b === undefined) {
+      continue;
+    }
+    const ax = a[0] - baseCentre[0];
+    const ay = a[1] - baseCentre[1];
+    const bx = b[0] - frameCentre[0];
+    const by = b[1] - frameCentre[1];
+    cross += ax * by - ay * bx;
+    dot += ax * bx + ay * by;
+  }
+  const theta = Math.atan2(cross, dot);
+  const cos = Math.cos(theta);
+  const sin = Math.sin(theta);
+  let sum = 0;
+  for (let index = 0; index < count; index += 1) {
+    const a = base[index];
+    const b = frame[index];
+    if (a === undefined || b === undefined) {
+      continue;
+    }
+    const ax = a[0] - baseCentre[0];
+    const ay = a[1] - baseCentre[1];
+    const dx = ax * cos - ay * sin - (b[0] - frameCentre[0]);
+    const dy = ax * sin + ay * cos - (b[1] - frameCentre[1]);
+    sum += dx * dx + dy * dy;
+  }
+  return { theta, residual: Math.sqrt(sum / count) };
+}
+
+/** Angle in degrees of `frame` relative to `base` in the plan's point order. */
+function directAngleDegrees(base: readonly Point[], frame: readonly Point[]): number {
+  const fit = rigidFit(base, frame);
+  return fit === null ? 0 : (fit.theta * 180) / Math.PI;
+}
+
+/**
+ * The rotation-optimal fit between two endpoint rings.
+ *
+ * The engine aligns a pair by trying cyclic offsets and both windings; the
+ * metric has to do the same, otherwise it would compare the frame against the
+ * *translation*-optimal alignment and read zero error for a sliding morph
+ * (ADR-016 §3: the two alignments differ by 6–7 degrees on plus → close).
+ */
+function rotationOptimalAngleDegrees(base: readonly Point[], target: readonly Point[]): number {
+  if (base.length < 3 || target.length < 3 || base.length !== target.length) {
+    return directAngleDegrees(base, target);
+  }
+  let best: { theta: number; residual: number } | null = null;
+  for (const reversed of [false, true]) {
+    const order = reversed ? [...target].reverse() : target;
+    for (let offset = 0; offset < order.length; offset += 1) {
+      const rotated = order.map((_, index) => order[(index + offset) % order.length] as Point);
+      const fit = rigidFit(base, rotated);
+      if (fit === null) {
+        continue;
+      }
+      if (
+        best === null ||
+        fit.residual < best.residual - 1e-12 ||
+        (Math.abs(fit.residual - best.residual) <= 1e-12 && Math.abs(fit.theta) < Math.abs(best.theta))
+      ) {
+        best = fit;
+      }
+    }
+  }
+  return best === null ? directAngleDegrees(base, target) : (best.theta * 180) / Math.PI;
+}
+
+/** Unwraps `next` to the representative within half a turn of `previous`. */
+function unwrapDegrees(previous: number, next: number): number {
+  let value = next;
+  while (value - previous > 180) {
+    value -= 360;
+  }
+  while (value - previous < -180) {
+    value += 360;
+  }
+  return value;
+}
+
+/** Largest allowed step backwards when deciding "monotone" (degrees). */
+const MONOTONE_EPSILON_DEGREES: number = 1e-9;
+
+/**
+ * Measures one paired contour's angle track.
+ *
+ * `frames[0]` is the base ring, `frames[last]` the target; `times` must have
+ * one entry per frame. The expected turn is the rotation-optimal fit between
+ * the two endpoints (see `rotationOptimalAngleDegrees`); the measured turn is
+ * the direct angle at the last frame. The verdict requires both a monotone
+ * track and `|measured - expected| <= ANGULAR_TOLERANCE_DEGREES`.
+ */
+export function angularMonotonicity(
+  base: readonly Point[],
+  frames: readonly (readonly Point[])[],
+  times: readonly number[],
+): AngularQuality {
+  const target = frames[frames.length - 1] ?? base;
+  const expected = rotationOptimalAngleDegrees(base, target);
+  const samples: AngleSample[] = [];
+  let previous = 0;
+  frames.forEach((ring, index) => {
+    const raw = directAngleDegrees(base, ring);
+    const unwrapped = index === 0 ? raw : unwrapDegrees(previous, raw);
+    samples.push({ t: times[index] ?? 0, degrees: unwrapped });
+    previous = unwrapped;
+  });
+
+  let monotone = true;
+  let sign = 0;
+  for (let step = 1; step < samples.length; step += 1) {
+    const delta = (samples[step]?.degrees ?? 0) - (samples[step - 1]?.degrees ?? 0);
+    if (Math.abs(delta) <= MONOTONE_EPSILON_DEGREES) {
+      continue;
+    }
+    const stepSign = delta > 0 ? 1 : -1;
+    if (sign === 0) {
+      sign = stepSign;
+    } else if (stepSign !== sign) {
+      monotone = false;
+    }
+  }
+
+  const measured = samples[samples.length - 1]?.degrees ?? 0;
+  const error = Math.abs(measured - expected);
+  return {
+    link: 0,
+    expectedDegrees: expected,
+    measuredDegrees: measured,
+    errorDegrees: error,
+    monotone: monotone && error <= ANGULAR_TOLERANCE_DEGREES,
+    samples,
+  };
+}
+
+/**
+ * Measures every paired link of a rotation-declaring pair.
+ *
+ * Collapse / appear links are skipped: a point ring has no axis (ADR-016 §6).
+ * The frames come from the real planner at the runtime tier, at
+ * `t = 0, 0.125, …, 1` — nine samples, the same grid the reference metric uses.
+ */
+function angularQualityOf(
+  pair: QualityPair,
+  fromData: string,
+  toData: string,
+): AngularQuality[] {
+  if (pair.rotation !== "auto") {
+    return [];
+  }
+  const times: readonly number[] = [0, ...QUALITY_T_VALUES, 1];
+  const plan = createMorphPlan(fromData, toData, {
+    samples: 64,
+    sampling: "fixed",
+    output: "polyline",
+    correspondence: pair.contourMap,
+    rotation: "auto",
+  });
+  const frames = times.map((t) => anchorPoints(parsePathData(plan.sample(t))));
+  const base = frames[0];
+  const target = frames[frames.length - 1];
+  if (base === undefined || target === undefined) {
+    return [];
+  }
+
+  const results: AngularQuality[] = [];
+  pair.contourMap.forEach((link, index) => {
+    if (link.from === null || link.to === null) {
+      return;
+    }
+    const baseRing = base[index];
+    const targetRing = target[index];
+    if (baseRing === undefined || targetRing === undefined || baseRing.length < 3) {
+      return;
+    }
+    const rings = frames.map((frame) => frame[index] ?? baseRing);
+    const measured = angularMonotonicity(baseRing, rings, times);
+    results.push({ ...measured, link: index });
+  });
+  return results;
+}
+
 // ── Aggregate ───────────────────────────────────────────────────────────────
 
 /** Measures one planned pair: endpoint areas once, then every frame. */
@@ -752,11 +1047,11 @@ export function morphQuality(
   const modes: ModeQuality[] = QUALITY_MODES.map((mode) => {
     const resolved: MorphOptions =
       samples === undefined
-        ? { ...mode, correspondence: pair.contourMap }
-        : { ...mode, samples, correspondence: pair.contourMap };
+        ? { ...mode, correspondence: pair.contourMap, ...(pair.rotation === undefined ? {} : { rotation: pair.rotation }) }
+        : { ...mode, samples, correspondence: pair.contourMap, ...(pair.rotation === undefined ? {} : { rotation: pair.rotation }) };
     const plan = createMorphPlan(fromData, toData, resolved);
     return qualityOfPlan(resolved.sampling ?? "fixed", resolved.output ?? "polyline", plan);
   });
 
-  return { from: pair.from, to: pair.to, modes };
+  return { from: pair.from, to: pair.to, modes, angular: angularQualityOf(pair, fromData, toData) };
 }

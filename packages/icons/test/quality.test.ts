@@ -30,18 +30,20 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { circle, parsePathData, polygon, rect, shapeFromContours } from "@fluxionkine/geometry";
-import type { Contour, Shape } from "@fluxionkine/geometry";
+import type { Contour, Point, Shape } from "@fluxionkine/geometry";
 import { createMorphPlan } from "@fluxionkine/morph";
 import { describe, expect, it } from "vitest";
 
 import { MORPH_PAIRS, iconById } from "../src/catalog";
 import type { IconDefinition } from "../src/construct/types";
 import {
+  ANGULAR_TOLERANCE_DEGREES,
   QUALITY_MODES,
   QUALITY_RULE_IDS,
   QUALITY_THRESHOLDS,
   QUALITY_T_VALUES,
   anchorPoints,
+  angularMonotonicity,
   coveredArea,
   inkRatio,
   maxPointTravel,
@@ -259,6 +261,52 @@ describe("maxPointTravel", () => {
   });
 });
 
+// ── angularMonotonicity ─────────────────────────────────────────────────────
+
+describe("angularMonotonicity", () => {
+  const times: readonly number[] = [0, 0.25, 0.5, 0.75, 1];
+  const shape: readonly Point[] = [
+    [6, 6],
+    [18, 7],
+    [16, 16],
+    [10, 20],
+    [5, 14],
+  ];
+
+  function rotated(degrees: number): Point[] {
+    const radians = (degrees * Math.PI) / 180;
+    return shape.map(([x, y]) => {
+      const dx = x - 12;
+      const dy = y - 12;
+      return [12 + dx * Math.cos(radians) - dy * Math.sin(radians), 12 + dx * Math.sin(radians) + dy * Math.cos(radians)];
+    });
+  }
+
+  it("accepts a monotone quarter turn", () => {
+    const frames = times.map((t) => rotated(90 * t));
+    const result = angularMonotonicity(shape, frames, times);
+    expect(result.monotone).toBe(true);
+    expect(result.measuredDegrees).toBeCloseTo(90, 6);
+    expect(result.expectedDegrees).toBeCloseTo(90, 6);
+    expect(result.errorDegrees).toBeCloseTo(0, 6);
+  });
+
+  it("rejects a frame that turns and turns back", () => {
+    const sequence = [0, 60, 20, 50, 90];
+    const frames = sequence.map((degrees) => rotated(degrees));
+    const result = angularMonotonicity(shape, frames, times);
+    expect(result.monotone).toBe(false);
+  });
+
+  it("accepts a pure translation as a zero-angle track", () => {
+    const frames = times.map((t) => shape.map(([x, y]) => [x + 6 * t, y] as Point));
+    const result = angularMonotonicity(shape, frames, times);
+    expect(result.monotone).toBe(true);
+    expect(result.measuredDegrees).toBeCloseTo(0, 6);
+    expect(result.errorDegrees).toBeCloseTo(0, 6);
+  });
+});
+
 // ── morphQuality aggregate ──────────────────────────────────────────────────
 
 describe("morphQuality", () => {
@@ -415,6 +463,20 @@ function qualityEvidenceMarkdown(measurements: readonly PairMeasurement[]): stri
   const violations = qualityViolations(measurements.map((measurement) => measurement.report));
   const frameCount = measurements.length * QUALITY_MODES.length * QUALITY_T_VALUES.length;
 
+  let angularWorst: { from: string; to: string; link: number; error: number } | null = null;
+  for (const measurement of measurements) {
+    for (const angular of measurement.report.angular) {
+      if (angularWorst === null || angular.errorDegrees > angularWorst.error) {
+        angularWorst = {
+          from: measurement.report.from,
+          to: measurement.report.to,
+          link: angular.link,
+          error: angular.errorDegrees,
+        };
+      }
+    }
+  }
+
   const lines: string[] = [
     "# 形变质量实测（Q2 门禁 + Wave 1）",
     "",
@@ -440,6 +502,7 @@ function qualityEvidenceMarkdown(measurements: readonly PairMeasurement[]): stri
     "| `selfIntersections` | `quality.self-intersection` | 单个轮廓内部**非相邻**线段的相交次数（64 点重采样，与校验器规则 7 同采样；零长边跳过） |",
     "| `windingFlips` | `quality.winding-flips` | 中间帧 `signedArea` 符号与两端（两端均非零）都不一致的轮廓数 |",
     "| `maxPointTravel` | `quality.point-travel` | 单个采样点相对其 t = 0 位置的最大位移 ÷ 24（画布比例） |",
+    "| `angularMonotonicity` | `quality.angular-monotonicity` | 每条配对轮廓的 Procrustes 角随 t 展开后不得反向，且 t = 1 的角度与两端**旋转最优**拟合角相差 ≤ 5°（ADR-016 B1；只判声明了 `rotation: \"auto\"` 的探针） |",
     "",
     "## 阈值与实测余量（ADR-014 Revision log）",
     "",
@@ -449,6 +512,7 @@ function qualityEvidenceMarkdown(measurements: readonly PairMeasurement[]): stri
     `| \`quality.self-intersection\` | = 0 | 0（全部 ${frameCount} 帧） | 无容差：整数计数，出现即回归 |`,
     `| \`quality.winding-flips\` | = 0 | 0（全部 ${frameCount} 帧） | 无容差：整数计数，出现即回归 |`,
     `| \`quality.point-travel\` | ≤ 0.45 | ${fixed4(travelMax?.value ?? 0)}（${travelMax?.from} → ${travelMax?.to}，${travelMax?.mode}，t = ${travelMax?.t}） | ${headroom(travelMax?.value ?? 0, QUALITY_THRESHOLDS.maxPointTravel)} |`,
+    `| \`quality.angular-monotonicity\` | 角度误差 ≤ ${QUALITY_THRESHOLDS.angularToleranceDegrees}°，单调 | ${angularWorst === null ? "无（没有声明 rotation 的配对）" : `${fixed4(angularWorst.error)}（${angularWorst.from} → ${angularWorst.to}，link ${angularWorst.link}）`} | ${angularWorst === null ? "—" : `${((QUALITY_THRESHOLDS.angularToleranceDegrees - angularWorst.error) / QUALITY_THRESHOLDS.angularToleranceDegrees * 100).toFixed(1)} %`} |`,
     "",
     "## 总览（每对的最坏帧）",
     "",
@@ -463,6 +527,24 @@ function qualityEvidenceMarkdown(measurements: readonly PairMeasurement[]): stri
         `${fixed4(extremes.inkMax)} | ${extremes.selfMax} | ${extremes.flipsMax} | ` +
         `${fixed4(extremes.travelMax)} |`,
     );
+  }
+
+  lines.push("", "## 旋转探针的角度（ADR-016 B1）", "");
+  const angularRows: string[] = [
+    "| 形变对 | link | 期望角（旋转最优） | 实测角 | 误差 | 单调 |",
+    "|---|---:|---:|---:|---:|---|",
+  ];
+  for (const measurement of measurements) {
+    for (const angular of measurement.report.angular) {
+      angularRows.push(
+        `| ${measurement.report.from} → ${measurement.report.to} | ${angular.link} | ${fixed4(angular.expectedDegrees)}° | ${fixed4(angular.measuredDegrees)}° | ${fixed4(angular.errorDegrees)}° | ${angular.monotone ? "是" : "**否**"} |`,
+      );
+    }
+  }
+  if (angularRows.length === 2) {
+    angularRows.push("| — | — | — | — | — | 没有声明 rotation 的配对 |");
+  } else {
+    lines.push(...angularRows, "");
   }
 
   lines.push("", "## 逐对逐帧", "");
@@ -485,15 +567,15 @@ function qualityEvidenceMarkdown(measurements: readonly PairMeasurement[]): stri
     "",
     "## 已知限制（不是缺陷，已记录）",
     "",
-    "- `plus → close` 的中间帧变胖（最大 1.1081）：逐点线性插值不是刚体旋转，",
-    "  45° 旋转的中间帧必然变胖。本阶段不在引擎里加旋转插值，作为 ADR-015",
-    "  Future work 的候选问题。",
+    "- `plus → close` 的中间帧变胖已被 ADR-016 的 `rotation: \"auto\"` 消除：",
+    "  inkRatio 1.0376–1.1081 → **0.9837–1.0015**（角度误差 0.0000°，单调）。",
+    "  当前上限变成 `bookmark → bookmark-solid` 的 1.1327，余量只有 1.5 %。",
     "- `plus → minus` 的下限（0.8237）：消失轮廓按 ADR-015 §3 塌缩到自身质心，",
     "  面积按 (1-t)² 收缩，而门禁按面积线性插值比较，这段损失是机制固有的。",
-    "- 两个 180° 旋转探针仍用**显式表**，不是旋转插值：`chevron-down ↔ chevron-up`",
-    "  用两臂互换，`chevron-right ↔ chevron-left` 用恒等对应（两枚是镜像关系，",
-    "  互换表在门禁里 28 帧超上限、inkRatio 最高 1.54）。它们的中间帧是「翻过去」，",
-    "  inkRatio 近 1 但看起来不是转动；ADR-016 合入后切换为旋转并重测。",
+    "- 三个旋转探针自 A5 起声明 `rotation: \"auto\"`：`plus → close` 真的转了",
+    "  （θ ≈ −44.7°，角度误差 < 0.001°，inkRatio 1.0325–1.0994 → 0.9813–0.9943）；",
+    "  两个 chevron 是 **no-op**（θ ≈ 0.77°，低于 20° 阈值；两条臂全等且平行，",
+    "  几何上无法区分「滑过去」与「转过去」，ADR-016 §5），仍用显式表。",
     "- `refresh ↔ check` **移出 Wave 1**：三种对应都过不了门禁。最好的",
     "  arc → short 仍有 8 帧违例（1 次自交、位移 0.4668）；arc → long 有 18 帧、",
     "  2 次自交；arc → null 掉到 inkRatio 0.7013。等 refresh 重新设计或 ADR-016 后再进。",
@@ -560,7 +642,32 @@ describe("morph-quality gate (Q2)", () => {
       selfIntersections: 0,
       windingFlips: 0,
       maxPointTravel: 0.45,
+      angularToleranceDegrees: 5,
     });
+    expect(ANGULAR_TOLERANCE_DEGREES).toBe(5);
+  });
+
+  it("judges every rotation probe with angularMonotonicity", () => {
+    const rotationReports = allMeasurements()
+      .filter((measurement) => measurement.pair.rotation === "auto")
+      .map((measurement) => measurement.report);
+    expect(rotationReports).toHaveLength(3);
+    for (const report of rotationReports) {
+      expect(report.angular.length, `${report.from} → ${report.to} has angular links`).toBeGreaterThan(0);
+      for (const angular of report.angular) {
+        expect(angular.monotone, `${report.from} → ${report.to} link ${angular.link} monotone`).toBe(true);
+        expect(
+          angular.errorDegrees,
+          `${report.from} → ${report.to} link ${angular.link} angle error`,
+        ).toBeLessThanOrEqual(QUALITY_THRESHOLDS.angularToleranceDegrees);
+      }
+    }
+    // Non-rotation pairs are not judged (a shape morph is not a turn).
+    for (const measurement of allMeasurements()) {
+      if (measurement.pair.rotation !== "auto") {
+        expect(measurement.report.angular).toEqual([]);
+      }
+    }
   });
 
   it("has no unwaived threshold violations", () => {
@@ -603,6 +710,7 @@ describe("qualityViolations", () => {
       from: "a",
       to: "b",
       modes: [{ sampling: "fixed", output: "polyline", frames: [frame] }],
+      angular: [],
     };
     expect(qualityViolations([report]).map((violation) => violation.rule)).toEqual([
       QUALITY_RULE_IDS.inkRatio,
@@ -624,8 +732,39 @@ describe("qualityViolations", () => {
       from: "a",
       to: "b",
       modes: [{ sampling: "fixed", output: "polyline", frames: [frame] }],
+      angular: [],
     };
     expect(qualityViolations([report])).toEqual([]);
+  });
+
+  it("reports an angular breach under its stable rule id", () => {
+    const frame: FrameQuality = {
+      t: 0.5,
+      inkRatio: 1,
+      selfIntersections: 0,
+      windingFlips: 0,
+      maxPointTravel: 0,
+    };
+    const report: PairQuality = {
+      from: "a",
+      to: "b",
+      modes: [{ sampling: "fixed", output: "polyline", frames: [frame] }],
+      angular: [
+        {
+          link: 0,
+          expectedDegrees: 45,
+          measuredDegrees: 38,
+          errorDegrees: 7,
+          monotone: false,
+          samples: [],
+        },
+      ],
+    };
+    const violations = qualityViolations([report]);
+    expect(violations.map((violation) => violation.rule)).toEqual([
+      QUALITY_RULE_IDS.angularMonotonicity,
+    ]);
+    expect(violations[0]?.message).toContain("7.000");
   });
 });
 
