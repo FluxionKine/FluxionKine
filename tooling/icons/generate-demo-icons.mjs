@@ -15,7 +15,7 @@
  * Output format follows ADR-010's source-file tier: round to 2 decimals, strip
  * trailing zeros, drop the leading zero, `-0` becomes `0`.
  *
- * Grid rules applied (docs/design/svg-icon-spec.md): viewBox 0 0 24 24, weight
+ * Grid rules applied (FluxionKine icon spec, internal): viewBox 0 0 24 24, weight
  * 2, safe area 2..22, one <path>, fill="currentColor", only M/L/C/Z, outlines
  * clockwise (positive signedArea in SVG's y-down space).
  */

@@ -17,3 +17,7 @@ Thumbs.db
 .idea/
 .vscode/*
 !.vscode/extensions.json
+
+# Internal working docs (task cards, icon spec): local review material, not published
+docs/tasks/
+docs/design/

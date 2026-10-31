@@ -37,8 +37,9 @@ A redrawn FluxionKine icon is original work only if it is drawn, not converted:
    grid (24×24, our own stroke width, corner radius, and keylines).
 2. **Never** open a reference SVG in the editor you draw in, place it as an underlay,
    or copy coordinates from it.
-3. Follow the FluxionKine icon spec (to be written: grid, keylines, stroke/fill model,
-   contour direction for holes, sub-shape budget friendly to morphing).
+3. Follow the FluxionKine icon spec (an internal design document kept out of
+   the repository; the rules that committed icons must meet are restated in
+   `apps/playground/src/icons/PROVENANCE.md`).
 4. Record provenance per redrawn icon: `concept-ref: icon300/<id>`, author, date.
 5. Contours that look nearly identical to the reference must be redrawn.
 

@@ -4,8 +4,7 @@
  * Every path below was written for this repository, by hand, from the SVG path
  * grammar. Nothing here is copied, converted or derived from
  * `references/icon300/` (commercially licensed material) or from any other
- * third-party icon set — see the clean-room rules in section 1 of
- * docs/tasks/v0.1-implementation-tasks.md.
+ * third-party icon set — see the clean-room rules in references/README.md.
  *
  * Coordinates are chosen so the expected numbers are easy to check by hand.
  */

@@ -4,7 +4,7 @@
  * Every path below was written for this repository by hand, from the SVG path
  * grammar. Nothing here is copied, converted or derived from
  * `references/icon300/` (commercially licensed material) — see the clean-room
- * rules in section 1 of docs/tasks/v0.1-implementation-tasks.md.
+ * rules in references/README.md.
  *
  * They mirror the six cases the M2-12 card asks for, so the M3-03 invariants run
  * over the same catalogue the planner was designed against.

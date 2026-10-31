@@ -5,7 +5,7 @@
  * grammar and plain trigonometry (the five-point star is the standard
  * alternating outer/inner radius construction, radius 50/20). Nothing here is
  * copied, converted or derived from `references/icon300/` — see the clean-room
- * rules in section 1 of docs/tasks/v0.1-implementation-tasks.md.
+ * rules in references/README.md.
  *
  * The catalogue covers, per the M2-12 task card:
  * circle <-> square, triangle <-> five-point star, donut (outer + hole),

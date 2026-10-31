@@ -41,7 +41,9 @@ packages/dom        DOM bindings
 apps/playground     demos (M4)
 benchmarks/         planning-cost vs frame-cost benches
 docs/adr/           architecture decision records
-docs/tasks/         milestone task cards
+docs/reports/       milestone gate reports
+docs/evidence/      browser screenshots referenced by the reports
+docs/tasks/, docs/design/   internal working docs (git-ignored, local only)
 references/         local-only reference material (git-ignored content)
 .tmp/               local cache: scratch scripts, throwaway artifacts, backups
 ```

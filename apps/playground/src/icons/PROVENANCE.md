@@ -30,7 +30,7 @@ The geometry is defined in the generator itself (bar count, lengths, angles,
 centres). Changing the design means editing those constants, not tracing
 anything.
 
-## Spec conformance (docs/design/svg-icon-spec.md)
+## Spec conformance (FluxionKine icon spec, internal; rules restated below)
 
 | Rule | Status |
 |---|---|
