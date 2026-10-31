@@ -68,7 +68,7 @@ contour; it is the only warning the migrated pair produces.
 ]
 ```
 
-### The table records intent, and it disagrees with the matcher
+### The table is the plan, and it still disagrees with the matcher
 
 `matchContours` pairs **both** of `close`'s arms with the **middle** bar. The
 reason is geometric, not a bug: both arms are centred on (12, 12), so the middle
@@ -76,23 +76,24 @@ bar's centroid distance to either arm is 0 while the outer bars' is 6; with
 equal areas and a symmetric shape, the outer bars tie for the remaining slot and
 the surplus contour is whichever index the Hungarian solver leaves over (from 2).
 
-So the animation that `createMorphPlan` actually renders is: top bar → rising
-stroke, middle bar → falling stroke, **bottom** bar collapses — not the middle
-one. Spec §5.1 says the table carries the designer's intent and a conflict with
-the matcher must be surfaced in review rather than silently rewritten, so the
-table keeps the intended correspondence and `validateMorphPair` reports
-`morph.match-agreement` as a warning. Changing which bar collapses would need a
-matcher change, which ADR-004 keeps out of an icon task.
+Since ADR-015 the table is not a claim next to the animation any more: the tests,
+the bench, the evidence sheets and Demo D all pass it to `createMorphPlan` as
+`correspondence`, so the middle bar is the one that collapses. `matchContours` is
+not even called on that path. `validateMorphPair` still reports the disagreement,
+now as `info` (`morph.match-agreement`), because it is useful review context: it
+says the automatic matcher would have drawn something else.
 
-The mid-frame strips in `docs/evidence/icons/` show what actually renders.
+The two rows of each sheet in `docs/evidence/icons/` are exactly that comparison:
+the top row is what automatic matching used to render, the bottom row is what
+ships.
 
 ## The other five pairs
 
 | Pair | Contours | What moves |
 |---|---:|---|
-| `plus` → `minus` | 2 → 1 | the vertical bar collapses into the horizontal one |
+| `plus` → `minus` | 2 → 1 | the vertical bar collapses into its own centre |
 | `plus` → `close` | 2 → 2 | a 45° rotation; the table follows the matcher because both arms are identical capsules, so there is no intent to defend |
-| `play` → `pause` | 1 → 2 | the triangle splits into two bars; the second bar spawns from a point |
+| `play` → `pause` | 1 → 2 | the triangle becomes the left bar; the right bar has no source and grows from its own centre (15, 12) |
 | `eye` → `eye-off` | 3 → 4 | the diagonal stroke grows in; see below |
 | `lock` → `unlock` | 3 → 3 | the shackle's free end lifts from (16, 10.5) to (12, 6.5) |
 
@@ -115,11 +116,14 @@ the rule:
    reported. `eye-off` no longer warns: its slash intersects both lids and the
    pupil, so ADR-014's "joined through a third contour" exception applies.
 
-`matchContours` also disagrees with the decoded table for `eye` → `eye-off`: the
+`matchContours` also disagrees with the declared table for `eye` → `eye-off`: the
 slash covers the pupil, so the pupil's representative point falls inside the
-slash and the pupil is classified as a hole group member with no partner. The
-animation therefore fades the pupil out while the slash grows in, rather than
-morphing pupil to pupil. The declared table still records the intent.
+slash and the pupil is classified as a hole group member with no partner. On the
+automatic path that fades the pupil out while the slash grows in. With the
+declared table (ADR-015) lids and pupil stay paired and the slash is the one
+contour that has no source, so it grows out of its own centre (12, 12) — the
+pupil never moves. That is the difference between the two rows of
+`morph-eye-to-eye-off.html`.
 
 ## What the refinement pass changed
 

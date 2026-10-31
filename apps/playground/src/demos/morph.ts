@@ -10,13 +10,18 @@
  * see `packages/icons/PROVENANCE.md`. The plan is built once per mode;
  * switching sampling or output rebuilds it (which is why the LRU cache is keyed
  * on both options) and re-binds, so the current progress is applied immediately.
+ *
+ * Since ADR-015 the plan also carries the pair's declared correspondence table,
+ * so ☰ → ✕ collapses the **middle** bar (the design intent) instead of the
+ * bottom one the automatic matcher used to pick.
  */
 
 import type { MotionDriver } from "@fluxionkine/core";
 import { bind, getDefaultScheduler, motionValue, spring } from "@fluxionkine/core";
 import { bindAttribute } from "@fluxionkine/dom";
-import { iconById, pathDataOf } from "@fluxionkine/icons";
+import { iconById, morphPairBetween, pathDataOf } from "@fluxionkine/icons";
 import { createMorphPlan } from "@fluxionkine/morph";
+import type { MorphOptions } from "@fluxionkine/morph";
 import { createReadout, prefersReducedMotion, query } from "../shared/demo";
 
 const SPRING = { stiffness: 170, damping: 26, mass: 1 };
@@ -47,10 +52,17 @@ export function mountDemoD(): void {
   const scheduler = getDefaultScheduler();
   const menu = pathDataFor("menu");
   const close = pathDataFor("close");
+  const declared = morphPairBetween("menu", "close")?.contourMap;
 
   let sampling: Sampling = "fixed";
   let output: Output = "polyline";
-  let plan = createMorphPlan(menu, close, { samples: SAMPLES, sampling, output });
+  const options = (): MorphOptions => ({
+    samples: SAMPLES,
+    sampling,
+    output,
+    ...(declared === undefined ? {} : { correspondence: declared }),
+  });
+  let plan = createMorphPlan(menu, close, options());
 
   const progress = motionValue(0);
   const data = motionValue(plan.sample(0));
@@ -71,7 +83,7 @@ export function mountDemoD(): void {
 
   /** Rebuild the plan for the current mode and re-apply the current progress. */
   function rebuild(): void {
-    plan = createMorphPlan(menu, close, { samples: SAMPLES, sampling, output });
+    plan = createMorphPlan(menu, close, options());
     // `bind` calls the sink immediately, so the mark reflects the new mode
     // without waiting for the next frame.
     bind(progress, plan, sink);

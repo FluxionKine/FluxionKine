@@ -49,14 +49,24 @@ export interface IconReport {
   readonly ok: boolean;
 }
 
-export interface MorphContourLink {
-  readonly from: number;
-  readonly to: number | null;
-}
+/**
+ * One link of a declared morph-pair correspondence table (ADR-015 §1).
+ *
+ * Three states: paired, the source contour disappears, or the target contour
+ * appears. A complete table covers both sides exactly once.
+ */
+export type MorphContourLink =
+  | { readonly from: number; readonly to: number }
+  | { readonly from: number; readonly to: null }
+  | { readonly from: null; readonly to: number };
 
 export interface MorphPair {
   readonly from: string;
   readonly to: string;
+  /**
+   * Design intent, one link per output contour, in the order the morph should
+   * draw them. Passed to `createMorphPlan` as `correspondence`.
+   */
   readonly contourMap: readonly MorphContourLink[];
 }
 
@@ -850,9 +860,14 @@ function canonicalStart(points: Float64Array): readonly [number, number] | null 
 // ── Morph pairs (rules 15–16) ──────────────────────────────────────────────
 
 /**
- * Rule 15: the correspondence table is complete; rule 16: it agrees with what
- * `matchContours` actually pairs. Disagreement is a warning, because the table
- * is design intent and the matcher is a heuristic (spec §5.1).
+ * Rule 15: the correspondence table is complete on **both** sides — every source
+ * contour exactly once (paired or disappearing), every target contour exactly
+ * once (paired or appearing). Rule 16: it agrees with what `matchContours`
+ * actually pairs; disagreement is **info** since ADR-015, because the declared
+ * table is now authoritative and the matcher only a reference.
+ *
+ * The table is also the plan's input (`correspondence`), so a table that passes
+ * here is exactly a table `createMorphPlan` accepts.
  */
 export function validateMorphPair(
   pair: MorphPair,
@@ -866,33 +881,53 @@ export function validateMorphPair(
 
   const seenFrom = new Set<number>();
   const seenTo = new Set<number>();
-  for (const link of pair.contourMap) {
-    if (!Number.isInteger(link.from) || link.from < 0 || link.from >= from.contours.length) {
-      add("morph.contour-map", "error", `${pair.from} -> ${pair.to}: from index ${link.from} is out of range`);
-      continue;
+  pair.contourMap.forEach((link, index) => {
+    if (link.from !== null) {
+      const fromIndex = link.from;
+      if (!Number.isInteger(fromIndex) || fromIndex < 0 || fromIndex >= from.contours.length) {
+        add(
+          "morph.contour-map",
+          "error",
+          `${pair.from} -> ${pair.to}: link ${index} maps from index ${String(fromIndex)}, outside 0..${String(from.contours.length - 1)}`,
+        );
+      } else if (seenFrom.has(fromIndex)) {
+        add("morph.contour-map", "error", `${pair.from} -> ${pair.to}: contour ${fromIndex} is mapped twice`);
+      } else {
+        seenFrom.add(fromIndex);
+      }
     }
-    if (seenFrom.has(link.from)) {
-      add("morph.contour-map", "error", `${pair.from} -> ${pair.to}: contour ${link.from} is mapped twice`);
+
+    if (link.to !== null) {
+      const toIndex = link.to;
+      if (!Number.isInteger(toIndex) || toIndex < 0 || toIndex >= to.contours.length) {
+        add(
+          "morph.contour-map",
+          "error",
+          `${pair.from} -> ${pair.to}: link ${index} maps to index ${String(toIndex)}, outside 0..${String(to.contours.length - 1)}`,
+        );
+      } else if (seenTo.has(toIndex)) {
+        add("morph.contour-map", "error", `${pair.from} -> ${pair.to}: target ${toIndex} is claimed twice`);
+      } else {
+        seenTo.add(toIndex);
+      }
     }
-    seenFrom.add(link.from);
-    if (link.to === null) {
-      continue;
-    }
-    if (!Number.isInteger(link.to) || link.to < 0 || link.to >= to.contours.length) {
-      add("morph.contour-map", "error", `${pair.from} -> ${pair.to}: to index ${link.to} is out of range`);
-      continue;
-    }
-    if (seenTo.has(link.to)) {
-      add("morph.contour-map", "error", `${pair.from} -> ${pair.to}: target ${link.to} is claimed twice`);
-    }
-    seenTo.add(link.to);
-  }
+  });
+
   for (let index = 0; index < from.contours.length; index += 1) {
     if (!seenFrom.has(index)) {
       add(
         "morph.contour-map",
         "error",
         `${pair.from} -> ${pair.to}: contour ${index} has no entry (spec §5.1)`,
+      );
+    }
+  }
+  for (let index = 0; index < to.contours.length; index += 1) {
+    if (!seenTo.has(index)) {
+      add(
+        "morph.contour-map",
+        "error",
+        `${pair.from} -> ${pair.to}: target contour ${index} has no entry, so it would appear unannounced (spec §5.1)`,
       );
     }
   }
@@ -907,7 +942,9 @@ export function validateMorphPair(
   }
   const declared = new Map<number, number | null>();
   for (const link of pair.contourMap) {
-    declared.set(link.from, link.to);
+    if (link.from !== null) {
+      declared.set(link.from, link.to);
+    }
   }
   const conflicts: string[] = [];
   for (const [fromIndex, expectedTo] of expected) {
@@ -919,8 +956,8 @@ export function validateMorphPair(
   if (conflicts.length > 0) {
     add(
       "morph.match-agreement",
-      "warning",
-      `${pair.from} -> ${pair.to}: contourMap disagrees with matchContours (${conflicts.join("; ")})`,
+      "info",
+      `${pair.from} -> ${pair.to}: contourMap disagrees with matchContours (${conflicts.join("; ")}) — the table is authoritative (ADR-015)`,
     );
   }
 

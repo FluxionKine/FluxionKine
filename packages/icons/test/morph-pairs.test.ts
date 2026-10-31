@@ -1,12 +1,15 @@
 /**
- * Morph invariants for the declared pairs (P4 gate).
+ * Morph invariants for the declared pairs (P4 gate, ADR-015).
  *
  * Every pair is sampled in all four modes at seven values of `t`, including the
- * two out-of-range ones ADR-002 allows. For each output the test asserts:
+ * two out-of-range ones ADR-002 allows, **with the manifest's correspondence
+ * table passed to the plan** — the table is what the engine renders since
+ * ADR-015, so these invariants have to hold for the real plan. For each output
+ * the test asserts:
  *
  * - every coordinate is finite;
  * - the string re-parses through the geometry parser;
- * - the contour count is what the planner intended (and does not drift with `t`);
+ * - there is exactly one contour per table link (and it does not drift with `t`);
  * - the bounding box stays inside `[-1, 25]`, the overshoot allowance the task
  *   card gives the extrapolated frames.
  *
@@ -89,7 +92,7 @@ describe("declared morph pairs", () => {
       const label = `${pair.from} -> ${pair.to} (${mode.sampling}/${mode.output})`;
 
       it(`${label}: valid, finite, stable contours across t`, () => {
-        const plan = createMorphPlan(fromD, toD, mode);
+        const plan = createMorphPlan(fromD, toD, { ...mode, correspondence: pair.contourMap });
         let expectedContours = -1;
 
         for (const t of T_VALUES) {
@@ -97,7 +100,7 @@ describe("declared morph pairs", () => {
           const summary = summarise(d);
 
           expect(summary.allFinite, `${label} t=${t}: non-finite coordinate`).toBe(true);
-          expect(summary.contours, `${label} t=${t}: contour count`).toBeGreaterThan(0);
+          expect(summary.contours, `${label} t=${t}: one contour per link`).toBe(pair.contourMap.length);
 
           if (expectedContours < 0) {
             expectedContours = summary.contours;
@@ -121,8 +124,14 @@ describe("declared morph pairs", () => {
       if (from === undefined || to === undefined) {
         continue;
       }
-      const plan = createMorphPlan(pathDataOf(from), pathDataOf(to), { samples: 64 });
-      expect(summarise(plan.sample(0)).contours).toBeLessThanOrEqual(from.contours.length + to.contours.length);
+      const plan = createMorphPlan(pathDataOf(from), pathDataOf(to), {
+        samples: 64,
+        correspondence: pair.contourMap,
+      });
+      expect(summarise(plan.sample(0)).contours).toBe(pair.contourMap.length);
+      expect(summarise(plan.sample(0)).contours).toBeLessThanOrEqual(
+        from.contours.length + to.contours.length,
+      );
     }
   });
 });

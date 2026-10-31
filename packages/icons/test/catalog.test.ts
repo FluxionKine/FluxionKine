@@ -28,7 +28,11 @@ interface Manifest {
   readonly morphPairs: readonly {
     readonly from: string;
     readonly to: string;
-    readonly contourMap: readonly { readonly from: number; readonly to: number | null }[];
+    readonly contourMap: readonly (
+      | { readonly from: number; readonly to: number }
+      | { readonly from: number; readonly to: null }
+      | { readonly from: null; readonly to: number }
+    )[];
   }[];
 }
 
@@ -95,7 +99,11 @@ describe("the icon set", () => {
     expect(detail).toBe("");
   });
 
-  it("declares complete morph pairs that the matcher does not contradict", () => {
+  it("declares complete morph pairs, both sides, exactly as the registry says", () => {
+    // The manifest is generated, so this is the round-trip: whatever the
+    // registry holds — including the three-state links of ADR-015 — is what a
+    // consumer of `manifest.json` reads back.
+    expect(manifest().morphPairs).toEqual(MORPH_PAIRS);
     for (const pair of MORPH_PAIRS) {
       const from = iconById(pair.from);
       const to = iconById(pair.to);

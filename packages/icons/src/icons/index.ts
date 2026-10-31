@@ -1,4 +1,4 @@
-﻿/**
+/**
  * The icon registry.
  *
  * One entry per icon, in the order the manifest lists them (the pilot set of
@@ -63,13 +63,24 @@ export const ICONS: readonly IconDefinition[] = [
 
 /**
  * Declared morph pairs (spec 搂5.1). The table records design intent: when
- * `validateMorphPair` reports `morph.match-agreement`, the geometry's own
- * matching disagreed and the review packet says so rather than the table lying.
+ * `validateMorphPair` reports `morph.match-agreement` as info, the geometry's
+ * own matching disagreed — the table is authoritative now, not a claim.
+ *
+ * Since ADR-015 the table is not documentation either: the tests, the preview
+ * bench, the review packet and Demo D hand it to `createMorphPlan` as
+ * `correspondence`, so what the engine renders is what this table says. Every
+ * table is complete on both sides — each source contour exactly once (paired or
+ * disappearing), each target contour exactly once (paired or appearing) — and
+ * the link order is the drawing order, because the planner emits one contour
+ * per link.
  */
 export const MORPH_PAIRS: readonly MorphPair[] = [
   {
     from: "menu",
     to: "close",
+    // The middle bar (contour 1) is the one that disappears: that is the whole
+    // point of the pair, and the automatic matcher gets it wrong (it prefers
+    // the bottom bar). The two outer bars become the two strokes.
     contourMap: [
       { from: 0, to: 0 },
       { from: 1, to: null },
@@ -79,6 +90,7 @@ export const MORPH_PAIRS: readonly MorphPair[] = [
   {
     from: "plus",
     to: "minus",
+    // The horizontal bar survives; the vertical one collapses in place.
     contourMap: [
       { from: 0, to: 0 },
       { from: 1, to: null },
@@ -98,15 +110,24 @@ export const MORPH_PAIRS: readonly MorphPair[] = [
   {
     from: "play",
     to: "pause",
-    contourMap: [{ from: 0, to: 0 }],
+    // The triangle becomes the left bar; the right bar has no source and grows
+    // from its own centre (ADR-015 §3) instead of sliding in from the triangle.
+    contourMap: [
+      { from: 0, to: 0 },
+      { from: null, to: 1 },
+    ],
   },
   {
     from: "eye",
     to: "eye-off",
+    // Lids and pupil stay paired; the slash has no source and grows in place.
+    // Without the explicit table the matcher classifies the pupil as a hole and
+    // fades it out instead (ADR-014 §1, ADR-015 Context).
     contourMap: [
       { from: 0, to: 0 },
       { from: 1, to: 1 },
       { from: 2, to: 2 },
+      { from: null, to: 3 },
     ],
   },
   {

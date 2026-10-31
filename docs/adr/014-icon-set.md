@@ -159,8 +159,8 @@ npx vitest run packages/icons/test/generate.test.ts   # 防漂移比对
 | 12 | 轮廓数 ≤ 6 / ≤ 10；每个轮廓三次段数 ≤ 12 / ≤ 24；总段数 ≤ 60 / ≤ 120 | 超目标 warning，超上限 error |
 | 13 | 包围盒在 `[0, 24]` 内；主体在安全区 `[2, 22]` 内（尖角容差 0.5） | 出画布 error，出安全区 warning |
 | 14 | 起点距最上、最左点不超过一个线重（2 单位） | warning |
-| 15 | 形变对 `contourMap` 完整（每个 `from` 恰好一次，非空 `to` 不重复、不越界） | error |
-| 16 | `contourMap` 与 `matchContours` 的结果一致 | warning |
+| 15 | 形变对 `contourMap` 完整（**两侧**：每个 `from` 恰好一次，每个 `to` 恰好一次；出现用 `to`、消失用 `from: null`） | error |
+| 16 | `contourMap` 与 `matchContours` 的结果一致 | info（ADR-015 起表是权威，匹配结果只作参考） |
 
 三处需要精确定义，否则规则无法复核：
 
@@ -251,3 +251,9 @@ P4 结束时暴露出来的七个选择，owner 授权实现方决定。结论�
   - 新增「试点收尾时由实现方定下的问题」，记录 owner 授权的七项决定。
   - `lock` → `unlock` 改为同一段拱形绕铰链旋转 32°：四分之一弧的中间帧
     会把锁梁缩进桶身，并集变糊。
+- 2026-10-31（Q1，[ADR-015](015-explicit-contour-correspondence.md)）：
+  - §8 规则 15 改为检查**两侧**完整性；新增「目标侧轮廓没有条目」的错误。
+  - §8 规则 16 由 warning 降为 info：对应表现在是引擎的输入，自动匹配只是参考。
+  - manifest 的 `contourMap` 改为三态（配对 / `to: null` 消失 / `from: null`
+    出现），`play → pause` 补 `{ from: null, to: 1 }`、`eye → eye-off` 补
+    `{ from: null, to: 3 }`。图标几何与 24 个 SVG 字节未变。

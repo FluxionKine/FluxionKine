@@ -1,14 +1,17 @@
 # Icon pilot — review packet
 
-The STOP deliverable of [ADR-014](../../adr/014-icon-set.md) §6. Everything here
-is generated from `packages/icons`; nothing is drawn twice.
+The STOP deliverable of [ADR-014](../../adr/014-icon-set.md) §6, updated for the
+STOP of [ADR-015](../../adr/015-explicit-contour-correspondence.md). Everything
+here is generated from `packages/icons`; nothing is drawn twice.
 
 ## What is in here
 
 | File | Produced by |
 |---|---|
-| `morph-<from>-to-<to>.html` | `npm run evidence -w @fluxionkine/icons` — five frames at t = 0 / 0.25 / 0.5 / 0.75 / 1 from the real planner, fixed sampling, polyline output |
+| `morph-<from>-to-<to>.html` | `npm run evidence -w @fluxionkine/icons` — **two strips** per pair: the top row is automatic matching (what the engine did before ADR-015), the bottom row is the declared correspondence table now passed to `createMorphPlan`. Five frames each, at t = 0 / 0.25 / 0.5 / 0.75 / 1, fixed sampling, polyline output |
 | `morph-<from>-to-<to>.png` | the HTML sheet above, screenshotted at 1440 × 900 |
+| `quality.md` | `packages/icons/src/quality.ts` measurements: ink ratio, self-intersections, winding flips and point travel for 6 pairs × 4 modes |
+| `review-checklist.md` | the STOP-1 packet: 24 px overview on both grounds, before/after frame strips, the quality table and the five questions for the owner |
 | `preview-390.png`, `preview-768.png`, `preview-1440.png` | `apps/playground/icons.html` at three widths, full page |
 | `grid-specimen-1440.png` | the first row of the specimen grid, cropped from `preview-1440.png`: 16 / 20 / 24 / 32 px on light and dark grounds side by side |
 | `grid-refined-1440.png`, `grid-bell-trash-1440.png` | the rows containing the four icons the 96 px refinement pass rebuilt (`settings`, `bell`, `trash`, `eye`) |
@@ -24,11 +27,10 @@ preview page (it needs no build step in dev, and `npm run build -w
    every icon at 16 / 20 / 24 / 32 px on both grounds.
 2. **16 px legibility** — the spec accepts that a 2-unit stroke thins to 1.33 px
    at 16 px (spec §6.1). The icons that suffer most are listed in the report.
-3. **Morph quality** — the strips. Two pairs have known rough frames; both are
-   described in [`packages/icons/PROVENANCE.md`](../../../packages/icons/PROVENANCE.md):
-   `menu → close` (bottom bar collapses instead of the middle one, and the union
-   of the collapsing bar with the rotating one is visible at t = 0.5) and
-   `eye → eye-off` (the pupil fades out while the slash grows in).
+3. **Morph quality** — the two rows of each strip. The pairs worth comparing row
+   by row are `menu → close` (the middle bar collapses now, not the bottom one)
+   and `eye → eye-off` (the pupil holds still and the slash grows in, instead of
+   the pupil fading out). Numeric evidence is in `quality.md`.
 
 ## Known geometry side effects
 
@@ -38,25 +40,25 @@ ADR-005 requires of a morphable icon:
 - **Union at the middle frame.** Contours that overlap at both ends of a morph
   stay merged through the middle, so the silhouette is the union of two moving
   capsules. `plus → close` shows this is fine (a pure rotation); `menu → close`
-  shows where it is not (the collapsing bar drags across the rotating one).
+  shows where it is not (the collapsing bar passes over the rotating one).
 - **Slash over pupil.** `eye-off` has no boolean subtraction, so the diagonal is
-  drawn over the pupil. That also makes `matchContours` classify the pupil as a
-  hole-group member, which is why the pupil fades instead of morphing.
+  drawn over the pupil. Automatic matching also classified the pupil as a
+  hole-group member, which is why the *old* row fades the pupil out. The declared
+  table pairs pupil with pupil and treats the slash as the one appearing contour,
+  so the bottom row does not.
 
 ## Decisions already taken
 
 The seven questions the pilot raised were decided by the implementer under the
 owner's delegation and are recorded in
 [ADR-014 §试点收尾](../../adr/014-icon-set.md#试点收尾时由实现方定下的问题).
-Three of them show up in this packet:
+Two of them have since been superseded by ADR-015, which made the table an engine
+input rather than a comment:
 
-- `menu → close` keeps the *intended* correspondence (middle bar collapses) and
-  reports a `morph.match-agreement` warning, because the matcher pairs both arms
-  with the middle bar. What the strips show is the truth; the table is intent.
-- `eye` / `eye-off` keep a pupil at radius 1.9 and `eye` therefore carries its two
-  clearance warnings: no pupil fits a 6-unit opening with a 2-unit stroke and 2
-  units of clearance. `eye-off` is clean because its slash joins the lids and the
-  pupil into one silhouette.
-- Capsule and arc constructs keep their own start points, which is the source of
-  the 16 start-point warnings. Moving them to the cap apex would split a quarter
-  arc and change the committed `menu` / `close` bytes.
+- `menu → close` no longer renders differently from its table: the table is the
+  plan, and `morph.match-agreement` is now an `info` note about what the matcher
+  would have done.
+- `eye → eye-off` keeps the pupil as a paired contour, so it no longer fades.
+
+The geometry itself did not change — the 24 icons, the six pairs and every
+committed SVG byte are the same as the pilot.

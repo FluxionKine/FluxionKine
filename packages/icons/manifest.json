@@ -247,7 +247,8 @@
       "from": "play",
       "to": "pause",
       "contourMap": [
-        { "from": 0, "to": 0 }
+        { "from": 0, "to": 0 },
+        { "from": null, "to": 1 }
       ]
     },
     {
@@ -256,7 +257,8 @@
       "contourMap": [
         { "from": 0, "to": 0 },
         { "from": 1, "to": 1 },
-        { "from": 2, "to": 2 }
+        { "from": 2, "to": 2 },
+        { "from": null, "to": 3 }
       ]
     },
     {

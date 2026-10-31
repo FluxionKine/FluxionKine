@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Validator tests (P1 gate: every rule has at least one positive and one
  * negative case).
  *
@@ -408,6 +408,24 @@ describe("morph pairs", () => {
     expect(findings.filter((finding) => finding.rule === "morph.contour-map")[0]?.severity).toBe("error");
   });
 
+  it("rejects a map that forgets a target-side contour", () => {
+    // The source side is complete; target contour 1 has no link at all, so it
+    // would appear unannounced (the pre-ADR-015 rule only checked the source).
+    const pair: MorphPair = {
+      from: "from",
+      to: "to",
+      contourMap: [
+        { from: 0, to: 0 },
+        { from: 1, to: null },
+        { from: 2, to: null },
+      ],
+    };
+    const findings = validateMorphPair(pair, from, to);
+    const map = findings.filter((finding) => finding.rule === "morph.contour-map");
+    expect(map[0]?.severity).toBe("error");
+    expect(map.some((finding) => finding.message.includes("target contour 1"))).toBe(true);
+  });
+
   it("rejects an out-of-range index and a double claim", () => {
     const pair: MorphPair = {
       from: "from",
@@ -434,9 +452,13 @@ describe("morph pairs", () => {
     };
     const findings = validateMorphPair(agreed, from, to);
     expect(findings.filter((finding) => finding.rule === "morph.contour-map")).toEqual([]);
-    // The matcher's own answer is reported when it differs, never as an error.
+    // The matcher's own answer is reported when it differs, and only as info:
+    // the declared table is authoritative since ADR-015.
     for (const finding of findings) {
       expect(finding.severity).not.toBe("error");
+      if (finding.rule === "morph.match-agreement") {
+        expect(finding.severity).toBe("info");
+      }
     }
   });
 });

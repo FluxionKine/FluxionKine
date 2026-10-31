@@ -35,6 +35,11 @@ function quote(value: string): string {
   return JSON.stringify(value);
 }
 
+/** A contour index or `null`: the three-state links of ADR-015 §1. */
+function indexOrNull(value: number | null): string {
+  return value === null ? "null" : String(value);
+}
+
 /** Serializes `manifest.json` from the registry. */
 export function manifestJson(
   icons: readonly IconDefinition[] = ICONS,
@@ -73,7 +78,7 @@ export function manifestJson(
       pair.contourMap.forEach((link, linkIndex) => {
         const linkComma = linkIndex === pair.contourMap.length - 1 ? "" : ",";
         lines.push(
-          `        { "from": ${link.from}, "to": ${link.to === null ? "null" : link.to} }${linkComma}`,
+          `        { "from": ${indexOrNull(link.from)}, "to": ${indexOrNull(link.to)} }${linkComma}`,
         );
       });
       lines.push("      ]");
@@ -104,6 +109,17 @@ export function svgById(id: string): string | undefined {
 /** The definition for one icon id, or `undefined`. */
 export function iconById(id: string): IconDefinition | undefined {
   return ICONS.find((candidate) => candidate.id === id);
+}
+
+/**
+ * The declared morph pair between two icon ids, in that direction, or `undefined`.
+ *
+ * The table it carries is what the engine renders (ADR-015), so a caller that
+ * already knows the two ids — Demo D, the bench — should look the pair up here
+ * rather than restate the correspondence.
+ */
+export function morphPairBetween(from: string, to: string): MorphPair | undefined {
+  return MORPH_PAIRS.find((pair) => pair.from === from && pair.to === to);
 }
 
 /** The registry, re-exported for callers that iterate icons. */
