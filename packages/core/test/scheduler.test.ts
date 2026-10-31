@@ -53,10 +53,6 @@ describe("ManualScheduler", () => {
       if (!scheduled) {
         scheduled = true;
         scheduler.schedule(late, "update");
-        // Even a render task must not run in this frame's render phase.
-        scheduler.schedule(() => {
-          log.push("late-render");
-        }, "render");
       }
       return true;
     }, "update");
@@ -68,7 +64,74 @@ describe("ManualScheduler", () => {
     expect(log).toEqual(["first", "render"]);
 
     scheduler.advance(16);
-    expect(log).toEqual(["first", "render", "first", "late", "render", "late-render"]);
+    expect(log).toEqual(["first", "render", "first", "late", "render"]);
+  });
+
+  it("runs a render task registered during update in the same frame (ADR-006 §3 amendment)", () => {
+    const scheduler = new ManualScheduler();
+    const log: string[] = [];
+    let scheduled = false;
+
+    scheduler.schedule(() => {
+      log.push("update");
+      if (!scheduled) {
+        scheduled = true;
+        scheduler.schedule(() => {
+          log.push("late-render");
+        }, "render");
+      }
+      return true;
+    }, "update");
+    scheduler.schedule(() => {
+      log.push("render");
+    }, "render");
+
+    scheduler.advance(16);
+    // Existing render tasks first, then the one this frame's update asked for.
+    expect(log).toEqual(["update", "render", "late-render"]);
+
+    scheduler.advance(16);
+    // From now on it is an ordinary render task, in insertion order.
+    expect(log).toEqual(["update", "render", "late-render", "update", "render", "late-render"]);
+  });
+
+  it("still defers a render task registered during render to the next frame", () => {
+    const scheduler = new ManualScheduler();
+    const log: string[] = [];
+    let scheduled = false;
+
+    scheduler.schedule(() => {
+      log.push("render");
+      if (!scheduled) {
+        scheduled = true;
+        scheduler.schedule(() => {
+          log.push("late-render");
+        }, "render");
+      }
+      return true;
+    }, "render");
+
+    scheduler.advance(16);
+    expect(log).toEqual(["render"]);
+    scheduler.advance(16);
+    expect(log).toEqual(["render", "render", "late-render"]);
+  });
+
+  it("does not run a render task cancelled before this frame's render phase", () => {
+    const scheduler = new ManualScheduler();
+    const log: string[] = [];
+    const late = (): void => {
+      log.push("late-render");
+    };
+    scheduler.schedule(() => {
+      scheduler.schedule(late, "render");
+      scheduler.cancel(late);
+      return false;
+    }, "update");
+
+    scheduler.advance(16);
+    scheduler.advance(16);
+    expect(log).toEqual([]);
   });
 
   it("removes a task that returns false after this frame", () => {
@@ -246,6 +309,63 @@ describe("BrowserScheduler", () => {
       scheduler.cancel(task);
       expect(fake.cancels).toBe(1);
       expect(fake.pending).toBe(false);
+    } finally {
+      fake.restore();
+    }
+  });
+
+  it("reports delta 0 on the first frame after going idle (no stale gap)", () => {
+    const fake = installFakeAnimationFrame();
+    try {
+      const scheduler = new BrowserScheduler();
+      const deltas: number[] = [];
+      let budget = 2;
+      const task = (frame: { delta: number }): boolean => {
+        deltas.push(frame.delta);
+        budget -= 1;
+        return budget > 0;
+      };
+
+      scheduler.schedule(task);
+      fake.run(1000);
+      fake.run(1016);
+      // Idle now: the browser runs no frames for three seconds.
+      expect(fake.pending).toBe(false);
+
+      budget = 2;
+      scheduler.schedule(task);
+      fake.run(4016);
+      fake.run(4032);
+      expect(deltas).toEqual([0, 16, 0, 16]);
+    } finally {
+      fake.restore();
+    }
+  });
+
+  it("keeps the clock across a cancel-and-reschedule hand-off outside a frame", () => {
+    const fake = installFakeAnimationFrame();
+    try {
+      const scheduler = new BrowserScheduler();
+      const deltas: number[] = [];
+      const first = (frame: { delta: number }): boolean => {
+        deltas.push(frame.delta);
+        return true;
+      };
+      const second = (frame: { delta: number }): boolean => {
+        deltas.push(frame.delta);
+        return true;
+      };
+
+      scheduler.schedule(first);
+      fake.run(1000);
+      fake.run(1016);
+      // A driver interrupting another: cancel, then schedule, same tick.
+      scheduler.cancel(first);
+      scheduler.schedule(second);
+      fake.run(1032);
+      // The successor continues the motion; it must not lose a frame.
+      expect(deltas).toEqual([0, 16, 16]);
+      scheduler.cancel(second);
     } finally {
       fake.restore();
     }

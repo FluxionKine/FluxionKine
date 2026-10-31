@@ -49,6 +49,11 @@ transform subscription, not a derived value.
   not on `stop()`, not when another driver interrupts it. A restarted driver can
   complete again and fire again.
 - Ownership & interruption: [ADR-003](docs/adr/003-driver-ownership-and-interruption.md).
+- Drivers only accept values created by `motionValue()`. `MotionValue` is a
+  structural type, but a hand-rolled implementation (say, a framework adapter)
+  has no driver write path, so `spring()` / `tween()` reject it at the call site
+  with a `MotionParameterError`. Adapters drive a core `motionValue()` and
+  subscribe their own state to it.
 
 ### Plans
 
@@ -70,20 +75,34 @@ class BrowserScheduler implements Scheduler   // RAF, lazy singleton
 bind<T>(source: MotionValue<number>, plan: MotionPlan<T>, sink: (v: T) => void): () => void
 
 createNumberPlan(from: number, to: number): MotionPlan<number>
-createColorPlan(from: string, to: string): MotionPlan<string>          // rgba(…) output
 createTransformPlan(from: Transform2D, to: Transform2D): MotionPlan<Transform2D>
 toCssTransform(t: Transform2D): string
+sampleInto<T>(plan: MotionPlan<T>, t: number, out: T): T
+
+// @fluxionkine/core/color — separate entry since v0.2 (ADR-012)
+createColorPlan(from: string, to: string): MotionPlan<string>          // rgba(…) output
 
 // @fluxionkine/morph — shape morphing
 createMorphPlan(from: MorphInput, to: MorphInput, options?: MorphOptions): MorphPlan
 clearMorphPlanCache(): void
 ```
 
-`MorphPlan` is `MotionPlan<string>`: the output is SVG path data shaped like
-`M x y L x y … Z` per contour (ADR-009). `MorphOptions` carries `samples`
-(default 64) and `precision` (default 3, per ADR-010).
+`MorphPlan` is `MotionPlan<string>`: the output is SVG path data, a polyline
+(`M x y L x y … Z`, ADR-009) or Catmull-Rom cubics (`output: "bezier"`, ADR-013).
+`MorphOptions` carries `samples` (default 64), `precision` (default 3, ADR-010),
+`sampling` (`"fixed"` | `"adaptive"`) and `output`.
 
-Velocity stays internal: drivers carry it for the handoff but the returned object
+**Plan ahead, not on the interaction.** `createMorphPlan` is the expensive half:
+real corpus icons take 4 ms median, 23 ms p95 and up to 34 ms to plan
+([benchmarks/results.md](benchmarks/results.md)). Called inside a click handler
+that is one or two dropped frames. Create plans when the component mounts (or at
+idle time) and keep them; string inputs also hit the 64-entry LRU. Per-frame cost
+is a different budget: about 0.2 ms median for fixed sampling + polyline, but
+about 2 ms for adaptive + bezier, roughly 10× more, and it adds up per morphing
+element. Prefer the defaults when several icons animate at once.
+
+Velocity is public on the value since v0.2 (`MotionValue.getVelocity()`,
+ADR-011); the driver's own handoff hook stays internal and the returned object
 is typed `MotionDriver`. Type contracts (`MotionValue`, `Scheduler`, `MotionPlan`,
 `MotionDriver`, the option bags) live in a leaf `types.ts` per package and are
 re-exported from `index.ts`. Implementations import the leaf module, never
@@ -102,8 +121,10 @@ All three share one implementation (`dom/src/internal/binding.ts`): write the
 bind-time value synchronously, coalesce later changes into the scheduler's
 `render` phase, skip a write whose serialized text is unchanged, and release both
 the subscription and any pending write from an idempotent unbind. The flush task
-holds its render slot until a quiet frame — a per-change one-shot task would only
-write every other frame, because the scheduler defers in-frame registrations.
+holds its render slot until a quiet frame, because a per-change one-shot task
+would only write every other frame. A render task registered while drivers run
+the `update` phase joins that same frame's render (ADR-006 amendment), so the
+DOM shows a driver's first move in the frame it was computed.
 
 ### Composition, not computed values
 
@@ -145,7 +166,7 @@ space, so an outer contour is positive and a hole negative.
 | Package | Purpose | Depends on | Budget (gzip) |
 |---|---|---|---:|
 | `@fluxionkine/core` | value, scheduler, drivers, plans, interpolation | — | 5 KB |
-| `@fluxionkine/core/color` | colour parsing and interpolation (subpath, ADR-012) | — | 2.4 KB |
+| `@fluxionkine/core/color` | colour parsing and interpolation (subpath, ADR-012) | — | 2.7 KB |
 | `@fluxionkine/geometry` | pure path math: parse, normalize, sample, match, align, measure | — | 8 KB |
 | `@fluxionkine/morph` | MorphPlanner → MorphPlan | geometry, core | 10 KB* |
 | `@fluxionkine/dom` | style / attribute / transform bindings | core | 4 KB |
@@ -153,7 +174,9 @@ space, so an outer contour is positive and a hole negative.
 `*` revisited once the parser exists; correctness beats the number.
 Boundaries: [ADR-004](docs/adr/004-package-boundaries.md).
 
-Measured after v0.2 (minified + gzip, `npm run size`): base core **3.29 kB**,
+Measured after v0.2 (minified + gzip, `npm run size`): base core **3.29 kB**
+(**3.49 kB** after the 2026-10-31 review fixes, +0.2 kB for the drivable-value
+check and its error text),
 colour subpath **2.62 kB**, geometry **7.35 kB**, morph **2.06 kB**, dom **541 B**.
 `.size-limit.json` carries the current *limit* — ratcheted to the measured value
 plus headroom after each gate (3.8 / 2.7 / 7.8 / 10 / 4 KB today) — while the

@@ -81,6 +81,41 @@ describe("spring driver", () => {
     expect(value.get()).toBeGreaterThan(0);
   });
 
+  it("does not jump on the first frame after the scheduler was idle", () => {
+    const scheduler = new ManualScheduler();
+    const value = motionValue(0);
+    const first = spring(value, 100, { scheduler });
+    settle(scheduler, first);
+    expect(value.get()).toBe(100);
+
+    // Idle: nothing scheduled, so a real browser runs no frames. The next
+    // frame arrives seconds later and must still start from rest.
+    spring(value, 0, { scheduler });
+    scheduler.advance(3000);
+    expect(value.get()).toBe(100);
+
+    scheduler.advance(16);
+    expect(value.get()).toBeLessThan(100);
+    expect(value.get()).toBeGreaterThan(95);
+  });
+
+  it("rejects a structural MotionValue that motionValue() did not create", () => {
+    const scheduler = new ManualScheduler();
+    let current = 0;
+    const custom = {
+      get: (): number => current,
+      set: (next: number): void => {
+        current = next;
+      },
+      subscribe: (): (() => void) => () => {},
+      getVelocity: (): number => 0,
+    };
+
+    expect(() => spring(custom, 1, { scheduler })).toThrow(MotionParameterError);
+    expect(() => spring(custom, 1, { scheduler })).toThrow(/motionValue\(\)/);
+    expect(isDriven(custom)).toBe(false);
+  });
+
   it("stops where it is and does not write again", () => {
     const scheduler = new ManualScheduler();
     const value = motionValue(0);

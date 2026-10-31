@@ -15,7 +15,7 @@
 import type { FrameTask, MotionDriver, MotionValue, Scheduler, SpringOptions } from "../types";
 import { MotionParameterError } from "../internal/errors";
 import { attachDriver, detachDriver, type ActiveDriver } from "../internal/ownership";
-import { writeValue } from "../internal/write";
+import { assertDrivable, writeValue } from "../internal/write";
 import { getDefaultScheduler } from "../scheduler/default";
 import {
   DEFAULT_SPRING_CONFIG,
@@ -48,6 +48,7 @@ export function spring(
   target: number,
   options?: SpringOptions,
 ): MotionDriver {
+  assertDrivable(value, "spring");
   if (!Number.isFinite(target)) {
     throw new MotionParameterError(
       `spring target must be a finite number; received ${String(target)}`,

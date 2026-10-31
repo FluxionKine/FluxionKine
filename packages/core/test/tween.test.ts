@@ -17,6 +17,18 @@ function readVelocity(driver: MotionDriver): number {
 }
 
 describe("tween driver", () => {
+  it("rejects a structural MotionValue that motionValue() did not create", () => {
+    const scheduler = new ManualScheduler();
+    const custom = {
+      get: (): number => 0,
+      set: (): void => {},
+      subscribe: (): (() => void) => () => {},
+      getVelocity: (): number => 0,
+    };
+    expect(() => tween(custom, 1, { scheduler })).toThrow(MotionParameterError);
+    expect(isDriven(custom)).toBe(false);
+  });
+
   it("starts immediately, runs and owns the value", () => {
     const scheduler = new ManualScheduler();
     const value = motionValue(0);

@@ -4,13 +4,19 @@
  * Contract implemented here, once:
  * - two phases per frame, every `update` before any `render`;
  * - insertion order within a phase;
- * - tasks registered during a frame run on the *next* frame (ADR-006 §3);
+ * - tasks registered during a frame run on the *next* frame (ADR-006 §3), with
+ *   one exception: a `render` task registered during the `update` phase runs in
+ *   this frame's `render` phase, so a binding shows a driver's first write
+ *   without a one-frame lag (ADR-006 §3, 2026-10-31 amendment);
  * - a task returning `false` is removed after the frame (ADR-006 §4);
  * - `cancel()` during a frame is safe, and a cancellation never leaks into the
  *   next frame (ADR-006 §4);
  * - scheduling the same task twice still runs it once per frame (ADR-006 §4);
  * - `delta` is clamped to `MAX_FRAME_DELTA`; the first frame reports `0`
- *   (ADR-006 §5). `time` keeps the real timestamp.
+ *   (ADR-006 §5), and so does the first frame after the loop finished a frame
+ *   with nothing left to run, because no frames run while idle and that gap is
+ *   not animation time. A cancel outside a frame (a driver hand-off) keeps the
+ *   clock. `time` keeps the real timestamp.
  *
  * Subclasses own the clock source: `ManualScheduler.advance()` and
  * `BrowserScheduler`'s `requestAnimationFrame` callback both call `runFrame`.
@@ -30,14 +36,18 @@ interface TaskEntry {
 export abstract class SchedulerBase implements Scheduler {
   /** Registered tasks for the frame in progress or the next one. */
   readonly #active: TaskEntry[] = [];
-  /** Tasks registered during a frame: they run next frame (ADR-006 §3). */
+  /**
+   * Tasks registered during a frame. They run next frame (ADR-006 §3), except
+   * `render` tasks registered during `update`, which join this frame's render.
+   */
   readonly #pending: TaskEntry[] = [];
   /** De-dupe map: one entry per task function (ADR-006 §4). */
   readonly #byTask = new Map<FrameTask, TaskEntry>();
 
   #time = 0;
   #lastFrameTime: number | null = null;
-  #inFrame = false;
+  /** Phase currently executing, or `null` outside a frame. */
+  #phase: FramePhase | null = null;
 
   /** Frame timestamp of the last executed frame, in milliseconds. */
   get time(): number {
@@ -51,7 +61,7 @@ export abstract class SchedulerBase implements Scheduler {
     }
     const entry: TaskEntry = { task, phase, cancelled: false };
     this.#byTask.set(task, entry);
-    if (this.#inFrame) {
+    if (this.#phase !== null) {
       this.#pending.push(entry);
       return;
     }
@@ -66,12 +76,17 @@ export abstract class SchedulerBase implements Scheduler {
     }
     entry.cancelled = true;
     this.#byTask.delete(task);
-    if (this.#inFrame) {
+    if (this.#phase !== null) {
       // Pruned when the frame ends; not executed in the remaining phases.
       return;
     }
     this.#prune();
     if (!this.#hasActiveTasks()) {
+      // Deliberately keeps #lastFrameTime: a cancel outside a frame is usually
+      // a driver hand-off (ADR-003), immediately followed by the successor's
+      // schedule in the same tick. Resetting here would freeze that successor
+      // for a frame. The 40 ms clamp still bounds a long gap after a manual
+      // stop (ADR-006 §5).
       this.onIdle();
     }
   }
@@ -95,29 +110,49 @@ export abstract class SchedulerBase implements Scheduler {
     this.#time = time;
 
     const frame: FrameInfo = { time, delta };
-    // Entries added during this frame go to #pending, so this bound is stable
-    // for both phases (ADR-006 §3).
-    const limit = this.#active.length;
-    this.#inFrame = true;
+    // Entries added during a phase go to #pending, so each bound is stable for
+    // the phase it guards (ADR-006 §3).
     try {
-      this.#runPhase("update", frame, limit);
-      this.#runPhase("render", frame, limit);
+      this.#phase = "update";
+      this.#runPhase("update", frame, this.#active.length);
+      // Render work requested by this frame's updates (typically a binding
+      // reacting to a driver's first write) belongs to this frame. Render
+      // tasks cannot schedule updates for this frame, so this stays one
+      // bounded pass, not an iteration.
+      this.#promotePending("render");
+      this.#phase = "render";
+      this.#runPhase("render", frame, this.#active.length);
     } finally {
-      this.#inFrame = false;
-      for (let index = 0; index < this.#pending.length; index += 1) {
-        const entry = this.#pending[index];
-        if (entry !== undefined && !entry.cancelled) {
-          this.#active.push(entry);
-        }
-      }
-      this.#pending.length = 0;
+      this.#phase = null;
+      this.#promotePending(null);
       this.#prune();
       if (this.#hasActiveTasks()) {
         this.onFrameRequested();
       } else {
+        // No frames run while idle: the gap until the next `schedule` is not
+        // animation time, so that frame must report `delta === 0` (ADR-006 §5).
+        this.#lastFrameTime = null;
         this.onIdle();
       }
     }
+  }
+
+  /** Move pending entries (of `phase`, or all when `null`) into #active. */
+  #promotePending(phase: FramePhase | null): void {
+    let keep = 0;
+    for (let index = 0; index < this.#pending.length; index += 1) {
+      const entry = this.#pending[index];
+      if (entry === undefined || entry.cancelled) {
+        continue;
+      }
+      if (phase === null || entry.phase === phase) {
+        this.#active.push(entry);
+      } else {
+        this.#pending[keep] = entry;
+        keep += 1;
+      }
+    }
+    this.#pending.length = keep;
   }
 
   #runPhase(phase: FramePhase, frame: FrameInfo, limit: number): void {

@@ -27,7 +27,7 @@ import type {
 } from "../types";
 import { MotionParameterError } from "../internal/errors";
 import { attachDriver, detachDriver, type ActiveDriver } from "../internal/ownership";
-import { writeValue } from "../internal/write";
+import { assertDrivable, writeValue } from "../internal/write";
 import { resolveEasing } from "../easing/named";
 import { getDefaultScheduler } from "../scheduler/default";
 
@@ -66,6 +66,7 @@ export function tween(
   target: number,
   options?: TweenOptions,
 ): MotionDriver {
+  assertDrivable(value, "tween");
   if (!Number.isFinite(target)) {
     throw new MotionParameterError(
       `tween target must be a finite number; received ${String(target)}`,

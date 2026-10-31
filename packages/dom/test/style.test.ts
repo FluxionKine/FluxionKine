@@ -81,6 +81,21 @@ describe("bindStyle", () => {
     expect(element.style.left).toBe("40px");
   });
 
+  it("paints a driver's first move in the same frame it was computed", () => {
+    const scheduler = new ManualScheduler();
+    const { element, writes } = countingTarget();
+    const value = motionValue(0);
+    bindStyle(element, "left", value, { unit: "px", scheduler });
+    spring(value, 100, { scheduler });
+
+    scheduler.advance(16); // first frame: delta 0, nothing moves
+    expect(writes).toEqual(["left=0px"]);
+
+    scheduler.advance(16); // the driver moves in update; render paints it now
+    expect(writes).toHaveLength(2);
+    expect(writes[1]).toBe(`left=${value.get()}px`);
+  });
+
   it("coalesces several changes in one frame into a single write", () => {
     const scheduler = new ManualScheduler();
     const { element, writes } = countingTarget();
@@ -166,14 +181,16 @@ describe("bindStyle", () => {
     expect(writes).toHaveLength(1); // initial
 
     const driver = spring(value, 100, { scheduler, stiffness: 100, damping: 20, mass: 1 });
-    // Frame 1 has delta 0 (no change); frames 2..10 each move the value, and the
-    // render-phase write lands from frame 3 onward. Every-other-frame batching
-    // (the bug this guards against) would produce roughly half as many writes.
+    // Frame 1 has delta 0 (no change); frames 2..10 each move the value and,
+    // since the ADR-006 §3 amendment, each is painted in the frame it moved.
+    // Every-other-frame batching (the bug this guards against) would produce
+    // roughly half as many writes.
     for (let frame = 0; frame < 10; frame += 1) {
       scheduler.advance(16);
     }
     expect(driver.isRunning()).toBe(true);
-    expect(writes.length - 1).toBe(8);
+    expect(writes.length - 1).toBe(9);
+    expect(writes.at(-1)).toBe(`left=${value.get()}px`);
   });
 
   it("stops writing after unbind once a write has already landed", () => {

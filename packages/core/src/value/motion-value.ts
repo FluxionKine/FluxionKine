@@ -25,20 +25,25 @@ import { WRITE, type WritableMotionValue } from "../internal/write";
  */
 export function motionValue<T>(initial: T): MotionValue<T> {
   let current: T = initial;
-  let listeners = new Set<(value: T) => void>();
+  /**
+   * Copy-on-write listener list: (un)subscribe replaces the array, notify
+   * iterates whatever array was current when it started. That gives the
+   * snapshot semantics without allocating on every `set()`, the per-frame path.
+   */
+  let listeners: readonly ((value: T) => void)[] = [];
   /** Velocity reported by the active driver, units per second (v0.2 item 3). */
   let speed = 0;
 
   function notify(next: T): void {
-    // Snapshot first: subscribers added inside a listener must wait a round.
-    const snapshot = Array.from(listeners);
+    const snapshot = listeners;
     for (let index = 0; index < snapshot.length; index += 1) {
       const listener = snapshot[index];
       if (listener === undefined) {
         continue;
       }
-      // Skip listeners that were unsubscribed earlier in this same round.
-      if (!listeners.has(listener)) {
+      // Skip listeners that were unsubscribed earlier in this same round. A
+      // removal always replaces the array, so the identity check is enough.
+      if (listeners !== snapshot && !listeners.includes(listener)) {
         continue;
       }
       listener(next);
@@ -69,9 +74,15 @@ export function motionValue<T>(initial: T): MotionValue<T> {
       write(next);
     },
     subscribe: (listener: (value: T) => void): (() => void) => {
-      listeners.add(listener);
+      // Subscribing the same function twice is still one subscription (the
+      // previous Set-based semantics).
+      if (!listeners.includes(listener)) {
+        listeners = [...listeners, listener];
+      }
       return (): void => {
-        listeners.delete(listener);
+        if (listeners.includes(listener)) {
+          listeners = listeners.filter((entry) => entry !== listener);
+        }
       };
     },
     getVelocity: (): number => speed,
