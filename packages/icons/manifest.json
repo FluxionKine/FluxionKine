@@ -183,7 +183,7 @@
     {
       "id": "unlock",
       "family": "action",
-      "concept": "A padlock whose shackle is open: one end lifted clear of the body.",
+      "concept": "A padlock whose shackle is swung open about its left hinge.",
       "author": "FluxionKine icon tooling (packages/icons)",
       "date": "2026-10-31",
       "status": "draft",

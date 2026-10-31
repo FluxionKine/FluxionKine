@@ -86,6 +86,41 @@ matcher change, which ADR-004 keeps out of an icon task.
 
 The mid-frame strips in `docs/evidence/icons/` show what actually renders.
 
+## The other five pairs
+
+| Pair | Contours | What moves |
+|---|---:|---|
+| `plus` → `minus` | 2 → 1 | the vertical bar collapses into the horizontal one |
+| `plus` → `close` | 2 → 2 | a 45° rotation; the table follows the matcher because both arms are identical capsules, so there is no intent to defend |
+| `play` → `pause` | 1 → 2 | the triangle splits into two bars; the second bar spawns from a point |
+| `eye` → `eye-off` | 3 → 4 | the diagonal stroke grows in; see below |
+| `lock` → `unlock` | 3 → 3 | the shackle's free end lifts from (16, 10.5) to (12, 6.5) |
+
+## Warnings that are structural, not accidental
+
+The validator reports 0 errors across all 24 icons. Twenty warnings remain on 14
+icons; ten icons have none. Two classes are worth naming, because neither can be
+fixed without changing a construct or a rule:
+
+1. **Start point (18 findings).** A capsule begins at a cap tangent point and an
+   arc band begins at its start angle, so for vertical and diagonal strokes the
+   topmost point of the contour is the cap apex, up to a stroke weight away. That
+   is ADR-014 D-04's accepted deviation, now visible at scale rather than on one
+   icon. Moving the start to the apex would split a quarter arc into two pieces
+   and change the committed `menu` / `close` bytes.
+2. **Pupil clearance (4 findings, `eye` and `eye-off`).** The almond's opening is
+   6 units tall; the stroke takes 2 at each edge and the rule asks for 2 more on
+   each side, which leaves no room for a pupil at all. The pupil is drawn at
+   radius 2.2 instead of shrinking to a dot, and the 0.8-unit gap is reported.
+   The alternative — a hole instead of two lid bands — measures the same distance
+   and produces the same warning, so the simpler construction stays.
+
+`matchContours` also disagrees with the decoded table for `eye` → `eye-off`: the
+slash covers the pupil, so the pupil's representative point falls inside the
+slash and the pupil is classified as a hole group member with no partner. The
+animation therefore fades the pupil out while the slash grows in, rather than
+morphing pupil to pupil. The declared table still records the intent.
+
 ## Editorial rules for new icons
 
 1. Pick the concept from general UI vocabulary; write one sentence for the

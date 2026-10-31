@@ -1,26 +1,46 @@
 /**
- * unlock — the lock body with one end of the shackle lifted away.
+ * unlock — the lock body with the shackle swung open.
  *
- * The shackle is a quarter turn from (8, 10.5) to (12, 6.5), so the shape has
- * the same contour count as `lock` and the morph only moves the arc's free end
- * (spec §5: same-kind pairs should stay isomorphic).
+ * Same body, same shackle geometry as `lock`: the arch is **rotated 32° about
+ * its left attachment point**, so one leg stays in the body and the other lifts
+ * clear. That keeps the contour count and the contour length identical across the
+ * morph — the pair is a pure rotation of one contour, which is the smoothest
+ * case `alignContours` can be handed (spec §5, "isomorphic pairs").
+ *
+ * The pivot is the declared design key: it is the point the author attached, and
+ * the only part of the rotated band that stays on the grid.
  */
 
-import { arcBandThrough, frame, mergeShapes } from "../construct/index";
-import type { IconDefinition } from "../construct/types";
+import { arcBand, frame, mergeShapes, rotateShape } from "../construct/index";
+import type { Point } from "@fluxionkine/geometry";
+import type { IconDefinition, ComposedShape } from "../construct/types";
+
+const PIVOT: Point = [8, 10.5];
+
+/** The closed arch, identical to `lock`'s, pivoted instead of re-drawn. */
+const swung: ComposedShape = rotateShape(
+  {
+    contours: [
+      arcBand({
+        centre: [12, 10.5],
+        radius: 4,
+        startAngle: 180,
+        endAngle: 360,
+        name: "shackle",
+        anchors: [PIVOT],
+      }),
+    ],
+  },
+  -32,
+  PIVOT,
+);
 
 export const unlock: IconDefinition = {
   id: "unlock",
   family: "action",
-  concept: "A padlock whose shackle is open: one end lifted clear of the body.",
+  concept: "A padlock whose shackle is swung open about its left hinge.",
   contours: mergeShapes(
     frame({ x: 6, y: 10.5, width: 12, height: 7, radius: 2, name: "body" }),
-    arcBandThrough({
-      centre: [12, 10.5],
-      radius: 4,
-      from: [8, 10.5],
-      to: [12, 6.5],
-      name: "shackle",
-    }),
+    swung,
   ).contours,
 };

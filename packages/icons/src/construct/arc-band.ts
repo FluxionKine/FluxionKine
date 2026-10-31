@@ -35,6 +35,12 @@ export interface ArcBandOptions {
   readonly weight?: number;
   /** Name used in validation reports. Default `"arc band"`. */
   readonly name?: string;
+  /**
+   * Design keys for the 0.5-grid check (ADR-014 D-03). Defaults to the centre
+   * and the two centreline endpoints; pass the pivot when the band is rotated
+   * into place, so the grid rule checks where the author attached it.
+   */
+  readonly anchors?: readonly Point[];
 }
 
 /**
@@ -87,7 +93,7 @@ export function arcBand(options: ArcBandOptions): ContourSpec {
     role: "outer",
     name: options.name ?? "arc band",
     contour: closedContour(segments),
-    anchors: [centre, startCentre, endCentre],
+    anchors: options.anchors ?? [centre, startCentre, endCentre],
   };
 }
 
