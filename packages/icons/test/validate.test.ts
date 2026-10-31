@@ -19,7 +19,7 @@ import {
   reverseSpec,
 } from "../src/construct/index";
 import type { ContourRole, ContourSpec, IconDefinition } from "../src/construct/types";
-import { validateIcon, validateMorphPair, validateSvgText } from "../src/validate";
+import { validateIcon, validateMorphPair, validateSet, validateSvgText, inkMedianOf } from "../src/validate";
 import type { Finding, IconReport, MorphPair } from "../src/validate";
 import { pathDataOf } from "../src/write";
 
@@ -596,5 +596,121 @@ describe("serialized output is what the validator reads", () => {
   it("writes and re-reads the same contour count", () => {
     const d = pathDataOf(GOOD);
     expect(d.match(/M/g)).toHaveLength(3);
+  });
+});
+
+// ── Rule 17: corner radii by construct type ────────────────────────────────
+
+describe("corner.radius-range", () => {
+  it("accepts the frame radii in {1, 2}", () => {
+    for (const radius of [1, 2]) {
+      const report = validateIcon(iconOf(`frame-${radius}`, frame({ x: 4, y: 4, width: 16, height: 16, radius })));
+      expect(findingsFor(report, "corner.radius-range"), `radius ${radius}`).toEqual([]);
+    }
+  });
+
+  it("warns about a frame radius outside {1, 2}", () => {
+    const report = validateIcon(iconOf("frame-3", frame({ x: 4, y: 4, width: 16, height: 16, radius: 3 })));
+    const findings = findingsFor(report, "corner.radius-range");
+    expect(findings.length).toBeGreaterThan(0);
+    expect(findings[0]?.severity).toBe("warning");
+  });
+
+  it("caps a sharp polygon tip at 1 and a round lobe at 2.6", () => {
+    const sharp = polygon({
+      points: [
+        [12, 4],
+        [4, 20],
+        [20, 20],
+      ],
+      radius: 2,
+    });
+    const report = validateIcon(iconOf("sharp", [sharp]));
+    expect(findingsFor(report, "corner.radius-range").length).toBeGreaterThan(0);
+
+    const lobe = polygon({
+      points: [
+        [12, 4],
+        [18, 8],
+        [18, 20],
+        [6, 20],
+        [6, 8],
+      ],
+      radius: 2.4,
+    });
+    expect(findingsFor(validateIcon(iconOf("lobe", [lobe])), "corner.radius-range")).toEqual([]);
+  });
+
+  it("never fillets a reflex vertex", () => {
+    const notched = polygon({
+      points: [
+        [6, 4],
+        [18, 4],
+        [18, 20],
+        [12, 15],
+        [6, 20],
+      ],
+      radius: 0.5,
+    });
+    const report = validateIcon(iconOf("notched", [notched]));
+    const findings = findingsFor(report, "corner.radius-range");
+    expect(findings.length).toBeGreaterThan(0);
+    expect(findings[0]?.message).toContain("reflex");
+  });
+
+  it("allows a solid polygon up to 2.5 and the hole its own cap", () => {
+    const solid = polygon({
+      points: [
+        [7, 4.5],
+        [20, 12],
+        [7, 19.5],
+      ],
+      radius: 2.5,
+      solid: true,
+    });
+    expect(findingsFor(validateIcon(iconOf("solid", [solid])), "corner.radius-range")).toEqual([]);
+  });
+});
+
+// ── Rule 18: ink outlier against the variant median ────────────────────────
+
+describe("ink.outlier", () => {
+  const bar = (id: string): IconDefinition => iconOf(id, [pill([4, 6], [20, 6])]);
+  const big = (id: string, waivers?: IconDefinition["waivers"]): IconDefinition => ({
+    ...iconOf(id, frame({ x: 3, y: 3, width: 18, height: 18, radius: 2 })),
+    ...(waivers === undefined ? {} : { waivers }),
+  });
+
+  it("stays silent without the set context and on in-family icons", () => {
+    const { reports } = validateSet([bar("a"), bar("b"), big("c")], []);
+    expect(reports[0]?.warnings).toBe(0);
+    expect(reports[1]?.warnings).toBe(0);
+    expect(reports[2]?.findings.filter((finding) => finding.rule === "ink.outlier")).toHaveLength(1);
+    // Icon-local validation cannot judge ink: the rule needs the median.
+    expect(findingsFor(validateIcon(big("c")), "ink.outlier")).toEqual([]);
+  });
+
+  it("compares solid variants only with other solid variants", () => {
+    const solidBig: IconDefinition = { ...big("big-solid"), variant: "solid", baseId: "big" };
+    const { reports } = validateSet([bar("a"), bar("b"), solidBig], []);
+    const report = reports.find((candidate) => candidate.id === "big-solid");
+    expect(report?.findings.filter((finding) => finding.rule === "ink.outlier")).toEqual([]);
+  });
+
+  it("can be waived with a reason, like every advisory rule", () => {
+    const { reports } = validateSet(
+      [bar("a"), bar("b"), big("c", [{ rule: "ink.outlier", reason: "confirmed silhouette probe" }])],
+      [],
+    );
+    const report = reports[2];
+    expect(report?.warnings).toBe(0);
+    expect(report?.waived).toBe(1);
+    expect(findingsFor(report as IconReport, "ink.outlier")[0]?.severity).toBe("info");
+  });
+
+  it("computes the median of both odd and even lists", () => {
+    expect(inkMedianOf([3, 1, 2])).toBe(2);
+    expect(inkMedianOf([4, 1, 3, 2])).toBe(2.5);
+    expect(inkMedianOf([])).toBe(0);
   });
 });

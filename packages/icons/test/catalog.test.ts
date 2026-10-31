@@ -15,6 +15,9 @@ import { validateIcon, validateMorphPair } from "../src/validate";
 
 interface ManifestIcon {
   readonly id: string;
+  readonly variant: "outline" | "solid";
+  readonly baseId?: string;
+  readonly solidSameAsOutline?: boolean;
   readonly family: string;
   readonly concept: string;
   readonly author: string;
@@ -68,6 +71,34 @@ describe("manifest.json", () => {
   it("is stable across calls (no clock, no randomness)", () => {
     expect(manifestJson()).toBe(manifestJson());
   });
+
+  it("declares solid variants that are identical to their outline instead of copying files", () => {
+    const declared = manifest().icons.filter((icon) => icon.solidSameAsOutline === true);
+    expect(declared.map((icon) => icon.id).sort()).toEqual(["pause", "play"]);
+    for (const icon of declared) {
+      expect(icon.variant).toBe("outline");
+      expect(catalog().some((file) => file.path === `svg/${icon.id}-solid.svg`)).toBe(false);
+    }
+  });
+
+  it("groups solid variants under their base id", () => {
+    const icons = manifest().icons;
+    for (const icon of icons) {
+      if (icon.variant === "solid") {
+        expect(icon.baseId, `${icon.id} declares a base id`).toBeDefined();
+        expect(icon.id).toBe(`${icon.baseId ?? ""}-solid`);
+        // The outline of the pair exists and is registered directly before it.
+        const outline = icons.find((candidate) => candidate.id === icon.baseId);
+        expect(outline, `${icon.id}'s outline is registered`).toBeDefined();
+        expect(outline?.variant).toBe("outline");
+      }
+    }
+    for (const icon of icons) {
+      if (icon.variant !== "solid") {
+        expect(icon.baseId).toBeUndefined();
+      }
+    }
+  });
 });
 
 describe("catalog", () => {
@@ -108,7 +139,12 @@ describe("the icon set", () => {
     const waived = ICONS.map((icon) => validateIcon(icon)).flatMap((report) =>
       report.findings.filter((finding) => finding.waiver !== undefined),
     );
-    expect(waived.length).toBe(18);
+    // 18 pilot findings (16 start points + 2 pupil clearances) plus 30 from
+    // Wave 1: rotated / mirrored marks inherit their start points, and two
+    // geometric squeezes are documented (pencil point, refresh arc probe).
+    // A rule-level waiver covers every finding of that rule on the icon, so
+    // this counts findings, not waiver entries.
+    expect(waived.length).toBe(48);
     for (const finding of waived) {
       expect(finding.severity).toBe("info");
       expect(finding.waiver?.reason.trim().length ?? 0).toBeGreaterThan(0);

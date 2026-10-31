@@ -88,26 +88,37 @@ packages/icons/                   private: true, version 0.0.0
 ├── tsconfig.json                 lib: ES2022（无 DOM）
 ├── src/
 │   ├── construct/                纯函数构件库：无 fs、无 DOM、无时间、无随机
-│   │   ├── types.ts              ContourSpec / IconShape / Anchor 元数据
-│   │   ├── points.ts             向量、极坐标、κ 弧、旋转移镜
+│   │   ├── types.ts              ContourSpec / IconDefinition / CornerSpec / Variant
+│   │   ├── points.ts             向量、极坐标、κ 弧、旋转与镜像
 │   │   ├── contour.ts            闭合、反向
 │   │   ├── pill.ts               胶囊：两端点 + 粗细 → 1 个闭合轮廓
 │   │   ├── arc-band.ts           弧带：圆心、半径、起止角 / 两端点，两端圆帽
 │   │   ├── ring.ts               圆环：外圆 + 反向内圆（洞）；`disc` 为实心圆
-│   │   ├── frame.ts              圆角框：中心线框 + 反向内框，边框厚 = weight
-│   │   ├── polygon.ts            圆角多边形（播放三角、星形、心形）
+│   │   ├── frame.ts              圆角框：中心线框 + 反向内框；`solid` 时只返回实心外框
+│   │   ├── polygon.ts            圆角多边形（播放三角、星形、心形、齿轮）
 │   │   ├── compose.ts            旋转 / 镜像 / 平移，作用在坐标上
 │   │   └── index.ts
 │   ├── icons/<id>.ts             每个图标一个定义：调用构件 + 一句 concept
 │   ├── write.ts                  IconShape → 规范化 d / SVG，precision 2
 │   ├── validate.ts               本 ADR §8 的全部自动检查
+│   ├── quality.ts                形变质量指标与门禁（ADR-014 Q2）
 │   ├── catalog.ts                纯函数：文件名 → 内容（SVG + manifest.json）
 │   └── index.ts                  导出构件、写出器、校验器、目录
-├── svg/<id>.svg                  生成物，入库，唯一真源
-├── manifest.json                 生成物，入库
+├── svg/<id>.svg                  outline 生成物，入库，唯一真源
+├── svg/<id>-solid.svg            solid 变体生成物（与 outline 同目录、同格式）
+├── manifest.json                生成物，入库；条目带 variant / baseId 分组
 ├── PROVENANCE.md                 来源与偏差记录
 └── test/                         vitest
 ```
+
+**variant 模型（A2）**：`IconDefinition.variant` 为 `"outline" | "solid"`，默认
+outline。solid 变体有自己的 id `<base>-solid`，`baseId` 指回 outline，manifest
+按 base id 相邻排列。solid 与 outline **共用同一批锚点与设计参数**，只改变轮廓
+规则（框 → 实心圆角矩形、环 → disc、闭合形状去掉洞、胶囊保持不变）；**不允许
+把描边加粗来冒充实心**。若 solid 与 outline 几何完全相同（play、pause 本来
+就是实心），outline 条目声明 `solidSameAsOutline: true`，不生成第二份 SVG。
+`ink.outlier`（§8 规则 18）按 variant 分组各算中位数，实心变体不与描边图标
+混在一起比较。
 
 依赖方向（写进 `.dependency-cruiser.cjs`）：
 
@@ -161,6 +172,19 @@ npx vitest run packages/icons/test/generate.test.ts   # 防漂移比对
 | 14 | 起点距最上、最左点不超过一个线重（2 单位） | warning |
 | 15 | 形变对 `contourMap` 完整（**两侧**：每个 `from` 恰好一次，每个 `to` 恰好一次；出现用 `to`、消失用 `from: null`） | error |
 | 16 | `contourMap` 与 `matchContours` 的结果一致 | info（ADR-015 起表是权威，匹配结果只作参考） |
+| 17 | 圆角半径按构件类型检查：框 ∈ {1, 2}；多边形外轮廓尖角（内角 < 60°）≤ 1、圆瓣 ≤ 2.6、反射角必须是 0；实心多边形 ≤ 2.5；洞按墨的凹边界处理，尖角按圆瓣上限 2.6 | warning（A0 新增） |
+| 18 | `ink.outlier`：outline 图标的真实覆盖面积超过本 variant 中位数的 2 倍 | warning（A0 新增，集合级） |
+
+规则 17 的范围不是拍脑袋定的，它由试点集实测反推（见 Revision log 的 A0 条）：
+`heart` 的瓣 2.2–2.6、尖 1.2（内角 76°）、`star` 外层尖 0.7（内角约 50°）与内星
+尖 1.3（洞）、`play` 2.5（实心）、`settings` 齿尖 0.5（内角约 99°）。把它们放进
+同一个 {1, 2} 会同时逼钝星形、逼方心形；按构件类型 + 顶点角度分档才能既约束
+新图标、又不改写已评审的几何。多边形顶点在构造时把内角写入 `CornerSpec`，
+校验器不靠几何反推构件类型（与 D-01 的轮廓角色同一原则）。
+
+规则 18 是**集合级**规则：一个图标不知道同伴，所以 `validateIcon(icon)` 单独
+调用时不跑它；`validateSet` 按 variant 分组算中位数，再带 median 调用
+`validateIcon(icon, { inkMedian })`。outline 与 solid 各自计算，不混排。
 
 三处需要精确定义，否则规则无法复核：
 
@@ -203,8 +227,9 @@ waivers: [
 规则：
 
 - **只有 advisory 规则可以豁免**（`WAIVABLE_RULES`）：`grid.anchors`、
-  `spacing.minimum`、`detail.minimum`、`bounds.safe-area`、`start.canonical`。
-  这五条在 §8 里**永远**是 warning，从不升为 error。`complexity.*`、
+  `spacing.minimum`、`detail.minimum`、`bounds.safe-area`、`start.canonical`、
+  `corner.radius-range`、`ink.outlier`。
+  这七条在 §8 里**永远**是 warning，从不升为 error。`complexity.*`、
   `bounds.canvas`、`svg.*`、`path.*`、`winding.role`、`hole.containment`、
   `morph.contour-map` 都可能在硬上限处变成 error，因此不开放。
 - **豁免不能作用于 error**：即使有人手写一条命中 error 规则的豁免，严重级别
@@ -327,3 +352,27 @@ P4 结束时暴露出来的七个选择，owner 授权实现方决定。结论�
     这类形变需要旋转插值，本阶段不做，列为 ADR-015 Future work 的候选问题。
     `plus → close` 的变胖与 `plus → minus` 的收缩损失属于同一类限制，已在
     `quality.md` 的「已知限制」里写明。
+- 2026-10-31（Wave 1 · A0，规则修订与 variant 模型）：按 `de7a3d6` 的评审答案与
+  实测数据修订两条规则、定义 variant：
+
+  - **规则 17 `corner.radius-range`（warning）**：圆角不再用全局 `{1, 2}`，改按
+    构件类型分档：框 ∈ {1, 2}；多边形外轮廓尖角（内角 < 60°）≤ 1、圆瓣 ≤ 2.6、
+    反射角 = 0；实心多边形 ≤ 2.5；洞是墨的凹边界，尖角按圆瓣上限 2.6。依据是
+    试点几何实测：`star` 外层尖 0.7（内角约 50°）与内星尖 1.3（洞）、
+    `heart` 瓣 2.2–2.6 与尖 1.2（内角 76°）、`play` 2.5（实心）、`settings`
+    齿尖 0.5（内角约 99°）。内角由 `polygon` 在构造时写入 `CornerSpec`，校验器
+    按声明检查，不从几何反推。该规则加入 `WAIVABLE_RULES`（永远 warning）。
+  - **规则 18 `ink.outlier`（warning，集合级）**：outline 图标的真实覆盖面积
+    （8× 超采样 nonzero，与 `quality.ts` 同一个光栅器）超过本 variant 中位数的
+    **2 倍**即报警。标定依据：`settings` 的实心齿轮实测 192.50，是当时中位数
+    78.62 的 2.45 倍，也是唯一超过 2 倍的图标；第二名 `home` 128.06（1.63 倍）。
+    2 是能标出已确认异常的最小整数倍，且全套已评审图标都在线下。solid 变体
+    单独算中位数，不与 outline 混排。规则由 `validateSet` 传入 median 触发；
+    `validateIcon(icon)` 单独调用不跑它。该规则加入 `WAIVABLE_RULES`。
+  - **variant 模型**写进 §6：`variant?: "outline" | "solid"`（默认 outline）、
+    solid 文件 `svg/<base>-solid.svg`、`baseId` 分组、`solidSameAsOutline`
+    声明；solid 与 outline 共用锚点，只换轮廓规则，禁止加粗描边冒充实心。
+  - `frame` / `ring` 构件相应增加 `solid` 选项（框 → 实心圆角矩形、环 → disc），
+    `polygon` 增加 `solid` 标记（供规则 17 的 2.5 档使用），`frame` 增加
+    `anchors` 覆盖（旋转放置时以中心为设计键）。试点 24 个图标的几何未改，
+    只是 `play` 的三角形声明为 solid；`menu` / `close` 字节不变。

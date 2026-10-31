@@ -1,4 +1,4 @@
-﻿/**
+/**
  * The construct library (ADR-014 搂6).
  *
  * Every primitive is a pure function of its parameters: no `fs`, no DOM, no
@@ -36,7 +36,7 @@ export {
   sinDegrees,
   subtract,
 } from "./points";
-export { polygon, starPoints } from "./polygon";
+export { insetVertices, polygon, starPoints } from "./polygon";
 export type { PolygonOptions, StarPointOptions } from "./polygon";
 export { disc, ring } from "./ring";
 export type { DiscOptions, RingOptions } from "./ring";

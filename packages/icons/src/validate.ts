@@ -1,15 +1,17 @@
 /**
  * Icon validator (ADR-014 §8).
  *
- * Sixteen rules, three severities. Two entry points on purpose:
+ * Eighteen rules, three severities. Two entry points on purpose:
  *
  * - `validateSvgText(text)` reads the serialized file and checks structure,
  *   commands and numbers. It trusts nothing: a hand-edited SVG must fail it.
- * - `validateIcon(icon)` runs the geometry rules using the construct metadata
- *   (each contour's declared role and its design anchors), then folds in the
- *   text rules. Roles come from metadata, not from `classifyContours`, because
- *   an overlapping union — the two arms of ✕ — has a representative point
- *   inside the other arm and would be classified as a hole (ADR-014 D-01).
+ * - `validateIcon(icon, options?)` runs the geometry rules using the construct
+ *   metadata (each contour's declared role, corner fillets and design anchors),
+ *   then folds in the text rules. Roles come from metadata, not from
+ *   `classifyContours`, because an overlapping union — the two arms of ✕ — has a
+ *   representative point inside the other arm and would be classified as a hole
+ *   (ADR-014 D-01). `ink.outlier` is the one set-level rule: `validateSet`
+ *   supplies the variant median that an icon cannot know alone.
  *
  * Everything here is pure: no `fs`, no DOM. The preview page runs the same code
  * in the browser, which is the point of keeping the writing to the test file.
@@ -28,6 +30,7 @@ import type { Contour, Shape } from "@fluxionkine/geometry";
 import { formatNumber } from "@fluxionkine/morph";
 
 import type { ComposedShape, ContourSpec, IconDefinition, Waiver } from "./construct/types";
+import { coveredArea } from "./quality";
 import { SOURCE_PRECISION, geometryShapeOf, svgOf } from "./write";
 
 export type Severity = "error" | "warning" | "info";
@@ -56,6 +59,19 @@ export interface IconReport {
 }
 
 /**
+ * Set context for the rules that cannot be judged icon by icon.
+ *
+ * `ink.outlier` compares an icon's covered area with the median of its variant
+ * group, so it only runs when `validateSet` (or a caller that measured the
+ * median) supplies it. `validateIcon(icon)` alone is still a complete
+ * geometry check; the ink rule is documented as set-level.
+ */
+export interface IconValidationOptions {
+  /** Median covered area of the icon's variant group, in user units squared. */
+  readonly inkMedian?: number;
+}
+
+/**
  * The rules a definition may waive (ADR-014 §9).
  *
  * Exactly the advisory rules of ADR-014 §8: the ones that are always warnings
@@ -69,6 +85,8 @@ export const WAIVABLE_RULES: ReadonlySet<string> = new Set([
   "detail.minimum",
   "bounds.safe-area",
   "start.canonical",
+  "corner.radius-range",
+  "ink.outlier",
 ]);
 
 /**
@@ -122,6 +140,44 @@ const FEATURE_TOLERANCE: number = 0.02;
 
 /** A start point may sit up to one stroke weight from the canonical one. */
 const START_TOLERANCE: number = 2;
+
+/**
+ * Corner-radius ranges, by construct type (ADR-014 revision log, 2026-10-31).
+ *
+ * One global range is wrong for the set that exists: the frame language is
+ * {1, 2}, a polygon's sharp tip caps at 1 so stars do not go blunt, its round
+ * lobes may reach 2.6 so hearts do not go square, a reflex vertex is never
+ * filleted, and a solid polygon (play) may use 2.5.
+ */
+export const CORNER_RANGES: {
+  readonly frame: readonly number[];
+  readonly polygonSharp: number;
+  readonly polygonRound: number;
+  readonly polygonSolid: number;
+} = {
+  frame: [1, 2],
+  polygonSharp: 1,
+  polygonRound: 2.6,
+  polygonSolid: 2.5,
+};
+
+/** A convex polygon vertex colder than this is a "sharp tip" for the rule. */
+export const SHARP_ANGLE_DEGREES: number = 60;
+
+/** A vertex at or above this interior angle is reflex (never filleted). */
+export const REFLEX_ANGLE_DEGREES: number = 179.5;
+
+/**
+ * An outline icon whose true covered area exceeds this multiple of its
+ * variant's median is reported by `ink.outlier`.
+ *
+ * The multiplier is calibrated against the pilot set: settings (the solid gear)
+ * measured 192.50 against a median of 78.6, i.e. 2.45x and the only member
+ * above 2x; the runner-up home measured 128.06 (1.63x). Two is therefore the
+ * smallest round factor that marks the confirmed outlier, and it still leaves
+ * the whole approved set below it (ADR-014 revision log).
+ */
+export const INK_OUTLIER_FACTOR: number = 2;
 
 /** Stable key for an unordered contour pair. */
 function pairKey(a: number, b: number): string {
@@ -598,10 +654,14 @@ function analysePairs(contours: readonly ContourSpec[], polys: readonly Poly[]):
  * Every rule that needs the construct metadata plus the generated SVG.
  *
  * @param icon a complete icon definition (contours, roles, anchors, id)
+ * @param options set context for `ink.outlier`; omit to run the icon-local rules
  * @throws {RangeError} when the geometry is unparsable — that would make every
  *   later rule meaningless, so it is a throw, not a finding.
  */
-export function validateIcon(icon: IconDefinition): IconReport {
+export function validateIcon(
+  icon: IconDefinition,
+  options?: IconValidationOptions,
+): IconReport {
   const findings: Finding[] = [];
   const add = (
     rule: string,
@@ -867,8 +927,99 @@ export function validateIcon(icon: IconDefinition): IconReport {
     }
   });
 
+  // Rule 17: corner fillets by construct type (ADR-014 §8).
+  contours.forEach((spec) => {
+    const corner = spec.corner;
+    if (corner === undefined) {
+      return;
+    }
+    corner.radii.forEach((radius, index) => {
+      const angle = corner.angles[index];
+      if (corner.kind === "frame") {
+        if (!CORNER_RANGES.frame.some((allowed) => Math.abs(allowed - radius) <= EPSILON)) {
+          add(
+            "corner.radius-range",
+            "warning",
+            `${spec.name}: frame corner radius ${round(radius)} is outside {${CORNER_RANGES.frame.join(", ")}} (ADR-014 §8 rule 17)`,
+            [spec.name],
+          );
+        }
+        return;
+      }
+      if (corner.solid === true) {
+        if (radius > CORNER_RANGES.polygonSolid + EPSILON) {
+          add(
+            "corner.radius-range",
+            "warning",
+            `${spec.name}: solid polygon fillet ${round(radius)} exceeds ${CORNER_RANGES.polygonSolid} at vertex ${index} (ADR-014 §8 rule 17)`,
+            [spec.name],
+          );
+        }
+        return;
+      }
+      if (angle !== undefined && angle >= REFLEX_ANGLE_DEGREES) {
+        if (radius > EPSILON) {
+          add(
+            "corner.radius-range",
+            "warning",
+            `${spec.name}: reflex vertex ${index} (${round(angle)} degrees) must stay sharp, fillet is ${round(radius)} (ADR-014 §8 rule 17)`,
+            [spec.name],
+          );
+        }
+        return;
+      }
+      // A hole is the ink's concave boundary: its sharpest point is a notch in
+      // the mark, not a tip of the mark, so the round-lobe cap applies.
+      if (spec.role === "outer" && angle !== undefined && angle < SHARP_ANGLE_DEGREES) {
+        if (radius > CORNER_RANGES.polygonSharp + EPSILON) {
+          add(
+            "corner.radius-range",
+            "warning",
+            `${spec.name}: sharp tip ${index} (${round(angle)} degrees) fillet ${round(radius)} exceeds ${CORNER_RANGES.polygonSharp} (ADR-014 §8 rule 17)`,
+            [spec.name],
+          );
+        }
+        return;
+      }
+      if (radius > CORNER_RANGES.polygonRound + EPSILON) {
+        add(
+          "corner.radius-range",
+          "warning",
+          `${spec.name}: round-lobe fillet ${round(radius)} at vertex ${index} exceeds ${CORNER_RANGES.polygonRound} (ADR-014 §8 rule 17)`,
+          [spec.name],
+        );
+      }
+    });
+  });
+
+  // Rule 18: ink outlier against the variant group's median. Set-level: the
+  // median is supplied by `validateSet`, because an icon cannot know its peers.
+  if (options?.inkMedian !== undefined && options.inkMedian > 0) {
+    const area = coveredArea(geometryShapeOf(icon) as Shape);
+    if (area > options.inkMedian * INK_OUTLIER_FACTOR) {
+      add(
+        "ink.outlier",
+        "warning",
+        `${round(area)} square units of ink is ${(area / options.inkMedian).toFixed(2)}x the ${round(options.inkMedian)} median of the ${icon.variant ?? "outline"} set (ADR-014 §8 rule 18)`,
+      );
+    }
+  }
+
   const waivers = applyWaivers(icon, new Set(contours.map((spec) => spec.name)), findings);
   return reportOf(icon.id, waivers.findings, waivers.waived);
+}
+
+/** Median of a non-empty list, in user units squared; `0` for an empty list. */
+export function inkMedianOf(values: readonly number[]): number {
+  if (values.length === 0) {
+    return 0;
+  }
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  if (sorted.length % 2 === 1) {
+    return sorted[middle] ?? 0;
+  }
+  return ((sorted[middle - 1] ?? 0) + (sorted[middle] ?? 0)) / 2;
 }
 
 /** Counts and packages a finding list into a report. */
@@ -1120,7 +1271,22 @@ export function validateSet(
   icons: readonly IconDefinition[],
   pairs: readonly MorphPair[],
 ): { readonly reports: readonly IconReport[]; readonly pairFindings: readonly Finding[] } {
-  const reports = icons.map((icon) => validateIcon(icon));
+  // Ink is judged per variant group: outline and solid are separate families
+  // (ADR-014 §8 rule 18), so a solid icon is not compared with stroked ones.
+  const areas = new Map<string, number[]>();
+  for (const icon of icons) {
+    const variant = icon.variant ?? "outline";
+    const bucket = areas.get(variant) ?? [];
+    bucket.push(coveredArea(geometryShapeOf(icon) as Shape));
+    areas.set(variant, bucket);
+  }
+  const medians = new Map<string, number>(
+    [...areas.entries()].map(([variant, values]) => [variant, inkMedianOf(values)]),
+  );
+
+  const reports = icons.map((icon) =>
+    validateIcon(icon, { inkMedian: medians.get(icon.variant ?? "outline") ?? 0 }),
+  );
   const byId = new Map(icons.map((icon) => [icon.id, icon]));
   const pairFindings: Finding[] = [];
   for (const pair of pairs) {

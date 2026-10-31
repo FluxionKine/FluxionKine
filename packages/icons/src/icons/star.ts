@@ -16,9 +16,16 @@ import type { IconDefinition } from "../construct/types";
 
 const CENTRE: Point = [12, 12];
 
+export const STAR_CENTRE: Point = CENTRE;
+
 /** Fillets alternate tip / valley; valleys are reflex, so 0 means "as drawn". */
-const OUTER_FILLETS: readonly number[] = [0.7, 0, 0.7, 0, 0.7, 0, 0.7, 0, 0.7, 0];
-const HOLE_FILLETS: readonly number[] = [1.3, 0, 1.3, 0, 1.3, 0, 1.3, 0, 1.3, 0];
+export const STAR_OUTER_FILLETS: readonly number[] = [0.7, 0, 0.7, 0, 0.7, 0, 0.7, 0, 0.7, 0];
+export const STAR_INNER_FILLETS: readonly number[] = [1.3, 0, 1.3, 0, 1.3, 0, 1.3, 0, 1.3, 0];
+
+/** The five-point silhouette, shared with `star-solid`. */
+export function starSilhouette(): ReturnType<typeof starPoints> {
+  return starPoints({ centre: CENTRE, outerRadius: 9.5, innerRadius: 4.6 });
+}
 
 export const star: IconDefinition = {
   id: "star",
@@ -27,14 +34,14 @@ export const star: IconDefinition = {
   contours: [
     polygon({
       name: "star outer",
-      points: starPoints({ centre: CENTRE, outerRadius: 9.5, innerRadius: 4.6 }),
-      radius: OUTER_FILLETS,
+      points: starSilhouette(),
+      radius: STAR_OUTER_FILLETS,
       anchors: [CENTRE],
     }),
     polygon({
       name: "star hole",
       points: starPoints({ centre: CENTRE, outerRadius: 6.4, innerRadius: 2.8 }),
-      radius: HOLE_FILLETS,
+      radius: STAR_INNER_FILLETS,
       clockwise: false,
       anchors: [CENTRE],
     }),

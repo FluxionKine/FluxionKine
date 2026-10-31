@@ -2,6 +2,7 @@
   "icons": [
     {
       "id": "menu",
+      "variant": "outline",
       "family": "navigation",
       "concept": "Three equal horizontal bars, fully rounded ends, centred vertically.",
       "author": "FluxionKine icon tooling (packages/icons)",
@@ -11,6 +12,7 @@
     },
     {
       "id": "close",
+      "variant": "outline",
       "family": "navigation",
       "concept": "Two bars crossing at the centre at plus and minus 45 degrees, fully rounded ends.",
       "author": "FluxionKine icon tooling (packages/icons)",
@@ -20,6 +22,7 @@
     },
     {
       "id": "plus",
+      "variant": "outline",
       "family": "action",
       "concept": "A horizontal and a vertical bar of equal length crossing at the centre.",
       "author": "FluxionKine icon tooling (packages/icons)",
@@ -29,6 +32,7 @@
     },
     {
       "id": "minus",
+      "variant": "outline",
       "family": "action",
       "concept": "One horizontal bar, fully rounded ends, centred vertically.",
       "author": "FluxionKine icon tooling (packages/icons)",
@@ -38,6 +42,7 @@
     },
     {
       "id": "check",
+      "variant": "outline",
       "family": "action",
       "concept": "A short stroke descending to the right and a longer one rising from it.",
       "author": "FluxionKine icon tooling (packages/icons)",
@@ -47,6 +52,7 @@
     },
     {
       "id": "chevron-down",
+      "variant": "outline",
       "family": "navigation",
       "concept": "A downward V made of two rounded arms meeting at the bottom point.",
       "author": "FluxionKine icon tooling (packages/icons)",
@@ -55,7 +61,18 @@
       "contours": 2
     },
     {
+      "id": "chevron-up",
+      "variant": "outline",
+      "family": "navigation",
+      "concept": "An upward V: the downward chevron mirrored across the horizontal centre line.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 2
+    },
+    {
       "id": "chevron-right",
+      "variant": "outline",
       "family": "navigation",
       "concept": "A rightward chevron: the downward V rotated a quarter turn about the centre.",
       "author": "FluxionKine icon tooling (packages/icons)",
@@ -64,7 +81,18 @@
       "contours": 2
     },
     {
+      "id": "chevron-left",
+      "variant": "outline",
+      "family": "navigation",
+      "concept": "A leftward chevron: the downward V rotated a quarter turn.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 2
+    },
+    {
       "id": "arrow-right",
+      "variant": "outline",
       "family": "navigation",
       "concept": "A horizontal shaft ending in a V-shaped arrow head.",
       "author": "FluxionKine icon tooling (packages/icons)",
@@ -73,7 +101,68 @@
       "contours": 3
     },
     {
+      "id": "arrow-left",
+      "variant": "outline",
+      "family": "navigation",
+      "concept": "A horizontal shaft ending in a V-shaped arrow head, pointing left.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 3
+    },
+    {
+      "id": "arrow-up",
+      "variant": "outline",
+      "family": "navigation",
+      "concept": "A vertical shaft ending in a V-shaped arrow head, pointing up.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 3
+    },
+    {
+      "id": "arrow-down",
+      "variant": "outline",
+      "family": "navigation",
+      "concept": "A vertical shaft ending in a V-shaped arrow head, pointing down.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 3
+    },
+    {
+      "id": "more-horizontal",
+      "variant": "outline",
+      "family": "navigation",
+      "concept": "Three equal round dots in a row: the horizontal overflow mark.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 3
+    },
+    {
+      "id": "more-vertical",
+      "variant": "outline",
+      "family": "navigation",
+      "concept": "Three equal round dots in a column: the vertical overflow mark.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 3
+    },
+    {
+      "id": "external-link",
+      "variant": "outline",
+      "family": "navigation",
+      "concept": "A rounded box with a 45° arrow leaving its top-right corner, the shaft merging into the corner stroke.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 5
+    },
+    {
       "id": "search",
+      "variant": "outline",
       "family": "navigation",
       "concept": "A circular lens with a short diagonal handle running down to the right.",
       "author": "FluxionKine icon tooling (packages/icons)",
@@ -83,6 +172,7 @@
     },
     {
       "id": "home",
+      "variant": "outline",
       "family": "navigation",
       "concept": "A rounded house: an inverted V roof over a hollow rectangular body.",
       "author": "FluxionKine icon tooling (packages/icons)",
@@ -92,69 +182,117 @@
     },
     {
       "id": "settings",
+      "variant": "outline",
       "family": "action",
-      "concept": "A cog: an eight-tooth gear outline around a round hub.",
+      "concept": "A cog: an eight-tooth gear outline around a toothed opening, drawn as a 2-unit stroke.",
       "author": "FluxionKine icon tooling (packages/icons)",
       "date": "2026-10-31",
       "status": "draft",
       "contours": 2
     },
     {
-      "id": "user",
-      "family": "social",
-      "concept": "A circular head above a half-ring of shoulders.",
+      "id": "upload",
+      "variant": "outline",
+      "family": "action",
+      "concept": "An upward arrow with a shallow V head below a top tray.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 4
+    },
+    {
+      "id": "share",
+      "variant": "outline",
+      "family": "action",
+      "concept": "Three round nodes joined by two diagonal links: the share network.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 5
+    },
+    {
+      "id": "filter",
+      "variant": "outline",
+      "family": "action",
+      "concept": "A funnel: a full-width bar above two arms converging to a point.",
       "author": "FluxionKine icon tooling (packages/icons)",
       "date": "2026-10-31",
       "status": "draft",
       "contours": 3
     },
     {
-      "id": "bell",
-      "family": "social",
-      "concept": "A bell: a flared body over a lip, with a clapper hanging below.",
+      "id": "sort",
+      "variant": "outline",
+      "family": "action",
+      "concept": "An upward arrow above a downward arrow: the sort direction pair.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 6
+    },
+    {
+      "id": "refresh",
+      "variant": "outline",
+      "family": "action",
+      "concept": "A circular arrow: a 300-degree arc with a two-barb head at its clockwise end.",
       "author": "FluxionKine icon tooling (packages/icons)",
       "date": "2026-10-31",
       "status": "draft",
       "contours": 3
     },
     {
-      "id": "heart",
-      "family": "social",
-      "concept": "A heart outline: two rounded lobes above a point, with a hollow centre.",
+      "id": "undo",
+      "variant": "outline",
+      "family": "action",
+      "concept": "A left arrow whose shaft turns down through a quarter ring.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 4
+    },
+    {
+      "id": "redo",
+      "variant": "outline",
+      "family": "action",
+      "concept": "A right arrow whose shaft turns down through a quarter ring.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 4
+    },
+    {
+      "id": "link",
+      "variant": "outline",
+      "family": "action",
+      "concept": "A single chain link: a closed stadium-shaped loop drawn as a 2-unit stroke.",
       "author": "FluxionKine icon tooling (packages/icons)",
       "date": "2026-10-31",
       "status": "draft",
       "contours": 2
     },
     {
-      "id": "star",
-      "family": "social",
-      "concept": "A five-point star outline with a smaller star punched out of it.",
+      "id": "pencil",
+      "variant": "outline",
+      "family": "action",
+      "concept": "A diagonal pencil: a capsule barrel, a solid point and a perpendicular ferrule.",
       "author": "FluxionKine icon tooling (packages/icons)",
       "date": "2026-10-31",
       "status": "draft",
-      "contours": 2
+      "contours": 3
     },
     {
-      "id": "play",
-      "family": "media",
-      "concept": "A solid triangle pointing right with all three corners rounded.",
+      "id": "copy",
+      "variant": "outline",
+      "family": "action",
+      "concept": "A front document with the top and right edges of a second sheet behind it.",
       "author": "FluxionKine icon tooling (packages/icons)",
       "date": "2026-10-31",
       "status": "draft",
-      "contours": 1
-    },
-    {
-      "id": "pause",
-      "family": "media",
-      "concept": "Two vertical bars of equal height with fully rounded ends.",
-      "author": "FluxionKine icon tooling (packages/icons)",
-      "date": "2026-10-31",
-      "status": "draft",
-      "contours": 2
+      "contours": 4
     },
     {
       "id": "eye",
+      "variant": "outline",
       "family": "action",
       "concept": "An almond-shaped lid outline around a round pupil.",
       "author": "FluxionKine icon tooling (packages/icons)",
@@ -164,6 +302,7 @@
     },
     {
       "id": "eye-off",
+      "variant": "outline",
       "family": "action",
       "concept": "The eye outline with a diagonal stroke drawn across it.",
       "author": "FluxionKine icon tooling (packages/icons)",
@@ -173,6 +312,7 @@
     },
     {
       "id": "lock",
+      "variant": "outline",
       "family": "action",
       "concept": "A padlock: a rounded body with a closed semicircular shackle above it.",
       "author": "FluxionKine icon tooling (packages/icons)",
@@ -182,6 +322,7 @@
     },
     {
       "id": "unlock",
+      "variant": "outline",
       "family": "action",
       "concept": "A padlock whose shackle is swung open about its left hinge.",
       "author": "FluxionKine icon tooling (packages/icons)",
@@ -191,6 +332,7 @@
     },
     {
       "id": "trash",
+      "variant": "outline",
       "family": "action",
       "concept": "A bin: a handle above a wide lid bar, over a hollow rectangular body.",
       "author": "FluxionKine icon tooling (packages/icons)",
@@ -200,6 +342,7 @@
     },
     {
       "id": "download",
+      "variant": "outline",
       "family": "action",
       "concept": "A downward arrow with a shallow V head above a base tray.",
       "author": "FluxionKine icon tooling (packages/icons)",
@@ -209,12 +352,319 @@
     },
     {
       "id": "info",
+      "variant": "outline",
       "family": "status",
       "concept": "A circle enclosing a small dot above a vertical stem.",
       "author": "FluxionKine icon tooling (packages/icons)",
       "date": "2026-10-31",
       "status": "draft",
       "contours": 4
+    },
+    {
+      "id": "alert-triangle",
+      "variant": "outline",
+      "family": "status",
+      "concept": "A rounded triangle outline with a single vertical exclamation bar inside.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 4
+    },
+    {
+      "id": "alert-circle",
+      "variant": "outline",
+      "family": "status",
+      "concept": "A circular ring enclosing a dot below a short vertical stem.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 4
+    },
+    {
+      "id": "check-circle",
+      "variant": "outline",
+      "family": "status",
+      "concept": "A circular ring with a check mark inside it.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 4
+    },
+    {
+      "id": "x-circle",
+      "variant": "outline",
+      "family": "status",
+      "concept": "A circular ring with two diagonal strokes crossing inside it.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 4
+    },
+    {
+      "id": "help-circle",
+      "variant": "outline",
+      "family": "status",
+      "concept": "A circular ring enclosing a question mark: a hook, a short tail and a dot.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 5
+    },
+    {
+      "id": "plus-circle",
+      "variant": "outline",
+      "family": "status",
+      "concept": "A circular ring with a plus sign inside it.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 4
+    },
+    {
+      "id": "minus-circle",
+      "variant": "outline",
+      "family": "status",
+      "concept": "A circular ring with a single horizontal bar inside it.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 3
+    },
+    {
+      "id": "play",
+      "variant": "outline",
+      "family": "media",
+      "concept": "A solid triangle pointing right with all three corners rounded.",
+      "solidSameAsOutline": true,
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 1
+    },
+    {
+      "id": "pause",
+      "variant": "outline",
+      "family": "media",
+      "concept": "Two vertical bars of equal height with fully rounded ends.",
+      "solidSameAsOutline": true,
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 2
+    },
+    {
+      "id": "stop",
+      "variant": "outline",
+      "family": "media",
+      "concept": "A rounded square drawn as a 2-unit stroke: the stop mark.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 2
+    },
+    {
+      "id": "stop-solid",
+      "baseId": "stop",
+      "variant": "solid",
+      "family": "media",
+      "concept": "A filled rounded square: the solid stop mark for media controls.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 1
+    },
+    {
+      "id": "skip-forward",
+      "variant": "outline",
+      "family": "media",
+      "concept": "A solid triangle pointing right, followed by a vertical bar.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 2
+    },
+    {
+      "id": "skip-back",
+      "variant": "outline",
+      "family": "media",
+      "concept": "A vertical bar followed by a solid triangle pointing left.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 2
+    },
+    {
+      "id": "volume",
+      "variant": "outline",
+      "family": "media",
+      "concept": "A solid speaker cone with two concentric sound waves to its right.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 3
+    },
+    {
+      "id": "volume-off",
+      "variant": "outline",
+      "family": "media",
+      "concept": "A solid speaker cone with a diagonal mute stroke across its sound side.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 2
+    },
+    {
+      "id": "user",
+      "variant": "outline",
+      "family": "social",
+      "concept": "A circular head above a half-ring of shoulders.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 3
+    },
+    {
+      "id": "bell",
+      "variant": "outline",
+      "family": "social",
+      "concept": "A bell: a flared body over a lip, with a clapper hanging below.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 3
+    },
+    {
+      "id": "heart",
+      "variant": "outline",
+      "family": "social",
+      "concept": "A heart outline: two rounded lobes above a point, with a hollow centre.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 2
+    },
+    {
+      "id": "heart-solid",
+      "baseId": "heart",
+      "variant": "solid",
+      "family": "social",
+      "concept": "A filled heart: the outline's anchor list with no hole, so the lobes read at small sizes.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 1
+    },
+    {
+      "id": "star",
+      "variant": "outline",
+      "family": "social",
+      "concept": "A five-point star outline with a smaller star punched out of it.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 2
+    },
+    {
+      "id": "star-solid",
+      "baseId": "star",
+      "variant": "solid",
+      "family": "social",
+      "concept": "A filled five-point star: the outline's anchors with no inner star.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 1
+    },
+    {
+      "id": "mail",
+      "variant": "outline",
+      "family": "object",
+      "concept": "A rounded envelope with a V-shaped fold drawn inside it.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 4
+    },
+    {
+      "id": "calendar",
+      "variant": "outline",
+      "family": "object",
+      "concept": "A rounded calendar page with two ring tabs rising above its top edge.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 4
+    },
+    {
+      "id": "clock",
+      "variant": "outline",
+      "family": "object",
+      "concept": "A circular ring with an hour hand up and a minute hand to the right.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 4
+    },
+    {
+      "id": "folder",
+      "variant": "outline",
+      "family": "object",
+      "concept": "A rounded folder body with a short tab rising from its top-left edge.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 3
+    },
+    {
+      "id": "file",
+      "variant": "outline",
+      "family": "object",
+      "concept": "A document outline whose top-right corner is clipped as a fold.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 2
+    },
+    {
+      "id": "image",
+      "variant": "outline",
+      "family": "object",
+      "concept": "A picture frame enclosing a sun above a two-peak mountain range.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 4
+    },
+    {
+      "id": "bookmark",
+      "variant": "outline",
+      "family": "object",
+      "concept": "A page marker: a rounded rectangle with a V notch cut from its bottom edge.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 2
+    },
+    {
+      "id": "bookmark-solid",
+      "baseId": "bookmark",
+      "variant": "solid",
+      "family": "object",
+      "concept": "A filled page marker: the outline's pentagon with no inner hole.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 1
+    },
+    {
+      "id": "message",
+      "variant": "outline",
+      "family": "object",
+      "concept": "A rounded speech bubble with a short tail at its bottom-left corner.",
+      "author": "FluxionKine icon tooling (packages/icons)",
+      "date": "2026-10-31",
+      "status": "draft",
+      "contours": 3
     }
   ],
   "morphPairs": [

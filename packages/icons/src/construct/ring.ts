@@ -26,6 +26,11 @@ export interface RingOptions {
   readonly weight?: number;
   /** Name prefix used in validation reports. Default `"ring"`. */
   readonly name?: string;
+  /**
+   * `true` returns the filled disc only (a solid variant of a ring). The
+   * outline stays the two-contour ring.
+   */
+  readonly solid?: boolean;
 }
 
 /**
@@ -45,6 +50,16 @@ export function ring(options: RingOptions): readonly ContourSpec[] {
     throw new RangeError(`ring radius ${radius} must exceed half the weight (${half})`);
   }
   const name = options.name ?? "ring";
+  if (options.solid === true) {
+    return [
+      {
+        role: "outer",
+        name: `${name} disc`,
+        contour: circle(centre[0], centre[1], radius + half),
+        anchors: [centre],
+      },
+    ];
+  }
   return [
     {
       role: "outer",

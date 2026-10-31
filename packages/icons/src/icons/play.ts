@@ -12,6 +12,7 @@ export const play: IconDefinition = {
   id: "play",
   family: "media",
   concept: "A solid triangle pointing right with all three corners rounded.",
+  solidSameAsOutline: true,
   contours: [
     polygon({
       name: "triangle",
@@ -21,6 +22,7 @@ export const play: IconDefinition = {
         [7, 19.5],
       ],
       radius: 2.5,
+      solid: true,
     }),
   ],
   waivers: [

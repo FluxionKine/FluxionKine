@@ -54,8 +54,15 @@ export function manifestJson(
       const comma = index === icons.length - 1 ? "" : ",";
       lines.push("    {");
       lines.push(`      "id": ${quote(icon.id)},`);
+      if ((icon.variant ?? "outline") === "solid") {
+        lines.push(`      "baseId": ${quote(icon.baseId ?? icon.id.replace(/-solid$/, ""))},`);
+      }
+      lines.push(`      "variant": ${quote(icon.variant ?? "outline")},`);
       lines.push(`      "family": ${quote(icon.family)},`);
       lines.push(`      "concept": ${quote(icon.concept)},`);
+      if ((icon.variant ?? "outline") === "outline" && icon.solidSameAsOutline === true) {
+        lines.push('      "solidSameAsOutline": true,');
+      }
       lines.push(`      "author": ${quote(ICON_AUTHOR)},`);
       lines.push(`      "date": ${quote(ICON_DATE)},`);
       lines.push(`      "status": ${quote(ICON_STATUS)},`);

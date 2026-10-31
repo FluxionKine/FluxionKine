@@ -1,68 +1,160 @@
 /**
  * The icon registry.
  *
- * One entry per icon, in the order the manifest lists them (the pilot set of
- * ADR-014). Every definition lives in `./<id>.ts` and is built only from
- * `../construct` primitives 鈥?no hand-typed path data anywhere (ADR-014 搂7).
+ * One entry per icon, in the order the manifest lists them: navigation,
+ * action, status, media, social, object, with each solid variant immediately
+ * after its outline (ADR-014 §6 variant model). Every definition lives in
+ * `./<id>.ts` and is built only from `../construct` primitives — no hand-typed
+ * path data anywhere (ADR-014 §7).
  */
 
 import type { IconDefinition } from "../construct/types";
 import type { MorphPair } from "../validate";
+import { alertCircle } from "./alert-circle";
+import { alertTriangle } from "./alert-triangle";
+import { arrowDown } from "./arrow-down";
+import { arrowLeft } from "./arrow-left";
 import { arrowRight } from "./arrow-right";
+import { arrowUp } from "./arrow-up";
 import { bell } from "./bell";
+import { bookmark } from "./bookmark";
+import { bookmarkSolid } from "./bookmark-solid";
+import { calendar } from "./calendar";
 import { check } from "./check";
+import { checkCircle } from "./check-circle";
 import { chevronDown } from "./chevron-down";
+import { chevronLeft } from "./chevron-left";
 import { chevronRight } from "./chevron-right";
+import { chevronUp } from "./chevron-up";
+import { clock } from "./clock";
 import { close } from "./close";
+import { copy } from "./copy";
 import { download } from "./download";
+import { externalLink } from "./external-link";
 import { eye } from "./eye";
 import { eyeOff } from "./eye-off";
+import { file } from "./file";
+import { filter } from "./filter";
+import { folder } from "./folder";
 import { heart } from "./heart";
+import { heartSolid } from "./heart-solid";
+import { helpCircle } from "./help-circle";
 import { home } from "./home";
+import { image } from "./image";
 import { info } from "./info";
+import { link } from "./link";
 import { lock } from "./lock";
+import { mail } from "./mail";
 import { menu } from "./menu";
+import { message } from "./message";
 import { minus } from "./minus";
+import { minusCircle } from "./minus-circle";
+import { moreHorizontal } from "./more-horizontal";
+import { moreVertical } from "./more-vertical";
 import { pause } from "./pause";
+import { pencil } from "./pencil";
 import { play } from "./play";
 import { plus } from "./plus";
+import { plusCircle } from "./plus-circle";
+import { redo } from "./redo";
+import { refresh } from "./refresh";
 import { search } from "./search";
 import { settings } from "./settings";
+import { share } from "./share";
+import { skipBack } from "./skip-back";
+import { skipForward } from "./skip-forward";
+import { sort } from "./sort";
 import { star } from "./star";
+import { starSolid } from "./star-solid";
+import { stop } from "./stop";
+import { stopSolid } from "./stop-solid";
 import { trash } from "./trash";
+import { undo } from "./undo";
 import { unlock } from "./unlock";
+import { upload } from "./upload";
 import { user } from "./user";
+import { volume } from "./volume";
+import { volumeOff } from "./volume-off";
+import { xCircle } from "./x-circle";
 
-/** Every pilot icon, in manifest order. */
+/** Every registered icon, in manifest order. */
 export const ICONS: readonly IconDefinition[] = [
+  // navigation
   menu,
   close,
   plus,
   minus,
   check,
   chevronDown,
+  chevronUp,
   chevronRight,
+  chevronLeft,
   arrowRight,
+  arrowLeft,
+  arrowUp,
+  arrowDown,
+  moreHorizontal,
+  moreVertical,
+  externalLink,
   search,
   home,
+  // action
   settings,
-  user,
-  bell,
-  heart,
-  star,
-  play,
-  pause,
+  upload,
+  share,
+  filter,
+  sort,
+  refresh,
+  undo,
+  redo,
+  link,
+  pencil,
+  copy,
   eye,
   eyeOff,
   lock,
   unlock,
   trash,
   download,
+  // status
   info,
+  alertTriangle,
+  alertCircle,
+  checkCircle,
+  xCircle,
+  helpCircle,
+  plusCircle,
+  minusCircle,
+  // media
+  play,
+  pause,
+  stop,
+  stopSolid,
+  skipForward,
+  skipBack,
+  volume,
+  volumeOff,
+  // social
+  user,
+  bell,
+  heart,
+  heartSolid,
+  star,
+  starSolid,
+  // object
+  mail,
+  calendar,
+  clock,
+  folder,
+  file,
+  image,
+  bookmark,
+  bookmarkSolid,
+  message,
 ];
 
 /**
- * Declared morph pairs (spec 搂5.1). The table records design intent: when
+ * Declared morph pairs (spec §5.1). The table records design intent: when
  * `validateMorphPair` reports `morph.match-agreement` as info, the geometry's
  * own matching disagreed — the table is authoritative now, not a claim.
  *

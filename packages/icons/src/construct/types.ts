@@ -22,6 +22,31 @@ import type { Contour, Point } from "@fluxionkine/geometry";
  */
 export type ContourRole = "outer" | "hole";
 
+/** `outline` (the default) or a deliberately filled variant (ADR-014 §6). */
+export type IconVariant = "outline" | "solid";
+
+/**
+ * Corner metadata declared by the primitive that made the contour.
+ *
+ * `corner.radius-range` checks fillet radii **by construct type**, because one
+ * global range is wrong for the set that exists: a frame uses {1, 2}, a
+ * polygon's sharp tip caps at 1 while its round lobe may reach 2.6, a reflex
+ * vertex is never filleted, and a solid polygon may use up to 2.5 (ADR-014
+ * revision log, 2026-10-31). The validator reads this metadata instead of
+ * guessing the construct from geometry — the same rule as contour roles
+ * (ADR-014 D-01).
+ */
+export interface CornerSpec {
+  /** Construct family that produced the contour. */
+  readonly kind: "frame" | "polygon";
+  /** Fillet radius per vertex; a frame has exactly one. */
+  readonly radii: readonly number[];
+  /** Interior angle in degrees per vertex; empty for a frame. */
+  readonly angles: readonly number[];
+  /** `true` for a filled polygon (play-heart-star class), where 2.5 applies. */
+  readonly solid?: boolean;
+}
+
 /** One closed contour plus the metadata the writer and validator need. */
 export interface ContourSpec {
   readonly role: ContourRole;
@@ -35,6 +60,8 @@ export interface ContourSpec {
    * deliberately absent.
    */
   readonly anchors: readonly Point[];
+  /** Fillet metadata for `corner.radius-range`; absent when the shape has none. */
+  readonly corner?: CornerSpec;
 }
 
 /** An ordered list of contours: the unit `compose` and `write` operate on. */
@@ -75,4 +102,16 @@ export interface IconDefinition extends ComposedShape {
   readonly concept: string;
   /** Explicit, justified exceptions to advisory rules (ADR-014 §9). */
   readonly waivers?: readonly Waiver[];
+  /** `solid` for the filled variant files (`svg/<base>-solid.svg`); default outline. */
+  readonly variant?: IconVariant;
+  /**
+   * Base icon id for a solid variant. Required on `variant: "solid"`; the
+   * outline of a pair keeps its own id. Manifest entries are grouped by it.
+   */
+  readonly baseId?: string;
+  /**
+   * Declares that the solid variant is geometrically identical to the outline,
+   * so no `-solid.svg` file exists (play and pause are already filled marks).
+   */
+  readonly solidSameAsOutline?: boolean;
 }

@@ -35,6 +35,12 @@ export interface PolygonOptions {
   /** Name used in validation reports. Default `"polygon"`. */
   readonly name?: string;
   /**
+   * `true` when the polygon is a filled mark rather than a stroked band (play,
+   * a solid heart/star). The corner rule then applies the 2.5 solid cap
+   * (ADR-014 revision log) instead of the 1 / 2.6 stroke caps.
+   */
+  readonly solid?: boolean;
+  /**
    * Design keys for the 0.5-grid check. Defaults to the vertices; pass an
    * explicit list when the vertices are derived from a radius and an angle
    * (star, heart), so the grid rule checks what the author actually placed.
@@ -155,7 +161,6 @@ export function polygon(options: PolygonOptions): ContourSpec {
   const startPoint =
     startFillet === null || startFillet === undefined ? (points[0] ?? [0, 0]) : startFillet.tangentIn;
   const segments: Segment[] = [{ type: "M", to: startPoint }];
-
   let current: Point = startPoint;
   const lineTo = (target: Point): void => {
     if (target[0] === current[0] && target[1] === current[1]) {
@@ -180,16 +185,121 @@ export function polygon(options: PolygonOptions): ContourSpec {
   }
   segments.push({ type: "Z" });
 
+  // Interior angles travel with the contour so `corner.radius-range` can check
+  // the fillets without inferring the construct from geometry (ADR-014 §8).
+  // A clockwise polygon's convex vertex has cross(prev, next) < 0.
+  const angles = points.map((vertex, index) => {
+    const previous = points[(index + count - 1) % count] ?? vertex;
+    const next = points[(index + 1) % count] ?? vertex;
+    return interiorAngleDegrees(previous, vertex, next, wantClockwise);
+  });
+
   return {
     role: wantClockwise ? "outer" : "hole",
     name: options.name ?? "polygon",
     contour: closedContour(segments),
     anchors: options.anchors ?? options.points,
+    corner: {
+      kind: "polygon",
+      radii,
+      angles,
+      ...(options.solid === true ? { solid: true } : {}),
+    },
   };
 }
 
-export interface StarPointOptions {
-  readonly centre: Point;
+/**
+ * Interior angle at `vertex`, in degrees, in the polygon's winding.
+ *
+ * The angle between the two incident edges is the interior angle for a convex
+ * vertex; a reflex vertex reports `360 - that`. Clockwise (positive signed
+ * area) polygons have cross(previous, next) < 0 at convex vertices.
+ */
+function interiorAngleDegrees(previous: Point, vertex: Point, next: Point, clockwise: boolean): number {
+  const ax = previous[0] - vertex[0];
+  const ay = previous[1] - vertex[1];
+  const bx = next[0] - vertex[0];
+  const by = next[1] - vertex[1];
+  const lengthA = Math.hypot(ax, ay);
+  const lengthB = Math.hypot(bx, by);
+  if (!(lengthA > 0) || !(lengthB > 0)) {
+    return 180;
+  }
+  const cosine = Math.min(1, Math.max(-1, (ax * bx + ay * by) / (lengthA * lengthB)));
+  const small = (Math.acos(cosine) * 180) / Math.PI;
+  const cross = ax * by - ay * bx;
+  const convex = clockwise ? cross < 0 : cross > 0;
+  return convex ? small : 360 - small;
+}
+
+/**
+ * Offsets a simple polygon's edges inward by `distance` and returns the miter
+ * vertices, in the same order.
+ *
+ * This is the "constant stroke width" construction for a stroked polygon: the
+ * inner contour is the true offset of the outer one, so the band stays 2 units
+ * wide on slanted flanks too (a radial inset would thin every flank). Used by
+ * `settings`, `bookmark` and `file`, whose outline is a polygon ring.
+ *
+ * The miter is unbounded: an acute corner's offset vertex travels far along the
+ * bisector, which is correct for a constant-width band but means the caller
+ * should keep offsets well below the shortest edge.
+ *
+ * @throws {RangeError} for fewer than three vertices or a non-positive distance.
+ */
+export function insetVertices(points: readonly Point[], distance: number): Point[] {
+  if (points.length < 3) {
+    throw new RangeError(`inset needs at least 3 vertices, received ${points.length}`);
+  }
+  if (!Number.isFinite(distance) || !(distance > 0)) {
+    throw new RangeError(`inset distance must be finite and > 0, received ${distance}`);
+  }
+  const area = signedAreaOfPoints(points.flatMap((vertex) => [vertex[0], vertex[1]]));
+  const sign = area >= 0 ? 1 : -1;
+  const count = points.length;
+
+  const offsetStart: Point[] = [];
+  const offsetEnd: Point[] = [];
+  const directions: Point[] = [];
+
+  for (let index = 0; index < count; index += 1) {
+    const from = points[index] ?? [0, 0];
+    const to = points[(index + 1) % count] ?? [0, 0];
+    const dx = to[0] - from[0];
+    const dy = to[1] - from[1];
+    const length = Math.hypot(dx, dy);
+    if (!(length > 0)) {
+      throw new RangeError(`inset: edge ${index} has zero length`);
+    }
+    const normalX = (-dy / length) * sign;
+    const normalY = (dx / length) * sign;
+    const shiftX = normalX * distance;
+    const shiftY = normalY * distance;
+    offsetStart.push([from[0] + shiftX, from[1] + shiftY]);
+    directions.push([dx / length, dy / length]);
+    offsetEnd.push([to[0] + shiftX, to[1] + shiftY]);
+  }
+
+  const result: Point[] = [];
+  for (let index = 0; index < count; index += 1) {
+    const previous = (index + count - 1) % count;
+    const a = offsetStart[previous] ?? [0, 0];
+    const da = directions[previous] ?? [1, 0];
+    const b = offsetStart[index] ?? [0, 0];
+    const db = directions[index] ?? [1, 0];
+    const denominator = da[0] * db[1] - da[1] * db[0];
+    if (Math.abs(denominator) < 1e-12) {
+      // Collinear edges: both offsets lie on the same line.
+      result.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]);
+      continue;
+    }
+    const t = ((b[0] - a[0]) * db[1] - (b[1] - a[1]) * db[0]) / denominator;
+    result.push([a[0] + da[0] * t, a[1] + da[1] * t]);
+  }
+  return result;
+}
+
+export interface StarPointOptions {  readonly centre: Point;
   /** Tip distance from the centre. */
   readonly outerRadius: number;
   /** Valley distance from the centre. */

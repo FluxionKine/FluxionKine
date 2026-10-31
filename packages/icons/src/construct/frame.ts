@@ -38,6 +38,17 @@ export interface FrameOptions {
   readonly weight?: number;
   /** Name used in validation reports. Default `"frame"`. */
   readonly name?: string;
+  /**
+   * `true` returns only the filled outer box (a solid variant of a frame, e.g.
+   * `stop-solid`). The outline stays the two-contour ring.
+   */
+  readonly solid?: boolean;
+  /**
+   * Design keys for the 0.5-grid check. Defaults to the four centreline
+   * corners; pass the centre when the frame is rotated into place, so the grid
+   * rule checks the point the author actually placed.
+   */
+  readonly anchors?: readonly Point[];
 }
 
 /**
@@ -73,19 +84,35 @@ export function frame(options: FrameOptions): readonly ContourSpec[] {
     [x + width, y + height],
     [x, y + height],
   ];
+  const anchors = options.anchors ?? corners;
+  const corner = { kind: "frame" as const, radii: [radius] as readonly number[], angles: [] as readonly number[] };
+
+  if (options.solid === true) {
+    return [
+      {
+        role: "outer",
+        name: `${name} outer`,
+        contour: rect(x - half, y - half, width + weight, height + weight, outerRadius),
+        anchors,
+        corner,
+      },
+    ];
+  }
 
   return [
     {
       role: "outer",
       name: `${name} outer`,
       contour: rect(x - half, y - half, width + weight, height + weight, outerRadius),
-      anchors: corners,
+      anchors,
+      corner,
     },
     {
       role: "hole",
       name: `${name} hole`,
       contour: reverseContour(rect(x + half, y + half, width - weight, height - weight, innerRadius)),
-      anchors: corners,
+      anchors,
+      corner,
     },
   ];
 }
